@@ -276,6 +276,8 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
 
 <p><strong>Recalculating from a handle.</strong> <code>xlsx_eval</code> takes the same handle as its workbook source: send <code>cache_handle</code> on the API (<code>file_handle</code> on the MCP connector) with <code>formulas</code> and/or <code>cells</code>, and the answers match sending the file itself, without uploading it again. Send one workbook source only. An expired or unknown handle, or one from another key, is refused with 400 &ldquo;cache_handle not found or expired&rdquo;.</p>
 
+<p><strong>Building a workbook on the fly.</strong> <code>xlsx_eval</code> takes a <code>spec</code>: Build a workbook on the fly instead of sending a file or file_text: <code>{sheets: [{name, cells: [{address, value?, formula?}]}]}</code>. Dynamic-array functions (SEQUENCE, SORT, FILTER and the rest) spill, here and from a file the spec is written to. A formula that returns a plain range (OFFSET, INDIRECT, A1:A3, A1:A3*10) is not served yet; a blocked spill area answers #SPILL!.</p>
+
 <p><strong>Typed results.</strong> Both tools can return real types instead of display text, chosen with <code>options.value_format</code>.</p>
 <ul>
   <li><strong><code>xlsx_eval</code>:</strong> each evaluated cell comes back typed in <code>_meta.cell_values</code>: numbers as numbers, booleans, strings, and error codes. A date is a serial number plus its <code>numFmt</code>. <code>value_format</code> is <code>"typed"</code> by default for eval; send <code>"text"</code> for display text.</li>

@@ -78,6 +78,16 @@ check("session tools are two named tools", session.length === 2 && session.inclu
 const withoutSession = new Set([...listed].filter((n) => !session.includes(n)));
 check("negative control: a 55-only list is caught", !(withoutSession.size === COPY.toolCount + session.length && session.every((n) => withoutSession.has(n))));
 
+// XLS-11839: the six reasons lead, word for word as the engine doors serve them (src/mcp/when-to-call.ts),
+// the library line sits where the connector is described, and the old-format pitch stays gone.
+check("developers page quotes the six-reason paragraph", dev.includes("Call xlsx-for-ai for six things: 1) Exact Excel answers, with or without a file:") && dev.includes("6) Converting formats, including Google Sheets to xlsx: xlsx_convert."));
+check("home leads with the six reasons", home.includes("Six reasons to call it") && home.indexOf("Six reasons to call it") < home.indexOf("What it does"));
+for (const [name, t] of [["home", home], ["developers page", dev]]) {
+  check(`${name} carries the library line`, t.includes("Answers are free. Sign in to take the file with you."));
+  check(`${name} says the API still needs a key`, /API still needs a key/.test(t));
+}
+check("home has no old-format pitch", !/25\+ (spreadsheet )?formats|xlsb, ods, Numbers/.test(home));
+
 // Negative control: the text that was live before this fix must be reported.
 const stale =
   "Free to start — all 50 tools. a free plan of 500 files a month for the first 1,000 people who sign in, otherwise a 10-file trial and then $25 a year for 10,000 files a month. 10,000 calls";

@@ -146,7 +146,7 @@ HEADER = """<header>
 
 FOOTER = """<footer>
   <div class="wrap">
-    <div>&copy; 2026 xlsx-for-ai. All rights reserved.</div>
+    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Freman Works LLC.</div>
     <div class="links">
       <a href="/">Home</a>
       <a href="/google-sheets/">Google Sheets</a>

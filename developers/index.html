@@ -180,6 +180,27 @@
 <pre class="copy" role="button" tabindex="0" data-copy="https://api.xlsx-for-ai.dev/mcp" title="Click to copy"><code>https://api.xlsx-for-ai.dev/mcp</code></pre>
 </div>
 
+<h2 id="codex">Codex</h2>
+<p>Add the hosted server, then sign in from a terminal. Reading, checking and calculating need no sign-in; the sign-in is for taking a file with you.</p>
+<div class="cta">
+<pre class="copy" role="button" tabindex="0" data-copy="codex mcp add xlsx-for-ai --url https://api.xlsx-for-ai.dev/mcp
+codex mcp login xlsx-for-ai" title="Click to copy"><code>codex mcp add xlsx-for-ai --url https://api.xlsx-for-ai.dev/mcp
+codex mcp login xlsx-for-ai</code></pre>
+</div>
+<p><code>codex mcp add</code> may start the browser sign-in at once; finish it there, or run <code>codex mcp login xlsx-for-ai</code> later. Codex cloud cannot reach our upload URL, so in a cloud task give a shared link to the file or paste its text instead. More in <a href="https://developers.openai.com/codex/mcp" rel="noopener">OpenAI&rsquo;s Codex MCP docs</a>.</p>
+
+<h2 id="gemini-cli">Gemini CLI</h2>
+<div class="cta">
+<pre class="copy" role="button" tabindex="0" data-copy="gemini mcp add --scope user --transport http xlsx-for-ai https://api.xlsx-for-ai.dev/mcp" title="Click to copy"><code>gemini mcp add --scope user --transport http xlsx-for-ai https://api.xlsx-for-ai.dev/mcp</code></pre>
+</div>
+<p>Then, in a Gemini CLI session, type <code>/mcp auth xlsx-for-ai</code> and sign in in the browser. See the <a href="https://geminicli.com/docs/tools/mcp-server/" rel="noopener">Gemini CLI MCP docs</a>.</p>
+
+<h2 id="gemini-api">Gemini API</h2>
+<p>The Gemini API can call a remote MCP server: add a tool of type <code>mcp_server</code> with a name and the URL <code>https://api.xlsx-for-ai.dev/mcp</code>. Google asks for names without a hyphen (for example <code>xlsx_for_ai</code>) and supports Streamable HTTP servers only. That reaches the tools that need no sign-in. To take a file back, call the REST API from your own code. Google&rsquo;s steps are in its <a href="https://ai.google.dev/gemini-api/docs/function-calling" rel="noopener">function-calling guide</a>.</p>
+
+<h2 id="gemini-enterprise">Gemini Enterprise</h2>
+<p>An administrator adds xlsx-for-ai as a custom MCP server data store in a Gemini Enterprise app, using the URL <code>https://api.xlsx-for-ai.dev/mcp</code>. Follow Google&rsquo;s <a href="https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server" rel="noopener">custom MCP server set-up</a> for the prerequisites and the sign-in settings.</p>
+
 <h2>Getting a key over plain HTTP</h2>
 <p><code>POST https://api.xlsx-for-ai.dev/api/v1/clients</code> (no auth) returns <code>{ client_id, api_key }</code>; then call any tool with an <code>Authorization: Bearer &lt;api_key&gt;</code> header. A key made this way has not signed in, so signing in (above) is recommended.</p>
 <div class="cta">

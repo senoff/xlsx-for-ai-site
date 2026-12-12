@@ -5,7 +5,7 @@
 ## Google Sheets and recalculation
 
 - Google Sheets: read a live Sheet by its ID with the read tool, or build an .xlsx from a live Sheet with the convert tool. Both are listed below, and both need a Google access token with Sheets read access that the caller supplies.
-- Recalculation: use the eval tool for formulas, or the read tool with evaluate set. There is no separate recalc tool.
+- Recalculation: use the eval tool for formulas, or the read tool with evaluate set, which recalculates uploaded files and files reached by a link. On a live Google Sheet, the read tool returns Google's own computed values and recalculates nothing. There is no separate recalc tool.
 
 ## Tools
 
@@ -46,7 +46,7 @@
 - xlsx_print_settings: Show what Excel would print for each sheet: print area, orientation, paper size, margins, headers, footers and page breaks.
 - xlsx_properties: Show a workbook's identity card: creator, timestamps, title, subject, company and custom properties.
 - xlsx_protection: Show every protection setting: workbook lock, per-sheet protection, allowed actions and which cells stay editable.
-- xlsx_read: Read a spreadsheet as markdown, JSON or SQL, from a file or from a live Google Sheet (source gsheets, with the Sheet's ID and a Google access token); set evaluate to recalculate formulas instead of returning saved values.
+- xlsx_read: Read a spreadsheet as markdown, JSON or SQL, from a file or from a live Google Sheet (source gsheets, with the Sheet's ID and a Google access token); on a live Google Sheet it returns Google's own computed values; set evaluate to recalculate formulas in uploaded files and files reached by a link.
 - xlsx_read_handle: Read a workbook already uploaded in chunks, by its server-side handle, without re-sending the bytes.
 - xlsx_receipt: Attach a cryptographic AI-generation receipt to a workbook: who or what generated it, when, and from which inputs.
 - xlsx_redact: Redact personal and sensitive values before sharing or archiving, keeping formulas, comments and styles by default.

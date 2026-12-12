@@ -21,7 +21,7 @@ const out = `# xlsx-for-ai
 ## Google Sheets and recalculation
 
 - Google Sheets: read a live Sheet by its ID with the read tool, or build an .xlsx from a live Sheet with the convert tool. Both are listed below, and both need a Google access token with Sheets read access that the caller supplies.
-- Recalculation: use the eval tool for formulas, or the read tool with evaluate set. There is no separate recalc tool.
+- Recalculation: use the eval tool for formulas, or the read tool with evaluate set, which recalculates uploaded files and files reached by a link. On a live Google Sheet, the read tool returns Google's own computed values and recalculates nothing. There is no separate recalc tool.
 
 ## Tools
 

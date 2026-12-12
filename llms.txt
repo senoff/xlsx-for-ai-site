@@ -1,0 +1,75 @@
+# xlsx-for-ai
+
+> xlsx-for-ai gives AI assistants and apps a spreadsheet engine: read, check, repair, recalculate, convert and write Excel workbooks and CSV files, and read a live Google Sheet. It is a connector for Claude, Cursor and other MCP clients, and the same 58 tools are a plain HTTP API. The engine recalculates over 350 Excel functions, plus the functions only Google Sheets has.
+
+## Google Sheets and recalculation
+
+- Google Sheets: read a live Sheet by its ID with the read tool, or build an .xlsx from a live Sheet with the convert tool. Both are listed below, and both need a Google access token with Sheets read access that the caller supplies.
+- Recalculation: use the eval tool for formulas, or the read tool with evaluate set. There is no separate recalc tool.
+
+## Tools
+
+- csv_check: Check a CSV's structure and its safety against formula injection before it is imported anywhere.
+- xlsx_aggregate: Group rows and sum, average, min, max, count or count distinct values per group.
+- xlsx_charts: List every chart in a workbook: type, title, axis titles and the cell ranges each series uses.
+- xlsx_check: Check whether the numbers are right: structure, error cells, stale cached values, ranges that stop short of the data, and hygiene findings.
+- xlsx_comments: List every cell comment, notes and threaded comments, with author, text and replies.
+- xlsx_conditional_formats: List every conditional formatting rule (color scales, data bars, icon sets, formula highlights) with range, type and priority.
+- xlsx_convert: Convert a spreadsheet between formats (csv, tsv, json, markdown, html and xlsx), and build an .xlsx from a live Google Sheet (source gsheets, with the Sheet's ID and a Google access token).
+- xlsx_data_clean: Find common data problems (NA variants, merged-cell leftovers, wrong types, stray header or footer rows, garbled text, duplicate headers) and flag or fix them.
+- xlsx_data_validations: List every data validation rule: dropdowns, number and date bounds, text-length caps, custom formulas.
+- xlsx_describe: Summary statistics per column: count, nulls, unique values, and min, max, mean and standard deviation for numbers.
+- xlsx_diff: Compare two workbooks: cell changes, formula changes, added and removed rows.
+- xlsx_doctor: One-call health report before sharing a workbook: macros, external references, hidden sheets, missing metadata, oversized images, ranked by severity.
+- xlsx_eval: Recalculate Excel formulas with the engine (over 350 Excel functions, plus the functions only Google Sheets has), for ad-hoc formulas or specific cells, never trusting a stale cached value.
+- xlsx_external_links: List every external workbook reference a file depends on, classified by kind, with cached-value counts.
+- xlsx_filter: Filter rows with AND-combined conditions on real, formula-evaluated values.
+- xlsx_form_controls: List every form control (checkbox, button, dropdown, list box and more) with its linked cell and current value.
+- xlsx_formulas: Extract every formula: cell, formula text and cached result, for auditing or bulk changes.
+- xlsx_healer_cure: Apply one specific repair to a diagnosed workbook, such as fixing broken external references or marking dead Google-Sheets-only formulas left by an export.
+- xlsx_healer_diagnose: Report repairable damage in a workbook: broken external references and damage from a Google Sheets to Excel export.
+- xlsx_healer_intent: Goal-driven repair: state an intent (make it work, make it standalone, migrate) and the healer plans and applies the steps.
+- xlsx_healer_simulate: Check, read-only, whether a recipient could reach the workbook's external references.
+- xlsx_hyperlinks: List every hyperlink with its cell, target, display text, tooltip and kind (external, internal, mailto).
+- xlsx_images: List every embedded image with format, size, sheet and the cell range it sits over.
+- xlsx_list_sheets: List every sheet with its name, dimensions and visibility.
+- xlsx_macros: Inspect a macro-enabled workbook for VBA macros, module sizes and likely module names, with a short safety note.
+- xlsx_merged_cells: List every merged region with its master value, range and layout kind.
+- xlsx_named_ranges: List every defined name with its scope, kind and reference.
+- xlsx_pii_clean: Redact personal or sensitive data from a spreadsheet.
+- xlsx_pii_job_status: Get the name and address findings of a deferred PII scan by its job ID.
+- xlsx_pii_scan: Scan a spreadsheet for personal or sensitive data.
+- xlsx_pivot: Reshape a flat table into a two-dimensional matrix with an aggregated value per cell.
+- xlsx_pivot_tables: List the pivot tables already in a workbook: source range, row, column and page fields, and each data field's aggregation.
+- xlsx_post_slack: Post a spreadsheet to a Slack channel as a file attachment, with an optional message.
+- xlsx_post_teams: Post a spreadsheet to a Microsoft Teams channel as a file attachment, with an optional message.
+- xlsx_print_settings: Show what Excel would print for each sheet: print area, orientation, paper size, margins, headers, footers and page breaks.
+- xlsx_properties: Show a workbook's identity card: creator, timestamps, title, subject, company and custom properties.
+- xlsx_protection: Show every protection setting: workbook lock, per-sheet protection, allowed actions and which cells stay editable.
+- xlsx_read: Read a spreadsheet as markdown, JSON or SQL, from a file or from a live Google Sheet (source gsheets, with the Sheet's ID and a Google access token); set evaluate to recalculate formulas instead of returning saved values.
+- xlsx_read_handle: Read a workbook already uploaded in chunks, by its server-side handle, without re-sending the bytes.
+- xlsx_receipt: Attach a cryptographic AI-generation receipt to a workbook: who or what generated it, when, and from which inputs.
+- xlsx_redact: Redact personal and sensitive values before sharing or archiving, keeping formulas, comments and styles by default.
+- xlsx_schema: Infer each column's type from the first rows, with sample values and confidence.
+- xlsx_session_set_validations: Set data-validation rules for a session; the server applies them to later calls in the same session.
+- xlsx_slicers_timelines: List every slicer and timeline with its source bindings.
+- xlsx_sort: Multi-column sort in Excel's sort order, optionally keeping unique rows by a set of columns.
+- xlsx_stamp: Sign a workbook with a tamper-evident integrity stamp recording which checks it passed and when.
+- xlsx_styles: Show cell formatting (number formats, fonts, fills, alignment): what a cell looks like, not just its value.
+- xlsx_tables: List every Excel table (Format as Table) with name, sheet, range, header and totals flags and columns.
+- xlsx_topology: One-call orientation: sheets, formulas, named ranges, tables, validations, hyperlinks, merges and feature flags.
+- xlsx_upload_link: Get a one-time upload link for a user's file, then pass the returned file handle to any tool.
+- xlsx_validate: Soundness check: load the workbook with the server's own engine and report whether it opens cleanly, with each sheet's row and column extent.
+- xlsx_value_counts: Per-column value counts: each unique value sorted by frequency, with percentages.
+- xlsx_vault_cure: Clean hidden or risky content out of a spreadsheet.
+- xlsx_vault_scan: Scan a spreadsheet for hidden or risky content: macros, external links, embedded objects.
+- xlsx_verify_receipt: Verify a workbook's embedded AI-generation receipt: signature, content hash and the declared claims.
+- xlsx_verify_stamp: Verify a workbook's embedded integrity stamp: signature, content hash and the recorded check results.
+- xlsx_workbook_views: Show the workbook's view state: per-sheet visibility, zoom, frozen panes, tab color and the active sheet.
+- xlsx_write: Create or update a spreadsheet from a structured spec of sheets and cells (values, formulas, styles, hyperlinks, comments, validations), validated by the server before writing.
+
+## Docs
+
+- [Developers: the raw HTTP API](https://xlsx-for-ai.dev/developers/)
+- [API reference](https://api.xlsx-for-ai.dev/api/v1/reference)
+- [Google Sheets guides](https://xlsx-for-ai.dev/google-sheets/)

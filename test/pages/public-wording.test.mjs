@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /* XLS-11765 item 5b (owner rules). Public text (every page, plus llms.txt) says "over 350" for the Excel function
- * count, gives no other function count, and never names .xls, .xlsb or .ods (owner 11-23: old formats stay out
- * of public text, size-limit lines included). llms.txt must carry "over 350". */
-import { surfaces, run } from "./site-text.mjs";
+ * count, gives no other function count, and never pitches .xls, .xlsb or .ods (owner 11-23). Ruling: banned only in llms.txt and the home page pitch;
+ * size-limit and format-fact lines on other pages are allowed. llms.txt must carry "over 350". */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ROOT, surfaces, run } from "./site-text.mjs";
 
 run([
   ["llms.txt says \"over 350\" Excel functions", () => {
@@ -15,9 +17,14 @@ run([
       if (!(/^over$/i.test((m[1] || "").trim()) && m[2] === "350")) errs.push(`${s.name}: "${m[0].trim()}"`);
     return errs;
   }],
-  ["no page or llms.txt names .xls, .xlsb or .ods", () => {
-    const errs = [];
-    for (const s of surfaces()) { const h = new Set((s.text.match(/\.(?:xls|xlsb|ods)(?![a-z0-9])/gi) || []).map((x) => x.toLowerCase())); if (h.size) errs.push(`${s.name}: ${[...h].join(" ")}`); }
+  ["llms.txt and the home page pitch (title, meta, headings, list items) never name .xls, .xlsb or .ods", () => {
+    const errs = [], re = /\.(?:xls|xlsb|ods)(?![a-z0-9])/i;
+    const l = surfaces().find((x) => x.name === "llms.txt");
+    if (l && re.test(l.text)) errs.push("llms.txt names an old format");
+    const html = readFileSync(join(ROOT, "index.html"), "utf8");
+    const pitch = [html.match(/<title>[\s\S]*?<\/title>/i)?.[0] || "", ...(html.match(/<meta\b[^>]*\bcontent\s*=\s*"[^"]*"/gi) || []).map((m) => m.replace(/^[^"]*"|"$/g, "")),
+      ...(html.match(/<h[1-3]\b[\s\S]*?<\/h[1-3]>/gi) || []), ...(html.match(/<li\b[\s\S]*?<\/li>/gi) || [])].join(" ");
+    if (re.test(pitch)) errs.push("index.html pitch (title/meta/headings/list items) names an old format");
     return errs;
   }],
 ]);

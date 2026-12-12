@@ -1,20 +1,14 @@
 #!/usr/bin/env node
-/* XLS-11765 item 2. Either /docs/ exists (docs/index.html), or every page links to the real docs location.
- * Today the real docs location is /developers/ (the REST and MCP docs page), so the fallback is: every served
- * page (redirect stubs and importable/ shop pages excepted) links to /developers/. */
+/* XLS-11765 item 2 (EPM ruling): /docs/ exists as a small page (docs/index.html) that links to both the
+ * developers page (/developers/) and the API reference (https://api.xlsx-for-ai.dev/api/v1/reference). */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, findHtml, rel, isStub, run } from "./site-text.mjs";
+import { ROOT, run } from "./site-text.mjs";
 
+const f = join(ROOT, "docs/index.html");
+const html = () => readFileSync(f, "utf8");
 run([
-  ["/docs/ exists, or every page links to /developers/", () => {
-    if (existsSync(join(ROOT, "docs/index.html"))) return [];
-    const errs = [];
-    for (const f of findHtml()) {
-      const r = rel(f), h = readFileSync(f, "utf8");
-      if (isStub(h) || r.startsWith("importable/")) continue;
-      if (!/href\s*=\s*["'](?:https:\/\/xlsx-for-ai\.dev)?\/developers\/?(?:["'#?])/i.test(h)) errs.push(`${r} does not link to /developers/`);
-    }
-    return errs;
-  }],
+  ["/docs/ exists", () => existsSync(f) ? [] : ["docs/index.html is missing"]],
+  ["/docs/ links to /developers/", () => existsSync(f) && /href\s*=\s*["'](?:https:\/\/xlsx-for-ai\.dev)?\/developers\/?["'#?]/i.test(html()) ? [] : ["no link to /developers/"]],
+  ["/docs/ links to the API reference", () => existsSync(f) && /href\s*=\s*["']https:\/\/api\.xlsx-for-ai\.dev\/api\/v1\/reference/i.test(html()) ? [] : ["no link to https://api.xlsx-for-ai.dev/api/v1/reference"]],
 ]);

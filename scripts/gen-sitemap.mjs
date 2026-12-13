@@ -82,9 +82,12 @@ function lastmod(file) {
 // Exported (XLS-743) so the post-deploy sitemap sweep reuses THIS discovery
 // instead of a second implementation that could drift; build-validate.yml makes
 // the same point about not re-walking the tree with a second answer.
+// Non-HTML public files listed in the sitemap (XLS-11765): /llms.txt for AI assistants.
+const EXTRA_FILES = ["llms.txt"];
+
 export function discoverPages() {
-  return findIndexHtml(ROOT)
-    .map((f) => ({ url: urlFor(f), lastmod: lastmod(f) }))
+  return [...findIndexHtml(ROOT), ...EXTRA_FILES.map((f) => join(ROOT, f))]
+    .map((f) => ({ url: f.endsWith(".html") ? urlFor(f) : ORIGIN + "/" + f.slice(ROOT.length + 1), lastmod: lastmod(f) }))
     // homepage first, then alphabetical — deterministic output
     .sort((a, b) => (a.url === ORIGIN + "/" ? -1 : b.url === ORIGIN + "/" ? 1 : a.url.localeCompare(b.url)));
 }

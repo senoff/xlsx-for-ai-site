@@ -109,7 +109,7 @@ run([
     if (/offline fallback/i.test(t)) errs.push("still mentions an offline fallback");
     if (/We do not keep copies of workbooks/.test(t)) errs.push("old no-capture sentence is back");
     if (!t.includes("We do not save workbooks for debugging, whether a request fails or succeeds.")) errs.push("debugging sentence missing");
-    if (!/send the column headers and masked samples from each column/.test(t)) errs.push('"masked samples" missing');
+    if (!/send the column headers and masked samples from the columns we can't match ourselves/.test(t)) errs.push('"masked samples" missing');
     if (/short (?:pieces|candidate)/i.test(t)) errs.push("still says short pieces / short candidate text");
     if (!t.includes("the text in cells and notes, and the column headings")) errs.push("privacy page does not say the text in cells and notes, and the column headings, are sent");
     if (/only the part of the file that job needs|When part of a file goes/i.test(t)) errs.push("still says only part of the file goes to the AI model");

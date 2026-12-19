@@ -46,10 +46,10 @@
     },
     {
       "@type": "Question",
-      "name": "Which columns get removed?",
+      "name": "What gets removed?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "You choose. Upload your file, tell us which columns contain private information, and we blank or replace them. The rest of your data stays intact so the file is still useful for analysis."
+        "text": "We find the personal details and blank them out. The rest of your data stays intact so the file is still useful for analysis. Names and addresses can be missed, so look over the safe copy before you upload it."
       }
     }
   ],
@@ -97,7 +97,7 @@
     <p class="lede">You want ChatGPT to analyze your sales data, spot trends in your customer list, or
       help you make sense of a report — but the file has real names, email addresses, phone numbers, or
       other private info you can't just hand over to an AI service. Clean it here first. We blank out
-      the private columns and give you back a version that's safe to upload anywhere.</p>
+      the personal details and give you back a version that's safe to upload anywhere.</p>
   </div>
 
   <div class="tool">
@@ -113,9 +113,9 @@
   <div class="prose">
 
     <h2>How to clean the file before you upload</h2>
-    <p>Upload your file here, pick which columns hold private information — emails, phone numbers,
-      names, Social Security Numbers (SSNs), addresses, bank account numbers, whatever you want gone —
-      and we blank out those cell values. Everything else stays intact so the file is still useful for
+    <p>Upload your file here. We find the personal details — emails, phone numbers,
+      names, Social Security Numbers (SSNs), addresses, bank account numbers — and blank out
+      those cell values. Everything else stays intact so the file is still useful for
       your analysis question. Then download the scrubbed version and upload <em>that</em> to ChatGPT
       (or whichever AI tool you're using). The AI sees the structure, the numbers, the dates, and the
       patterns — but it never sees the real people those rows represent. Ask your question, get your
@@ -139,20 +139,20 @@
       It does <strong>not</strong> touch the data in your cells. The names and numbers in your
       spreadsheet are completely untouched by that tool. This tool removes the actual cell values.</p>
 
-    <h2>What gets removed — your call entirely</h2>
-    <p>We don't auto-detect what counts as "personal." You know your file; you tell us which columns
-      to clear. We blank them, not delete them — the column headers stay in place and the rows
-      stay the same count, so the structure the AI will analyze is faithful to the real file.
-      Nothing is changed silently; you see the before and after before you download.</p>
+    <h2>What gets removed</h2>
+    <p>We find the personal details and blank them out. We blank them, not delete them — the column
+      headers stay in place and the rows stay the same count, so the structure the AI will analyze is
+      faithful to the real file. Nothing is changed silently; before you download you see what was found
+      and where. Names and addresses can be missed, so look over the safe copy before you upload it.</p>
 
-    <p class="muted">Want to see what personal-data columns might be hiding in your file before
-      you decide what to remove? <a href="/tools/whats-inside-excel-file/">What's inside this Excel
+    <p class="muted">Want to see what might be hiding in your file before
+      you clean it? <a href="/tools/whats-inside-excel-file/">What's inside this Excel
       file</a> gives you a plain-language breakdown of every tab, column, and data type.</p>
 
-    <p class="muted">Need this without a browser upload — wired into an AI agent that processes
+    <p class="muted">Need this without opening a web page — wired into an AI agent that processes
       files automatically? Install <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a>
-      and use the <code>xlsx_redact</code> tool to scrub columns headlessly before they reach
-      any external service.</p>
+      and use the <code>xlsx_redact</code> tool to scrub the personal details before the file reaches
+      any external service. It sends the file to our server for you.</p>
 
   </div>
 
@@ -187,7 +187,7 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent scrub files before sending them to AI services</h2>
-  <p>When an agent pipeline processes user-uploaded spreadsheets before passing them to an LLM, it can run the same column-level redaction automatically — no user upload step, no browser. Wire xlsx-for-ai into your agent and sensitive columns get blanked before any external API call. The same before/after ledger is available programmatically so your pipeline can log exactly what was removed.</p>
+  <p>When an agent pipeline processes user-uploaded spreadsheets before passing them to an LLM, it can run the same column-level redaction automatically, without opening a web page. It sends the file to our server for you. Wire xlsx-for-ai into your agent and sensitive columns get blanked before any external API call. The same before/after ledger is available programmatically so your pipeline can log exactly what was removed.</p>
   <div class="xfa-mcp-fn">
     <p class="xfa-mcp-fn-label">The tool this page runs</p>
     <p>Your agent calls <code>xlsx_redact</code>; by default it masks PII values while preserving formulas, comments, named ranges, and styles.</p>

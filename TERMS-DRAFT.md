@@ -75,11 +75,10 @@ We may suspend or terminate access for violations of this section. We will make 
 
 Data handling is governed by our [Privacy Policy](/privacy). Key points:
 
-- File bytes leave your machine and are processed in memory on our server for non-fallback tool calls.
-- File bytes are not persisted in normal (non-error) operation, except that a file uploaded through the MCP connector's upload page and a file produced by a tool are kept for about one hour, per account, then deleted. Nothing is kept for consent level `none` or the `X-XFA-Privacy: strict` header.
-- Error-triggered capture, if enabled, retains redacted copies (cell values stripped, structure preserved) for up to 30 days for engine debugging — not for training, not for third-party sharing.
-- You can opt out of capture per-request, per-session, or globally. See the Privacy Policy for details.
-- Audit logs (request metadata, not workbook content) are retained for 90 days.
+- File bytes leave your machine and are processed in memory on our server for every tool call.
+- A file is held until its upload handle or download link expires (60 minutes; an edit session up to 4 hours). No debugging copy is kept; logs and error reports carry no file contents; no training use. If you opt out of retention (consent level `none` or the `X-XFA-Privacy: strict` header), a file is held for at most one minute.
+- Request records (metadata, never workbook content) are kept for 90 days. Sign-in and security records, which include IP addresses, are kept for 365 days.
+- Where a tool needs an AI model to find names and addresses or to match columns, text from your file is sent to Claude, made by Anthropic. The Privacy Policy lists what each tool sends.
 
 You retain all rights to your .xlsx file content. We do not claim ownership of any file you submit through the Service.
 

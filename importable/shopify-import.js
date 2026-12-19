@@ -166,6 +166,7 @@
       accept: ".csv,.xlsx",
       extensions: ["csv", "xlsx"],
       reassure: cfg.reassure,
+      aiNote: cfg.aiNote,
       runningLabel: cfg.runningLabel,
       steps: cfg.steps || ["Mapping your columns to Shopify’s import fields"],
       process: process,

@@ -14,6 +14,7 @@
     readyHeading: "Your Shopify products import file is ready",
     noneHeading: "We couldn’t map your product columns automatically",
     runningLabel: "Building your Shopify products import…",
+    aiNote: "To match your columns, we send the column headers and masked samples to an AI model, Claude, made by Anthropic.",
     reassure:
       "Your file is read in memory to map its columns to Shopify’s product fields. Your original file is never changed — you download a separate import CSV.",
     steps: ["Mapping your columns to Shopify’s product fields"],

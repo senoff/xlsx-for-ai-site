@@ -13,10 +13,10 @@
  * pii_manifest carries only type/count/location, never the raw match, so a
  * value can't re-leak through this page.
  *
- * Honest about its limits: detection is pattern-based, so names and free-text
- * personal details are NOT auto-detected. That caveat is a first-class ledger
- * line ("what we couldn't touch"), not fine print — the user must eyeball the
- * copy before sharing.
+ * Honest about its limits: emails, phones and ID numbers are found by their shape;
+ * names and addresses are found by an AI model and can be missed. That caveat is a
+ * first-class ledger line ("what we couldn't touch"), not fine print — the user
+ * must eyeball the copy before sharing.
  *
  * Category-deselect (choose which PII types to mask) is the deliberate follow —
  * it needs the shared params UI (same primitive as filter-rows / get-ready-safely).
@@ -56,6 +56,17 @@
     address: "Postal addresses",
     postal_code: "Postal codes",
     doc_metadata_pii: "Personal info in file properties",
+    // The names the server uses for what it finds (pii_frisk detector tokens, after familyKey).
+    name_person: "Names",
+    address_physical: "Addresses",
+    bank_iban: "Bank account numbers (IBAN)",
+    bank_acct: "Bank account numbers",
+    routing: "Bank routing numbers",
+    government_id: "Government ID numbers",
+    employee_id_default: "Employee ID numbers",
+    health_adjacent_terms: "Health-related terms",
+    financial_acct_ref: "Financial account references",
+    image_ocr_pii: "Personal info in images",
   };
 
   // Drop locale/format qualifiers so phone_international, phone_us, ssn_us,
@@ -158,7 +169,7 @@
       return la < lb ? -1 : la > lb ? 1 : 0;
     });
 
-    // Honesty line — pattern detection can't catch names or free-text PII.
+    // Honesty line — names and addresses are found by a model and can be missed.
     var reviewNote =
       "Names and addresses can be missed. Look over the safe copy before you share it.";
 
@@ -249,13 +260,16 @@
     return out;
   }
 
+  // "Email addresses" reads as "email addresses" in a sentence; "Social Security numbers" keeps its capitals.
   function lowerFirst(s) {
     var t = String(s || "");
+    if (/^[A-Z][a-z]+ [A-Z]/.test(t)) return t;
     return t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
   }
 
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
+    aiNote: "To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic.",
     reassure:
       "Your file is read in memory to find and mask personal data. Your original workbook is never changed — you download a separate, safe copy.",
     runningLabel: "Removing personal data…",

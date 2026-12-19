@@ -20,6 +20,7 @@
     readyHeading: "Your Shopify product metafields import file is ready",
     noneHeading: "We couldn’t place any of your columns",
     runningLabel: "Reading your column names and mapping them…",
+    aiNote: "To match your columns, we send the column headers and masked samples to an AI model, Claude, made by Anthropic.",
     reassure:
       "Your file is read in memory to work out what each column means. Your original file is never changed — you download a separate import file.",
     steps: ["Reading your column names and mapping them to product metafields"],

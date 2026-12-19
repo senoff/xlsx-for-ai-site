@@ -24,8 +24,8 @@
  *     5. Hidden sheets            — xlsx_list_sheets (Visibility column)
  *     6. External links & paths   — xlsx_external_links + xlsx_hyperlinks
  *
- * Honesty is a first-class ledger line: pattern-based PII misses names/free
- * text, and hidden ROWS/COLUMNS inside a sheet aren't auto-flagged — the ledger
+ * Honesty is a first-class ledger line: names and addresses can be missed, and
+ * hidden ROWS/COLUMNS inside a sheet aren't auto-flagged — the ledger
  * says so plainly. A detector that fails becomes a "couldn't check — review
  * manually" line, never a silent all-clear (this is a safety tool).
  *
@@ -245,6 +245,7 @@
 
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
+    aiNote: "To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic.",
     reassure:
       "Your file is read in memory to clean a copy and scan for leaks. Your original workbook is never changed, and cleaned values are never shown back.",
     runningLabel: "Getting your file ready to send…",

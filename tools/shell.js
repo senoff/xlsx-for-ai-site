@@ -383,6 +383,17 @@
       input.addEventListener("change", function () { if (input.files[0]) onFile(input.files[0]); });
     }
 
+    // XLS-12692: a tool that sends text from the file to an AI model says so under the upload box.
+    // cfg.aiNote is the page's own plain sentence (no markup); the link is the same on every page.
+    // Skipped when the page already shows that sentence right under the box (its next block).
+    function aiNoteHtml() {
+      if (!cfg.aiNote) return "";
+      var tool = panel.closest ? panel.closest(".tool") : null;
+      var next = tool && tool.nextElementSibling;
+      if (next && String(next.textContent || "").indexOf(cfg.aiNote) >= 0) return "";
+      return '<div class="reassure">' + esc(cfg.aiNote) + ' <a href="/privacy/">What we send and keep</a>.</div>';
+    }
+
     function renderIdle() {
       if (dual) { renderIdleDual(); return; }
       panel.innerHTML =
@@ -393,6 +404,7 @@
           '<input type="file" id="xfa-file" accept="' + esc(accept) + '" />' +
         '</div>' +
         '<div class="reassure">' + esc(reassure(cfg.reassure)) + '</div>' +
+        aiNoteHtml() +
         sizeNote();
       wireDrop(panel.querySelector("#xfa-drop"), start);
     }

@@ -222,16 +222,16 @@ function checkLinks(rawHtml, pageFile, errs, root = ROOT) {
 // wrapped line or a "&nbsp;" cannot hide a phrase.
 const SUBJECT_FILE = String.raw`(?:your|the) (?:uploaded )?(?:files?|workbooks?|spreadsheets?|data|exports?|uploads?|originals?)`;
 const RETENTION_BANNED = [
-  [new RegExp(String.raw`\b(?:we|it|this tool|the tool|the page|nothing)\s+(?:never|do not|does not|don't|doesn't|did not|didn't)\s+(?:store|keep|save|retain)\b`, "i"), "we never store"],
+  [new RegExp(String.raw`\b(?:we|it|this tool|the tool|the page|nothing)\s+(?:never|do not|does not|don't|doesn't|did not|didn't)\s+(?:store|save|retain)\b`, "i"), "we never store"],
   [new RegExp(String.raw`\b${SUBJECT_FILE}\s+(?:(?:is|are|was|were|will be|gets?)\s+)?(?:never|not)\s+(?:stored|kept|saved|retained)\b`, "i"), "your file is never stored"],
   [/\bnever\s+(?:be\s+)?(?:changed|modified|touched|opened|run)(?:,?\s+(?:\w+,?\s+)?(?:or|and)\s+(?:never\s+)?)(?:stored|saved|kept)\b/i, "never changed or stored"],
-  [/\bnothing(?: from [a-z' ]{2,30}?)?(?: (?:is|was|gets|ever|is ever|was ever))? (?:stored|saved|kept|retained)\b/i, "nothing stored"],
+  [/\bnothing(?: from [a-z' ]{2,30}?)?(?: (?:is|was|gets|ever|is ever|was ever))? (?:stored|saved)\b/i, "nothing stored"],
   [/\bin memory\b[^.!?]{0,60}\b(?:never stor(?:ed|es)|not stored|(?:then |and )?discard(?:ed|s))\b/i, "read in memory, never stored / discarded"],
-  [new RegExp(String.raw`\bdiscard(?:s|ed)?\s+${SUBJECT_FILE}\b|\b${SUBJECT_FILE}\b[^.!?]{0,40}\bdiscarded\b`, "i"), "discards your file"],
+  [new RegExp(String.raw`\bdiscard(?:s|ed)?\s+${SUBJECT_FILE}\b|\b${SUBJECT_FILE}\s+(?:is|are|was|were|gets?)\s+(?:\w+\s+)?discarded\b`, "i"), "discards your file"],
   [/\bwithin (?:the|an|one) hour\b/i, "within the hour"],
   [/\b(?:any|our) (?:temporary )?cop(?:y|ies)\b[^.!?]{0,40}\bdeleted\b/i, "any copy is deleted"],
   [/\bentirely\s+(?:in|inside)\s+(?:your|the)\s+browser\b/i, "entirely in your browser"],
-  [/\bnever leaves (?:your|the) (?:computer|device|browser|machine)\b/i, "never leaves your computer"],
+  [/\b(?:files?|workbooks?|data|spreadsheets?|it|them)\s+never\s+leaves\s+(?:your|the)\s+(?:computer|device|browser|machine)\b|\bnothing\s+(?:ever\s+)?leaves\s+(?:your|the)\s+(?:computer|device|browser|machine)\b/i, "never leaves your computer"],
   [/\bfor free in your browser\b/i, "for free in your browser"],
 ];
 
@@ -431,6 +431,14 @@ function selftest() {
       (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Shopify reads the row and discards it.</p>"), 0],
     ["retention: 'empty or stored as plain values' is clean",
       (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>A sheet that is empty or stored as plain values.</p>"), 0],
+    ["retention: 'the local path never leaves your machine' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>The client sends bytes only; the local path never leaves your machine.</p>"), 0],
+    ["retention: 'Shopify silently discarded every row' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Shopify processed the file and silently discarded every row.</p>"), 0],
+    ["retention: 'nothing is kept' for a strict-privacy API request is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Nothing is kept when the request carries the strict header.</p>"), 0],
+    ["retention: 'Nothing leaves your computer' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Nothing ever leaves your computer.</p>"), 1],
     ["retention: unrelated 'stored as text' is clean",
       (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Fix numbers stored as text.</p>"), 0],
     ["retention: the true wording is clean",

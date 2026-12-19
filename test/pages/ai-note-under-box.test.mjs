@@ -6,7 +6,7 @@
  * right under the box, from the shared script (tools/shell.js, cfg.aiNote) with one line per tool in the
  * tool's own page.js, so 111 guide pages need no edit. Facts, read from the server code on origin/main on
  * 2026-12-19: xlsx_redact sends the text of cells, notes and pictures to Claude; the Shopify products, collections
- * and redirects importers send the column headers and masked samples; the other tools never call a model.
+ * and redirects importers send the column headers and a few sample values with the letters and numbers hidden; the other tools never call a model.
  * Also checks the small wording items on the same card. Run: node test/pages/ai-note-under-box.test.mjs
  */
 import { readFileSync, existsSync } from "node:fs";
@@ -18,7 +18,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const fold = (s) => s.replace(/&nbsp;/g, " ").replace(/&(?:rsquo|#39|#8217);|[\u2018\u2019]/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
 const NAMES = "To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic.";
-const MATCH = "To match your columns, we send the column headers and masked samples to an AI model, Claude, made by Anthropic.";
+const MATCH = "To match your columns, we send the column headers, and a few sample values with the letters and numbers hidden, to an AI model, Claude, made by Anthropic.";
 const ANY = "Some tools here send text from your file to an AI model, Claude, made by Anthropic, to find names and addresses or to match columns.";
 const NOTE_BY_PAGEJS = {
   "tools/remove-personal-data/page.js": NAMES,
@@ -174,23 +174,33 @@ run([
     if (!/names and addresses/i.test(seg)) errs.push("does not mention names and addresses");
     return errs;
   }],
-  ["privacy page: masked samples come from the columns we cannot match ourselves", () => {
+  ["privacy page: sample values come from the columns we cannot match ourselves, in plain words", () => {
     const t = fold(visibleText(read("privacy/index.html")));
     const errs = [];
-    if (/masked samples from each column/.test(t)) errs.push("still says from each column");
-    if (!t.includes("masked samples from the columns we can't match ourselves")) errs.push("new wording missing");
+    if (/masked sample/i.test(t)) errs.push("still says masked samples");
+    if (!t.includes("from the columns we can't match ourselves, a few sample values with the letters and numbers hidden")) errs.push("new wording missing");
     return errs;
   }],
-  ["TERMS-DRAFT.md matches what the server keeps", () => {
-    const t = fold(read("TERMS-DRAFT.md")), errs = [];
-    if (/not persisted/i.test(t)) errs.push("still says file bytes are not persisted");
-    if (/non-fallback/i.test(t)) errs.push("still says non-fallback");
-    if (/Error-triggered capture/i.test(t)) errs.push("still describes error capture, which the server no longer does");
-    if (!t.includes("A file is held until its upload handle or download link expires (60 minutes; a stored API copy up to 24 hours if the caller asks; an edit session up to 4 hours).")) errs.push("does not say how long a file is held");
-    if (!t.includes("If you opt out of retention (consent level `none` or the `X-XFA-Privacy: strict` header), stored copies are held for at most one minute; an edit session still lasts until it expires.")) errs.push("opt-out sentence is not the checked one");
-    if (!/No debugging copy is kept/.test(t)) errs.push("does not say no debugging copy is kept");
-    if (/Audit logs[^.]*retained for 90 days/.test(t)) errs.push("one retention period for all logs; request logs are 90 days, sign-in records 365");
-    if (!/365 days/.test(t)) errs.push("does not give the sign-in record retention");
+  ["no page or script says 'masked sample' any more", () => findHtml().map((f) => [rel(f), readFileSync(f, "utf8")]).filter(([, h]) => /masked sample/i.test(h)).map(([p]) => `${p}: still says masked samples`)
+    .concat(["importable/import-shopify-products/page.js", "importable/import-shopify-collections/page.js", "importable/import-shopify-redirects/page.js", "importable/bulk-upload-shopify-metafields/page.js"].filter((p) => /masked sample/i.test(read(p))).map((p) => `${p}: still says masked samples`))],
+  ["TERMS-DRAFT.md is not in the repo, so the site cannot serve it, and nothing links to it", () => {
+    const errs = [];
+    if (existsSync(join(ROOT, "TERMS-DRAFT.md"))) errs.push("TERMS-DRAFT.md is still in the repo");
+    for (const f of findHtml()) if (/TERMS-DRAFT/.test(readFileSync(f, "utf8"))) errs.push(`${rel(f)} links to it`);
+    return errs;
+  }],
+  ["the AI note under the box has no padlock: it uses its own plain style, not the reassure style", () => {
+    const html = drawIdle({ accept: ".xlsx", aiNote: NAMES }), at = html.indexOf(NAMES), tag = html.slice(html.lastIndexOf("<div", at), at), css = read("tools/shell.css"), errs = [];
+    if (/reassure/.test(tag)) errs.push(`note is drawn with the reassure class: ${tag}`);
+    if (!/\bainote\b/.test(tag)) errs.push("note has no ainote class");
+    if (!/\.ainote\s*\{/.test(css)) errs.push("no .ainote style");
+    if (/\.ainote[^{]*::before/.test(css)) errs.push("the note style draws an icon");
+    return errs;
+  }],
+  ["remove-personal-data 'What it masks' says a picture is replaced with a blank one and file properties are emptied", () => {
+    const h = read("tools/remove-personal-data/index.html"), at = h.indexOf("<h2>What it masks</h2>"), seg = fold(h.slice(at, h.indexOf("</p>", at)));
+    const errs = [];
+    if (!seg.includes("A picture that holds personal data is replaced with a blank one, and file properties are emptied.")) errs.push("picture and file-properties sentence missing");
     return errs;
   }],
   ["an empty upload box keeps its height on phones and desktops, so the line under it does not shift the page", () => {

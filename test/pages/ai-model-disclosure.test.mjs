@@ -8,7 +8,7 @@
  *   - xlsx_redact (the call remove-personal-data and get-ready-safely make) sends the text of every cell
  *     that has a letter, every cell note and the column headings to Claude to find names and addresses unless the caller sends X-XFA-Privacy: strict.
  *   - Four Shopify import tools ask Claude to match columns: products, collections, redirects and
- *     product metafields. They send the headers plus letter-and-digit-masked samples. Inventory,
+ *     product metafields. They send the headers plus a few sample values with the letters and numbers hidden. Inventory,
  *     variant metafields, the metafield safe re-import and fix-shopify-products never call a model.
  *
  * Run: node test/pages/ai-model-disclosure.test.mjs   (npm test runs it too). Exit 0 = pass, 1 = fail.
@@ -21,9 +21,9 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const text = (p) => visibleText(read(p));
 const fold = (s) => s.replace(/&nbsp;/g, " ").replace(/&(?:rsquo|#39|#8217);|[\u2018\u2019]/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
-const NAMES = "To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic.";
+const NAMES = "To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic.";
 const PERSONAL = "We find emails, phone numbers and ID numbers by their shape. " + NAMES + " It can miss some, so look over the safe copy before you share it.";
-const MATCH = "To match your columns, we send the column headers and masked samples to an AI model, Claude, made by Anthropic.";
+const MATCH = "To match your columns, we send the column headers, and a few sample values with the letters and numbers hidden, to an AI model, Claude, made by Anthropic.";
 const SCRIPT_LINE = "Names and addresses can be missed. Look over the safe copy before you share it.";
 const LINK = /<a\b[^>]*href="\/privacy\/"[^>]*>\s*What we send and keep\s*<\/a>/i;
 
@@ -63,7 +63,7 @@ run([
     const panelAt = h.indexOf('id="xfa-panel"');
     const visibleAt = h.indexOf(NAMES, panelAt);
     if (panelAt < 0 || visibleAt < 0 || visibleAt - panelAt > 600) errs.push(`${p}: sentence is not right after the upload panel`);
-    if (!/"text":\s*"[^"]*To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic\./.test(h)) errs.push(`${p}: FAQ answer lacks the sentence`);
+    if (!/"text":\s*"[^"]*To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic\./.test(h)) errs.push(`${p}: FAQ answer lacks the sentence`);
     if (!LINK.test(read(p))) errs.push(`${p}: no "What we send and keep" link`);
     return errs;
   }],
@@ -104,19 +104,19 @@ run([
     if (!/You sign in with Google once/.test(cd)) errs.push("clean-data: sign-in sentence dropped, but the package still needs sign-in (4.3.3)");
     return errs;
   }],
-  ["privacy page: no offline fallback, debugging wording, masked samples", () => {
+  ["privacy page: no offline fallback, debugging wording, sample values", () => {
     const errs = [], t = text("privacy/index.html");
     if (/offline fallback/i.test(t)) errs.push("still mentions an offline fallback");
     if (/We do not keep copies of workbooks/.test(t)) errs.push("old no-capture sentence is back");
     if (!t.includes("We do not save workbooks for debugging, whether a request fails or succeeds.")) errs.push("debugging sentence missing");
-    if (!/send the column headers and masked samples from each column/.test(t)) errs.push('"masked samples" missing');
+    if (!/send the column headers and, from the columns we can't match ourselves, a few sample values with the letters and numbers hidden, to match columns/.test(t)) errs.push('"a few sample values" wording missing');
+    if (/masked sample/i.test(t)) errs.push('"masked samples" is back');
     if (/short (?:pieces|candidate)/i.test(t)) errs.push("still says short pieces / short candidate text");
-    if (!t.includes("the text in cells and notes, and the column headings")) errs.push("privacy page does not say the text in cells and notes, and the column headings, are sent");
+    if (!t.includes("the text in cells, notes and pictures, and the column headings")) errs.push("privacy page does not say the text in cells, notes and pictures, and the column headings, are sent");
     if (/only the part of the file that job needs|When part of a file goes/i.test(t)) errs.push("still says only part of the file goes to the AI model");
     if (!t.includes("When text from a file goes to an AI model.")) errs.push("AI-model heading not reworded");
     if (/non-fallback/i.test(t)) errs.push("still says non-fallback");
     if (!/travel to our server for every tool call/.test(t)) errs.push('"for every tool call" missing');
-    if (/a few sample values/.test(t)) errs.push('"a few sample values" is back');
     return errs;
   }],
   ["no page says what goes to the AI model is short or small", () => {

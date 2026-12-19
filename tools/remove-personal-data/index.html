@@ -80,11 +80,11 @@
 
   <div class="prose">
     <h2>What it masks</h2>
-    <p>The scan looks for structured personal data by pattern: email addresses, phone numbers, Social
-      Security numbers, credit-card and bank-account numbers, government and tax IDs, and personal
-      information tucked into the workbook’s document properties. Every match is replaced with a
+    <p>The scan looks for email addresses, phone numbers, Social
+      Security numbers, credit-card and bank-account numbers, government and tax IDs, names and
+      addresses, and personal information tucked into the workbook’s document properties. Every match in a cell or note is replaced with a
       <code>[REDACTED]</code> marker in a fresh copy — every non-personal cell, formula, and the sheet
-      structure are left exactly as they were.</p>
+      structure are left exactly as they were. A picture that holds personal data is replaced with a blank one.</p>
 
     <h2>The before→after ledger is the point</h2>
     <p>Nothing happens silently. You get a category-by-category breakdown — <strong>how many</strong> of
@@ -93,7 +93,7 @@
       can re-leak through this tool.</p>
 
     <h2>Know its limits</h2>
-    <p>We find emails, phone numbers and ID numbers by their shape. To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic. It can miss some, so look over the safe copy before you share it. <a href="/privacy/">What we send and keep</a>. Choosing
+    <p>We find emails, phone numbers and ID numbers by their shape. To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic. It can miss some, so look over the safe copy before you share it. <a href="/privacy/">What we send and keep</a>. Choosing
       which categories to mask is coming next.</p>
 
     <h2>Your original file is safe</h2>

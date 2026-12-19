@@ -391,7 +391,7 @@
       var tool = panel.closest ? panel.closest(".tool") : null;
       var next = tool && tool.nextElementSibling;
       if (next && next.tagName === "P" && String(next.textContent || "").indexOf(cfg.aiNote) >= 0) return "";
-      return '<div class="reassure">' + esc(cfg.aiNote) + ' <a href="/privacy/">What we send and keep</a>.</div>';
+      return '<div class="ainote">' + esc(cfg.aiNote) + ' <a href="/privacy/">What we send and keep</a>.</div>';
     }
 
     function renderIdle() {

@@ -176,6 +176,9 @@ main { padding: 52px 0 40px; }
 .dropzone input[type=file] { display: none; }
 .reassure { margin-top: 16px; font-size: 13px; color: var(--accent-ink); text-align: center; font-weight: 600; }
 .reassure::before { content: "\1F512  "; }
+/* the line saying text goes to an AI model: plain, no padlock (XLS-12692) */
+.ainote { margin-top: 16px; font-size: 13px; color: var(--muted); text-align: center; }
+.ainote a { color: inherit; text-decoration: underline; }
 
 /* dual-upload mode (XLS-197): two side-by-side zones feeding one process() */
 .dual { display: flex; gap: 14px; }

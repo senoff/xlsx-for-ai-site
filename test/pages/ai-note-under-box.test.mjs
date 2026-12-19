@@ -197,10 +197,12 @@ run([
     if (/\.ainote[^{]*::before/.test(css)) errs.push("the note style draws an icon");
     return errs;
   }],
-  ["remove-personal-data 'What it masks' says a picture is replaced with a blank one and file properties are emptied", () => {
+  ["remove-personal-data 'What it masks' says a picture is replaced with a blank one, and no page claims file properties are emptied", () => {
     const h = read("tools/remove-personal-data/index.html"), at = h.indexOf("<h2>What it masks</h2>"), seg = fold(h.slice(at, h.indexOf("</p>", at)));
     const errs = [];
-    if (!seg.includes("A picture that holds personal data is replaced with a blank one, and file properties are emptied.")) errs.push("picture and file-properties sentence missing");
+    if (!seg.includes("A picture that holds personal data is replaced with a blank one.")) errs.push("picture sentence missing");
+    for (const f of findHtml()) if (/(?:file|document) properties are (?:emptied|blanked|wiped)|file properties are cleared|properties (?:are|get) emptied/i.test(fold(visibleText(readFileSync(f, "utf8"))))) errs.push(`${rel(f)}: claims file properties are emptied`);
+    for (const p of ["tools/remove-personal-data/page.js", "tools/get-ready-safely/page.js"]) if (/properties (?:are|get) emptied/i.test(read(p))) errs.push(`${p}: claims properties are emptied`);
     return errs;
   }],
   ["an empty upload box keeps its height on phones and desktops, so the line under it does not shift the page", () => {

@@ -129,3 +129,12 @@ jobs:
 
       - name: Tool pages work end to end (front-door.test.mjs)
         run: node test/pages/front-door.test.mjs
+
+      # XLS-12683: Google Analytics on the site. Hermetic (Google's hosts are intercepted,
+      # the ID is made up). Proves every searchable page carries the tag and a CSP that
+      # lets it run, and that GPC / Do Not Track / localhost / automation send nothing.
+      - name: Analytics tag and privacy rules (analytics.test.mjs)
+        run: node test/pages/analytics.test.mjs
+
+      - name: Analytics tag is on every page (add-analytics-tag.mjs --check)
+        run: node scripts/add-analytics-tag.mjs --check

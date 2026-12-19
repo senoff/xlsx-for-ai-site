@@ -230,7 +230,15 @@
 
   // ---- POST to a tool route -------------------------------------------
   // Retries key registration exactly once on a 401 (stale/rotated key).
-  function runTool(name, body, _retried) {
+  // The page's analytics (analytics.js, XLS-12683) hears one event per answered call:
+  // the tool name and ok / failed, nothing else.
+  function runTool(name, body) {
+    function tell(ok) {
+      try { document.dispatchEvent(new CustomEvent("xfa:tool_run", { detail: { tool: name, ok: ok } })); } catch (_) { /* never break a run */ }
+    }
+    return runToolOnce(name, body).then(function (v) { tell(true); return v; }, function (e) { tell(false); throw e; });
+  }
+  function runToolOnce(name, body, _retried) {
     // name is supplied by our own page code, never user input — but guard the
     // URL path anyway so a bad caller can't smuggle path separators / traversal.
     if (!/^[a-z0-9_]+$/.test(name)) {
@@ -243,7 +251,7 @@
         body: JSON.stringify(body)
       });
     }).then(function (r) {
-      if (r.status === 401 && !_retried) { clearKey(); return runTool(name, body, true); }
+      if (r.status === 401 && !_retried) { clearKey(); return runToolOnce(name, body, true); }
       if (!r.ok) return toolFailure(r);
       return r.json();
     });

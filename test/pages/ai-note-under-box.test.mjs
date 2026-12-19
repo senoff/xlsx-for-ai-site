@@ -5,7 +5,7 @@
  * Every page that draws the upload box for a tool that sends text from the file to an AI model says so
  * right under the box, from the shared script (tools/shell.js, cfg.aiNote) with one line per tool in the
  * tool's own page.js, so 111 guide pages need no edit. Facts, read from the server code on origin/main on
- * 2026-12-19: xlsx_redact sends the text of cells and notes to Claude; the Shopify products, collections
+ * 2026-12-19: xlsx_redact sends the text of cells, notes and pictures to Claude; the Shopify products, collections
  * and redirects importers send the column headers and masked samples; the other tools never call a model.
  * Also checks the small wording items on the same card. Run: node test/pages/ai-note-under-box.test.mjs
  */
@@ -17,7 +17,7 @@ import { ROOT, findHtml, rel, visibleText, run } from "./site-text.mjs";
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const fold = (s) => s.replace(/&nbsp;/g, " ").replace(/&(?:rsquo|#39|#8217);|[\u2018\u2019]/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
-const NAMES = "To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic.";
+const NAMES = "To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic.";
 const MATCH = "To match your columns, we send the column headers and masked samples to an AI model, Claude, made by Anthropic.";
 const ANY = "Some tools here send text from your file to an AI model, Claude, made by Anthropic, to find names and addresses or to match columns.";
 const NOTE_BY_PAGEJS = {
@@ -129,8 +129,13 @@ run([
       const cells = vmod.findings.map((f) => f.cell), did = vmod.ledger.did.map((d) => d.map((x) => (typeof x === "string" ? x : x.b)).join(""));
       const want = ["Social Security numbers", "Card numbers", "Bank account numbers (IBAN)", "Bank account numbers", "Bank routing numbers", "Government ID numbers", "Email addresses", "Phone numbers", "Names", "Addresses", "Dates of birth", "Employee ID numbers", "Health-related terms", "Financial account references", "Personal info in file properties", "Personal info in images"];
       if (JSON.stringify([...cells].sort()) !== JSON.stringify([...want].sort())) errs.push(`labels are ${JSON.stringify(cells)}`);
-      if (!did.includes("Masked 2 names.") || !did.includes("Masked 2 addresses.")) errs.push(`ledger lines ${JSON.stringify(did)}`);
-      if (!did.includes("Masked 2 Social Security numbers.")) errs.push("a proper noun is lowercased in the ledger");
+      for (const line of ["Names: 2 masked.", "Addresses: 2 masked.", "Social Security numbers: 2 masked.", "Government ID numbers: 2 masked.", "Employee ID numbers: 2 masked."])
+        if (!did.includes(line)) errs.push(`ledger lacks "${line}": ${JSON.stringify(did)}`);
+      if (did.some((d) => /^Masked /.test(d))) errs.push("a ledger line still starts with Masked");
+      const one = cfg.process("AAAA", { step() {}, filename: "x.xlsx", runTool: () => ({ then: (f) => f({ _meta: { sheets: 1, file_b64: "AAAA", pii_manifest: { by_type: { name_person: 1 }, redacted_count: 1, skipped_count: 0, locations: [] } } }) }) });
+      const oneDid = one.ledger.did.map((d) => d.map((x) => (typeof x === "string" ? x : x.b)).join(""));
+      if (!oneDid.includes("Names: 1 masked.")) errs.push(`a single find reads ${JSON.stringify(oneDid)}`);
+      if (/lowerFirst/.test(read("tools/remove-personal-data/page.js"))) errs.push("lowerFirst is still in the page script");
       return errs;
     }
   }],
@@ -152,6 +157,13 @@ run([
     for (const bad of [/You choose\./, /tell us which columns/i, /pick which columns/i, /your call entirely/i, /We don't auto-detect/i, /Which columns get removed/i, /you know your file/i])
       if (bad.test(h)) errs.push(`still says ${bad}`);
     if (!t.includes("We find the personal details and blank them out.")) errs.push("visible text lacks 'We find the personal details and blank them out.'");
+    for (const bad of [/safe to upload anywhere/i, /never sees the real people/i, /safe-to-upload/i, /private columns/i])
+      if (bad.test(h)) errs.push(`still promises a safe file: ${bad}`);
+    for (const want of [
+      "We blank out the personal details we find and give you a copy to look over before you upload it.",
+      "but not the personal details we blanked out.",
+    ]) if (!t.includes(want)) errs.push(`visible text lacks "${want}"`);
+    if (!/"text":\s*"[^"]*we find the personal details, blank them out and give you a copy to look over before you upload it\./.test(h)) errs.push("first FAQ answer lacks the new sentence");
     if (!/"text":\s*"We find the personal details and blank them out\./.test(h)) errs.push("FAQ answer does not start with that sentence");
     return errs;
   }],
@@ -174,10 +186,17 @@ run([
     if (/not persisted/i.test(t)) errs.push("still says file bytes are not persisted");
     if (/non-fallback/i.test(t)) errs.push("still says non-fallback");
     if (/Error-triggered capture/i.test(t)) errs.push("still describes error capture, which the server no longer does");
-    if (!/held until its upload handle or download link expires \(60 minutes; an edit session up to 4 hours\)/.test(t)) errs.push("does not say how long a file is held");
+    if (!t.includes("A file is held until its upload handle or download link expires (60 minutes; a stored API copy up to 24 hours if the caller asks; an edit session up to 4 hours).")) errs.push("does not say how long a file is held");
+    if (!t.includes("If you opt out of retention (consent level `none` or the `X-XFA-Privacy: strict` header), stored copies are held for at most one minute; an edit session still lasts until it expires.")) errs.push("opt-out sentence is not the checked one");
     if (!/No debugging copy is kept/.test(t)) errs.push("does not say no debugging copy is kept");
     if (/Audit logs[^.]*retained for 90 days/.test(t)) errs.push("one retention period for all logs; request logs are 90 days, sign-in records 365");
     if (!/365 days/.test(t)) errs.push("does not give the sign-in record retention");
+    return errs;
+  }],
+  ["an empty upload box keeps its height on phones and desktops, so the line under it does not shift the page", () => {
+    const css = read("tools/shell.css").replace(/\s+/g, " "), errs = [];
+    if (!/\.tool \.panel:empty \{ min-height: 470px; \}/.test(css)) errs.push("no min-height for the empty box");
+    if (!/@media \(max-width: 620px\) \{ \.tool \.panel:empty \{ min-height: 640px; \} \}/.test(css)) errs.push("no taller empty box at phone width");
     return errs;
   }],
 ]);

@@ -21,7 +21,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const text = (p) => visibleText(read(p));
 const fold = (s) => s.replace(/&nbsp;/g, " ").replace(/&(?:rsquo|#39|#8217);|[\u2018\u2019]/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
-const NAMES = "To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic.";
+const NAMES = "To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic.";
 const PERSONAL = "We find emails, phone numbers and ID numbers by their shape. " + NAMES + " It can miss some, so look over the safe copy before you share it.";
 const MATCH = "To match your columns, we send the column headers and masked samples to an AI model, Claude, made by Anthropic.";
 const SCRIPT_LINE = "Names and addresses can be missed. Look over the safe copy before you share it.";
@@ -63,7 +63,7 @@ run([
     const panelAt = h.indexOf('id="xfa-panel"');
     const visibleAt = h.indexOf(NAMES, panelAt);
     if (panelAt < 0 || visibleAt < 0 || visibleAt - panelAt > 600) errs.push(`${p}: sentence is not right after the upload panel`);
-    if (!/"text":\s*"[^"]*To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic\./.test(h)) errs.push(`${p}: FAQ answer lacks the sentence`);
+    if (!/"text":\s*"[^"]*To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic\./.test(h)) errs.push(`${p}: FAQ answer lacks the sentence`);
     if (!LINK.test(read(p))) errs.push(`${p}: no "What we send and keep" link`);
     return errs;
   }],
@@ -111,7 +111,7 @@ run([
     if (!t.includes("We do not save workbooks for debugging, whether a request fails or succeeds.")) errs.push("debugging sentence missing");
     if (!/send the column headers and masked samples from the columns we can't match ourselves/.test(t)) errs.push('"masked samples" missing');
     if (/short (?:pieces|candidate)/i.test(t)) errs.push("still says short pieces / short candidate text");
-    if (!t.includes("the text in cells and notes, and the column headings")) errs.push("privacy page does not say the text in cells and notes, and the column headings, are sent");
+    if (!t.includes("the text in cells, notes and pictures, and the column headings")) errs.push("privacy page does not say the text in cells, notes and pictures, and the column headings, are sent");
     if (/only the part of the file that job needs|When part of a file goes/i.test(t)) errs.push("still says only part of the file goes to the AI model");
     if (!t.includes("When text from a file goes to an AI model.")) errs.push("AI-model heading not reworded");
     if (/non-fallback/i.test(t)) errs.push("still says non-fallback");

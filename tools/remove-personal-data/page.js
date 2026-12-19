@@ -211,7 +211,7 @@
     // ---- ledger: what we did ----
     var did = types.map(function (t) {
       var n = byType[t] || 0;
-      return ["Masked ", { b: String(n) }, " " + lowerFirst(labelFor(t)) + "."];
+      return [labelFor(t) + ": ", { b: String(n) }, " masked."];
     });
 
     // ---- ledger: what we kept / couldn't touch ----
@@ -260,16 +260,9 @@
     return out;
   }
 
-  // "Email addresses" reads as "email addresses" in a sentence; "Social Security numbers" keeps its capitals.
-  function lowerFirst(s) {
-    var t = String(s || "");
-    if (/^[A-Z][a-z]+ [A-Z]/.test(t)) return t;
-    return t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
-  }
-
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
-    aiNote: "To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic.",
+    aiNote: "To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic.",
     reassure:
       "Your file is read in memory to find and mask personal data. Your original workbook is never changed — you download a separate, safe copy.",
     runningLabel: "Removing personal data…",

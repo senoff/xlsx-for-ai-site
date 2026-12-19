@@ -245,7 +245,7 @@
 
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
-    aiNote: "To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic.",
+    aiNote: "To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic.",
     reassure:
       "Your file is read in memory to clean a copy and scan for leaks. Your original workbook is never changed, and cleaned values are never shown back.",
     runningLabel: "Getting your file ready to send…",

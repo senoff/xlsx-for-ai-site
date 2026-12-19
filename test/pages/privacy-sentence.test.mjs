@@ -31,6 +31,13 @@ for (const retired of [/redacted copy of the workbook/i, /full_bytes/, /R2 lifec
   if (retired.test(text)) failures.push(`retired capture wording is back: ${retired}`);
 }
 
+// XLS-12692 item 4: the GDPR paragraph lists the personal details the server really keeps
+// (xlsx-for-ai-server origin/main, read 2026-12-19; file and line references are on the card).
+if (/we do not collect personally identifiable information/i.test(text)) failures.push("the page still says we do not collect personally identifiable information");
+if (/not linked to any natural person/i.test(text)) failures.push("the page still says the client_id is not linked to any natural person");
+for (const need of ["The personal details we keep are:", "the email address you sign in with", "your IP address", "sign-in records", "server logs", "support request", "feedback", "a customer number from Stripe"])
+  if (!text.includes(need)) failures.push(`GDPR paragraph lacks: ${need}`);
+
 if (failures.length) {
   for (const f of failures) console.error(`FAIL ${f}`);
   process.exit(1);

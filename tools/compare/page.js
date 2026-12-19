@@ -114,7 +114,6 @@
           ],
           kept: [
             "Didn’t change either file — this is a read-only comparison.",
-            "Any temporary copy of your files is deleted within the hour.",
           ],
         },
       };
@@ -133,7 +132,7 @@
     labels: { a: "Original", b: "Changed" },
     actionLabel: "Compare the two files",
     reassure:
-      "Both files are read in memory to compare them. We never change either file, and any temporary copy is deleted within the hour.",
+      "Both files are read in memory to compare them. We never change either file.",
     runningLabel: "Comparing your two files…",
     steps: [
       "Reading both files",

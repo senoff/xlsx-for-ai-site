@@ -115,7 +115,7 @@
     accept: ".csv",
     extensions: ["csv"],
     reassure:
-      "Your export is read in memory to build the Amazon feed. Any temporary copy is deleted within the hour, and your original file is never changed — you download a new feed file.",
+      "Your export is read in memory to build the Amazon feed. Your original file is never changed — you download a new feed file.",
     runningLabel: "Building your Amazon feed…",
     steps: [
       "Reading your products export",

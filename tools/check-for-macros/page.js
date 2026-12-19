@@ -113,7 +113,7 @@
             ],
             kept: [
               "Didn’t open, run, or extract any macro code — this is a read-only report.",
-              "Didn’t change your file; it was read in memory, and any temporary copy is deleted within the hour.",
+              "Didn’t change your file; it was read in memory.",
             ],
           },
         };
@@ -134,7 +134,7 @@
     accept: ".xlsx,.xlsm",
     extensions: ["xlsx", "xlsm"],
     reassure:
-      "Read in memory to check for macros, never opened or run. Any temporary copy is deleted within the hour. It reports whether macros are present, not whether they're malicious; an antivirus scanner is the tool for a full verdict.",
+      "Read in memory to check for macros, never opened or run. It reports whether macros are present, not whether they're malicious; an antivirus scanner is the tool for a full verdict.",
     runningLabel: "Checking your file…",
     steps: [
       "Reading your workbook",

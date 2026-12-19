@@ -240,7 +240,6 @@
             did: did,
             kept: [
               "Didn’t change a single cell — this is a read-only check.",
-              "Any temporary copy of your file is deleted within the hour.",
             ],
           },
         };
@@ -260,7 +259,7 @@
 
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
-    reassure: "Your file is read in memory to check the formulas. Any temporary copy is deleted within the hour, and nothing in your file is changed.",
+    reassure: "Your file is read in memory to check the formulas. Nothing in your file is changed.",
     runningLabel: "Checking your formulas…",
     steps: [
       "Reading every formula in the workbook",

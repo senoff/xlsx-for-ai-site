@@ -112,7 +112,6 @@
         " — flagged a formula-style value; it’s safe for Shopify import, just take care opening the CSV in a spreadsheet.",
       ]);
     });
-    kept.push("Any temporary copy of your file is deleted within the hour.");
 
     // ---- ready vs honest-decline ----
     if (mapped > 0 && fileB64) {

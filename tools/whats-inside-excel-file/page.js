@@ -157,7 +157,6 @@
               ],
               kept: [
                 "Didn’t change your file — this is a read-only overview.",
-                "Any temporary copy of your file is deleted within the hour.",
               ],
             },
           };
@@ -176,7 +175,7 @@
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
     reassure:
-      "Your file is read in memory to describe what's inside. We never change your file, and any temporary copy is deleted within the hour.",
+      "Your file is read in memory to describe what's inside. We never change your file.",
     runningLabel: "Looking inside your file…",
     steps: [
       "Reading the workbook",

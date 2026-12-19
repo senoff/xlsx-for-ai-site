@@ -209,7 +209,6 @@
     for (var i = 0; i < couldntCheck.length; i++) kept.push(couldntCheck[i]);
     kept.push("Names and free-text personal details aren’t auto-detected, and hidden rows or columns inside a sheet aren’t flagged — open the copy and eyeball it before you send.");
     if (findings.length > 0) kept.push("We didn’t remove the items above — hidden sheets and external links are yours to decide on.");
-    kept.push("Any temporary copy of your file is deleted within the hour.");
 
     // ---- summary + heading ----
     var summary = [{ n: destructive, l: destructive === 1 ? "thing cleaned" : "things cleaned", cls: "ok" }];
@@ -246,7 +245,7 @@
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
     reassure:
-      "Your file is read in memory to clean a copy and scan for leaks. Any temporary copy is deleted within the hour, your original workbook is never changed, and cleaned values are never shown back.",
+      "Your file is read in memory to clean a copy and scan for leaks. Your original workbook is never changed, and cleaned values are never shown back.",
     runningLabel: "Getting your file ready to send…",
     steps: [
       "Cleaning personal data, metadata and comments",

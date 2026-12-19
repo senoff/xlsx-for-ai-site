@@ -42,7 +42,11 @@ const ALLOWED_EXTRA = { "script-src": [GTM], "img-src": [GTM, GA], "connect-src"
 const OWN_HOSTS = ["'self'", "data:", API, "https://tally.so"];
 
 const EEA = "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO".split(" ");
-const REGION_DENIED = [...EEA, "GB", "CH"];
+// Google gives these their own region codes, so "FR", "FI" and the others do not cover them
+// (review round 1, F1): Reunion, Guadeloupe, Martinique, French Guiana, Mayotte, Saint Martin
+// (all French) and the Aland Islands (Finnish).
+const OVERSEAS = ["RE", "GP", "MQ", "GF", "YT", "MF", "AX"];
+const REGION_DENIED = [...EEA, "GB", "CH", ...OVERSEAS];
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".txt": "text/plain" };
 
@@ -135,11 +139,11 @@ async function world({ id = FAKE_ID, ua, webdriver = false, gpc, dnt, host = new
       const full = join(ROOT, p);
       if (!full.startsWith(ROOT) || !existsSync(full)) return route.fulfill({ status: 404, body: "not found" });
       let body = readFileSync(full);
-      if (p === "/analytics.js" && id !== null) {
+      if (p === "/analytics.js") {  // the test, not the shipped file, decides the ID ("" when id is null)
         const src = body.toString("utf8");
-        const re = /(MEASUREMENT_ID\s*=\s*)""/;
+        const re = /(MEASUREMENT_ID\s*=\s*)"(G-[A-Z0-9]+)?"/;
         if (!re.test(src)) { MISSING.push('analytics.js must declare the ID as MEASUREMENT_ID = "" in one place'); }
-        else body = Buffer.from(src.replace(re, `$1"${id}"`));
+        else body = Buffer.from(src.replace(re, `$1"${id === null ? "" : id}"`));
       }
       return route.fulfill({ status: 200, contentType: MIME[full.slice(full.lastIndexOf("."))] || "application/octet-stream", body });
     }
@@ -218,7 +222,7 @@ T("R2 with no measurement ID nothing leaves the page (no request to Google, no t
 T("R2 the ID lives in one place: analytics.js declares it once and no page carries a G- ID", async () => {
   const js = readFileSync(join(ROOT, "analytics.js"), "utf8");
   eq((js.match(/MEASUREMENT_ID\s*=\s*"/g) || []).length, 1, "MEASUREMENT_ID declarations");
-  must(/MEASUREMENT_ID\s*=\s*""/.test(js), 'the shipped MEASUREMENT_ID must be "" until the owner creates the property');
+  must(/MEASUREMENT_ID\s*=\s*"(G-[A-Z0-9]+)?"/.test(js), 'MEASUREMENT_ID must be "" (until the owner creates the property) or a G- ID of capitals and digits, nothing else');
   for (const f of pageFiles) must(!/\bG-[A-Z0-9]{6,}\b/.test(readFileSync(f, "utf8")), `a page carries a measurement ID: ${f}`);
 });
 
@@ -240,6 +244,8 @@ T("R3 ad signals are off: ad_storage, ad_user_data, ad_personalization denied in
 });
 
 // ------------------------------------------------------------------ R4
+// R4 pins the whole list, overseas codes included: Google treats RE, GP, MQ, GF, YT, MF (French) and
+// AX (Aland) as regions of their own, so a default for "FR" or "FI" does not reach those visitors.
 T("R4 analytics_storage is denied for the EEA, the UK and Switzerland and granted for everyone else; defaults come before config", async () => {
   const { ctx } = await world();
   const page = await ctx.newPage();

@@ -142,7 +142,7 @@
 
 <ul>
   <li><strong>File bytes</strong> (base64-encoded) — the xlsx file your agent asked to process.</li>
-  <li><strong>Anonymous client_id</strong> — a UUID generated locally on first run. Not linked to an email address, name, or any identifying information.</li>
+  <li><strong>client_id</strong> — a random UUID made on your computer on first run. If you sign in, we tie it to the email address you sign in with. If you don't sign in, we hold no email address or name for it.</li>
   <li><strong>Platform and version</strong> — e.g., <code>darwin-arm64</code>, <code>2.0.0</code>. Used for compatibility telemetry.</li>
   <li><strong>Tool name and options</strong> — which tool you called and the parameters you passed (sheet name, format, etc.).</li>
 </ul>
@@ -197,7 +197,7 @@
 
 <p>On first run, the client generates a UUID locally and sends it to <code>POST /api/v1/clients</code> with your platform and client version. The server returns an opaque API key. Both are stored in <code>~/.xlsx-for-ai/config.json</code>.</p>
 
-<p>The UUID is anonymous by design. We do not ask for a phone number or any other identifying information beyond the email address used for sign-in. The UUID is a random identifier — it cannot be traced back to you without your cooperation.</p>
+<p>The UUID is a random number. We do not ask for a phone number or any other identifying detail beyond the email address you sign in with. If you sign in, the UUID is tied to that email address, so your records can be linked to you. If you don't sign in, we do not ask for a name or email address to go with it.</p>
 
 <p><strong>To delete your registration:</strong> remove the config file.</p>
 

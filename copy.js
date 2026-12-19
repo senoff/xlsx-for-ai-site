@@ -14,6 +14,7 @@
   function copyFrom(el) {
     var text = el.getAttribute('data-copy') || el.textContent;
     var done = function () {
+      try { document.dispatchEvent(new CustomEvent('xfa:copy', { detail: { text: text } })); } catch (_) {}
       el.classList.add('copied');
       announce('Copied to clipboard');
       setTimeout(function () { el.classList.remove('copied'); }, 1600);

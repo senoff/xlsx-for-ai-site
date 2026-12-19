@@ -6,7 +6,7 @@
 <title>Privacy — xlsx-for-ai</title>
 <meta name="description" content="How xlsx-for-ai handles your data. Plain-English privacy policy for developers and FP&A reviewers.">
 <meta name="author" content="xlsx-for-ai">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23107c41'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='28' fill='white'%3Ex%3C/text%3E%3C/svg%3E">
 <style>
   :root {
@@ -107,6 +107,7 @@
   footer a { color: var(--muted); }
   footer a:hover { color: var(--fg); }
 </style>
+<script src="/analytics.js" async></script>
 </head>
 <body>
 
@@ -124,7 +125,7 @@
 <div class="wrap">
 
 <h1>Privacy</h1>
-<p class="last-updated"><strong>Last updated:</strong> 2026-10-14</p>
+<p class="last-updated"><strong>Last updated:</strong> 2026-12-19</p>
 
 <p id="data-handling"><strong>A file is held until its upload handle or download link expires (60 minutes; an edit session up to 4 hours). No debugging copy is kept; logs and error reports carry no file contents; no training use.</strong></p>
 
@@ -205,6 +206,10 @@
 
 <p>The next tool call will generate a new UUID and register a new client. Your previous usage history (audit log entries) will remain associated with the old UUID, but the old UUID cannot be linked to the new one or to you.</p>
 
+<h2>Website analytics</h2>
+
+<p>This website uses Google Analytics to count visits: which pages people open, which site sent them, their rough location, and their device and browser. It also counts when a web tool is used, but never sends your file, its name, anything in it, or anything you type. In the EU, the UK and Switzerland it runs without cookies. If your browser sends a Do Not Track or Global Privacy Control signal, we don't load it at all. The API, the npm package and the connectors don't use Google Analytics.</p>
+
 <h2>Telemetry</h2>
 
 <p>Telemetry is opt-in and disabled by default. When enabled, we capture aggregate usage signals (call counts, error rates, file size distributions) tied to your client_id. No workbook content is captured in telemetry.</p>
@@ -227,7 +232,7 @@ xlsx-for-ai --telemetry-status    # check current setting</code></pre>
 
 <p><strong>SOC 2:</strong> not yet certified. We operate with SOC 2-aligned controls (access logging, least-privilege service accounts, encrypted storage at rest, TLS in transit) and are working toward formal certification.</p>
 
-<p><strong>GDPR:</strong> we do not collect personally identifiable information. The client_id UUID is not linked to any natural person. If you believe a UUID is linked to you and want it deleted from our audit logs, contact us at the address below and we will delete all records for that client_id within 30 days.</p>
+<p><strong>GDPR:</strong> apart from your sign-in email and the website analytics described above, we do not collect personally identifiable information. The client_id UUID is not linked to any natural person. If you believe a UUID is linked to you and want it deleted from our audit logs, contact us at the address below and we will delete all records for that client_id within 30 days.</p>
 
 <p><strong>HIPAA / PCI:</strong> xlsx-for-ai is not HIPAA- or PCI-certified. Do not use it to process protected health information or payment card data in regulated environments without additional controls.</p>
 

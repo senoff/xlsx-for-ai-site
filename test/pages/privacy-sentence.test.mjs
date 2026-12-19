@@ -38,6 +38,13 @@ if (/not linked to any natural person/i.test(text)) failures.push("the page stil
 for (const need of ["The personal details we keep are:", "the email address you sign in with", "your IP address", "sign-in records", "server logs", "support request", "feedback", "a customer number from Stripe"])
   if (!text.includes(need)) failures.push(`GDPR paragraph lacks: ${need}`);
 
+// The two other lines on the page must agree with it for people who sign in.
+if (/not linked to an email address/i.test(text)) failures.push("the page still says the client_id is not linked to an email address");
+if (/cannot be traced back to you/i.test(text)) failures.push("the page still says the UUID cannot be traced back to you");
+if (/anonymous by design/i.test(text)) failures.push("the page still says the UUID is anonymous by design");
+for (const need of ["If you sign in, we tie it to the email address you sign in with.", "If you don't sign in, we hold no email address or name for it.", "so your records can be linked to you. If you don't sign in, we do not ask for a name or email address to go with it."])
+  if (!text.replace(/&#39;|&rsquo;|\u2019/g, "'").includes(need)) failures.push(`missing: ${need}`);
+
 if (failures.length) {
   for (const f of failures) console.error(`FAIL ${f}`);
   process.exit(1);

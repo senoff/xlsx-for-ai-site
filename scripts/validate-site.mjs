@@ -18,6 +18,13 @@
  *      must be present in the tree. (A stricter restatement of #2 for the tags
  *      whose absence silently breaks the page rather than a link.)
  *
+ *   4. Retention wording (XLS-12686) — a page must not say the file is "never
+ *      stored", "nothing stored", "discarded" or "never leaves your computer".
+ *      A web tool call keeps a temporary in-memory copy (5 minutes for the
+ *      parse cache, up to 60 minutes for the names-and-addresses answer
+ *      memory); the true line is "any temporary copy is deleted within the
+ *      hour". Applies to the page HTML and to every local script it loads.
+ *
  * Sitemap freshness is asserted by the workflow (regenerate + `git diff
  * --exit-code sitemap.xml`), not here, because gen-sitemap.mjs already owns that
  * logic and re-implementing it would be a second answer that can drift.
@@ -204,6 +211,45 @@ function checkLinks(rawHtml, pageFile, errs, root = ROOT) {
 }
 
 // ---------------------------------------------------------------------------
+// CHECK 4 — retention wording (XLS-12686)
+// ---------------------------------------------------------------------------
+// Every web tool sends the file to the API; the server keeps a temporary copy in
+// memory (5 min parse cache, up to 60 min for the names-and-addresses answers).
+// So "never stored" / "nothing stored" / "discarded" / "never leaves your
+// computer" / "entirely in your browser" are false on a page that uploads.
+const RETENTION_BANNED = [
+  [/never stored/i, "never stored"],
+  [/never stores\b/i, "never stores"],
+  [/nothing(?: is| was)? stored/i, "nothing stored"],
+  [/nothing from [a-z ]{2,12} is stored/i, "nothing from it is stored"],
+  [/\b(?:then|and) discard(?:ed|s)\b/i, "then discarded"],
+  [/\b(?:changed|opened|run|modified|touched), or stored\b|\b(?:changed|modified) or stored\b/i, "changed or stored"],
+  [/nothing is saved/i, "nothing is saved"],
+  [/didn.t store your file/i, "didn't store your file"],
+  [/never leaves (?:your|the) (?:computer|device|browser)/i, "never leaves your computer"],
+  [/entirely in your browser/i, "entirely in your browser"],
+  [/for free in your browser/i, "for free in your browser"],
+];
+
+function checkRetentionWording(rawHtml, pageFile, errs, root = ROOT) {
+  const sources = [["page", rawHtml.replace(/<!--[\s\S]*?-->/g, "")]];
+  for (const url of attrValues(stripNoise(rawHtml), "script", "src")) {
+    const p = resolveLocal(url, pageFile, root);
+    if (p === null || extname(p) !== ".js" || !existsSync(p)) continue;
+    if (p !== root && !p.startsWith(root + sep)) continue;
+    // Code comments are not public text: drop /* */ blocks and whole-line // comments.
+    const code = readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "");
+    sources.push([relative(root, p), code]);
+  }
+  for (const [where, text] of sources) {
+    for (const [re, label] of RETENTION_BANNED) {
+      const m = text.match(re);
+      if (m) errs.push(`${where}: says "${m[0]}" (${label}); a web tool call keeps a temporary copy, so say "any temporary copy is deleted within the hour"`);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Driver
 // ---------------------------------------------------------------------------
 function validateFile(file) {
@@ -216,6 +262,7 @@ function validateFile(file) {
   const clean = stripNoise(html);
   checkStructure(clean, errs);
   checkLinks(clean, file, errs);
+  checkRetentionWording(html, file, errs);
   return errs;
 }
 
@@ -260,7 +307,7 @@ function selftest() {
     <body><h1>ok</h1><a href="sub/">tools</a>
     <script src="shell.js"></script></body></html>`;
 
-  const mutate = (fn) => { const errs = []; const clean = stripNoise(fn(good)); checkStructure(clean, errs); checkLinks(clean, anchorFile, errs, fix); return errs; };
+  const mutate = (fn) => { const errs = []; const clean = stripNoise(fn(good)); checkStructure(clean, errs); checkLinks(clean, anchorFile, errs, fix); checkRetentionWording(fn(good), anchorFile, errs, fix); return errs; };
   const cases = [
     ["good page is clean", () => good, 0],
     ["missing doctype", (h) => h.replace(/<!doctype html>/i, ""), 1],
@@ -307,6 +354,37 @@ function selftest() {
     // inline SVG in the body must not trip the "exactly 1 <title>" rule.
     ["<title> inside inline SVG in body is not counted",
       (h) => h.replace("<h1>ok</h1>", '<h1>ok</h1><svg aria-hidden="false"><title>icon</title></svg>'), 0],
+    // CHECK 4 — retention wording (XLS-12686). Each banned promise reddens; the
+    // true wording and an unrelated "stored" stay clean; a banned promise in a
+    // loaded script reddens too.
+    ["retention: 'never stored' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Free · your file is never stored</p>"), 1],
+    ["retention: 'nothing stored' reddens (meta)",
+      (h) => h.replace("</head>", '<meta name="description" content="Free, nothing stored."></head>'), 1],
+    ["retention: 'Nothing is stored' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Nothing is stored.</p>"), 1],
+    ["retention: 'then discarded' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Read in memory, then discarded.</p>"), 1],
+    ["retention: 'never leaves your computer' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>The data never leaves your computer.</p>"), 1],
+    ["retention: 'entirely in your browser' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We read it entirely in your browser.</p>"), 1],
+    ["retention: 'for free in your browser' reddens",
+      (h) => h.replace("<h1>ok</h1>", '<h1>ok</h1><script type="application/ld+json">{"description":"convert it for free in your browser"}</script>'), 1],
+    ["retention: a banned promise in a loaded script reddens",
+      (h) => { writeFileSync(join(fix, "bad.js"), 'var t = "Your file is processed in memory and never stored.";'); return h.replace('src="shell.js"', 'src="bad.js"'); }, 1],
+    ["retention: 'never changed or stored' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your original file is never changed or stored.</p>"), 1],
+    ["retention: 'empty or stored as plain values' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>A sheet that is empty or stored as plain values.</p>"), 0],
+    ["retention: 'nothing is saved' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>It reads the file, nothing is saved.</p>"), 1],
+    ["retention: a banned phrase in a script comment is ignored",
+      (h) => { writeFileSync(join(fix, "ok.js"), '// the file simply never stored a result\n/* never stored */\nvar t = "fine";'); return h.replace('src="shell.js"', 'src="ok.js"'); }, 0],
+    ["retention: the true wording is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Free · any copy is deleted within the hour. Your file isn't changed, and any temporary copy is deleted within the hour.</p>"), 0],
+    ["retention: unrelated 'stored as text' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Fix numbers stored as text.</p>"), 0],
   ];
   let proven = 0, vacuous = 0, wrong = 0;
   try {

@@ -38,13 +38,13 @@ function pageJsOf(html) {
 const boxPages = () => findHtml().map((f) => [rel(f), readFileSync(f, "utf8")]).filter(([, h]) => h.includes('id="xfa-panel"'));
 
 // Run shell.js against a stub page and return what mount() draws in the idle state.
-function drawIdle(cfg, { nextSiblingText = "" } = {}) {
+function drawIdle(cfg, { nextSiblingText = "", nextTag = "P" } = {}) {
   const drop = { querySelector: () => ({ addEventListener() {}, click() {} }), addEventListener() {}, classList: { add() {}, remove() {} } };
   const panel = {
     innerHTML: "",
     querySelector: () => drop,
     querySelectorAll: () => [],
-    closest: (sel) => (sel === ".tool" ? { nextElementSibling: { textContent: nextSiblingText } } : null),
+    closest: (sel) => (sel === ".tool" ? { nextElementSibling: { textContent: nextSiblingText, tagName: nextTag } } : null),
     addEventListener() {},
   };
   const doc = {
@@ -82,6 +82,8 @@ run([
     const html = drawIdle({ accept: ".xlsx", aiNote: NAMES }, { nextSiblingText: NAMES + " What we send and keep." });
     return html.includes(NAMES) ? ["drawn a second time under a page that already shows it"] : [];
   }],
+  ["a big block after the box that mentions it further down does not hide the note (remove-personal-data index)", () =>
+    drawIdle({ accept: ".xlsx", aiNote: NAMES }, { nextSiblingText: "Know its limits. " + NAMES, nextTag: "DIV" }).includes(NAMES) ? [] : ["note skipped because a later block says it"]],
   ["only the tools that call a model pass an aiNote, and each says its own sentence", () => {
     const errs = [];
     for (const [p, want] of Object.entries(NOTE_BY_PAGEJS)) {
@@ -96,7 +98,7 @@ run([
   }],
   ["the Shopify page builder hands aiNote on to the shared script", () =>
     /aiNote:\s*cfg\.aiNote/.test(read("importable/shopify-import.js")) ? [] : ["importable/shopify-import.js does not pass cfg.aiNote to mount"]],
-  ["every page with the box for those tools loads shell.js and a page.js that sets the note: 117 pages", () => {
+  ["every page with the box element for those tools loads shell.js and a page.js that sets the note: 117 pages (the Shopify guides do not draw the box today: see the card)", () => {
     const errs = []; let n = 0;
     for (const [p, h] of boxPages()) {
       const js = pageJsOf(h);

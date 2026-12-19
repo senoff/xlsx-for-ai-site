@@ -193,7 +193,7 @@
         heading: "Add a rule to get started",
         empty: [
           "Add at least one filter (", { b: "keep rows where…" },
-          ") or one sort, then run it — nothing was sent to the server yet.",
+          ") or one sort, then run it.",
         ],
       });
     }

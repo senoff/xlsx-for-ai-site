@@ -160,7 +160,7 @@
 
     // Honesty line — pattern detection can't catch names or free-text PII.
     var reviewNote =
-      "Names and free-text personal details aren’t auto-detected — scan the safe copy yourself before you share it.";
+      "Names and addresses can be missed. Look over the safe copy before you share it.";
 
     // ================= nothing detected =================
     if (redacted === 0) {

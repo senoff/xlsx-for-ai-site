@@ -103,10 +103,7 @@
       values are never echoed back to the page, so nothing can re-leak through this tool.</p>
 
     <h2>Know its limits</h2>
-    <p>Personal-data detection is pattern-based: it reliably catches things with a recognizable shape, but
-      <em>not</em> names or free-text personal details written in prose. Hidden <em>rows and columns</em>
-      inside a sheet aren’t auto-flagged either. The ledger says so plainly — open the safe copy and scan
-      it yourself before you share it.</p>
+    <p>We find emails, phone numbers and ID numbers by their shape. To find names and addresses, we send short pieces of text from your file to an AI model, Claude, made by Anthropic. It can miss some, so look over the safe copy before you share it. <a href="/privacy/">What we send and keep</a>. Hidden <em>rows and columns</em> inside a sheet aren’t auto-flagged either.</p>
 
     <h2>Your original file is safe</h2>
     <p>The page reads your file in memory, cleans a <em>copy</em>, and hands that copy back. Your uploaded
@@ -115,7 +112,7 @@
     <h2>Enforce this on every file, automatically</h2>
     <p>You just safety-checked one file by hand. If files leave your store, pipeline, or team on a regular
       basis, your AI agent can run this exact same pre-send check on every one of them before it goes out —
-      no upload, no browser, right where the file is generated. Install
+      without opening a web page, right where the file is generated. It sends the file to our server for you. Install
       <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and connect it over
       MCP, then ask Claude or Cursor to “make this workbook safe to send.” The agent calls the same
       <code>xlsx_redact</code> that powers this page and gets the full JSON manifest back, so a pre-send

@@ -134,7 +134,7 @@
 
 <p>xlsx-for-ai is a thin npm client over a hosted API. When your agent calls a tool (e.g., <code>xlsx_read</code>), the client reads the file from disk, encodes it as base64, and sends it to the xlsx-for-ai API over HTTPS. Processing happens in memory on the server. The result is returned to your agent.</p>
 
-<p>This means: <strong>workbook bytes leave your machine and travel to our server for every non-fallback tool call.</strong> If that is not acceptable for your threat model, use the offline fallback described below.</p>
+<p>This means: <strong>workbook bytes leave your machine and travel to our server for every non-fallback tool call.</strong></p>
 
 <h2>What we send</h2>
 
@@ -174,7 +174,7 @@
 
 <p>When the account's consent level is <code>none</code> or the request carries <code>X-XFA-Privacy: strict</code>, no download copy is kept and no download link is issued, cache handles are cut to 60 seconds, and the in-memory parse cache is skipped. Use the CLI flag <code>--privacy=strict</code> to add this header to every request from a CLI session, or set the environment variable <code>XFA_PRIVACY=strict</code>.</p>
 
-<p><strong>No capture.</strong> We do not keep copies of workbooks, redacted or not, when a request fails or succeeds. Error reports sent to our error tracker carry the error type and our own code's stack trace, never the error message text, because that text could contain values from your file.</p>
+<p><strong>No capture.</strong> We do not save workbooks for debugging, whether a request fails or succeeds. Error reports sent to our error tracker carry the error type and our own code's stack trace, never the error message text, because that text could contain values from your file.</p>
 
 <p><strong>No training.</strong> Your files and their contents are not used to train models.</p>
 
@@ -182,7 +182,7 @@
 
 <ul>
   <li><code>xlsx_pii_scan</code> and <code>xlsx_redact</code> send short candidate text strings from the file, to find names and addresses.</li>
-  <li>The Shopify import tools and the import converter send the column headers and a few sample values from each column, to match columns to the target format.</li>
+  <li>The Shopify import tools and the import converter send the column headers and masked samples from each column, to match columns to the target format.</li>
 </ul>
 
 <p>No other tool sends file contents to anyone. Tools you point at a destination, such as <code>xlsx_post_slack</code> or <code>xlsx_post_teams</code>, send what you ask them to send.</p>

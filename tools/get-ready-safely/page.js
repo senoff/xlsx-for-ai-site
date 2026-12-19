@@ -207,7 +207,8 @@
     var kept = ["Your original file wasn’t changed — this is a separate, cleaned copy."];
     if (piiCount > 0) kept.push("We never show masked values back — you only see counts, never the data.");
     for (var i = 0; i < couldntCheck.length; i++) kept.push(couldntCheck[i]);
-    kept.push("Names and free-text personal details aren’t auto-detected, and hidden rows or columns inside a sheet aren’t flagged — open the copy and eyeball it before you send.");
+    kept.push("Names and addresses can be missed. Look over the safe copy before you share it.");
+    kept.push("Hidden rows or columns inside a sheet aren’t flagged.");
     if (findings.length > 0) kept.push("We didn’t remove the items above — hidden sheets and external links are yours to decide on.");
 
     // ---- summary + heading ----

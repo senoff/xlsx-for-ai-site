@@ -201,7 +201,7 @@
         did: [],
         kept: [
           "This ran the " + tool.name + " tool on your uploaded file, exactly as an AI agent would call it over the API.",
-          "Your workbook was read in memory to run this, then discarded — nothing was stored.",
+          "Your workbook was read in memory to run this.",
         ],
       },
     };
@@ -242,7 +242,7 @@
     runLabel: "Run it",
     steps: ["Running the tool on your file", "Preparing the result"],
     reassure:
-      "Your file is read in memory to run the tool you pick, then discarded. Nothing is stored, and your original workbook is never changed.",
+      "Your file is read in memory to run the tool you pick. Your original workbook is never changed.",
     discover: discover,
     buildForm: buildForm,
     process: process,

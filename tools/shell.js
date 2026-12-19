@@ -27,7 +27,7 @@
   // edit. Pages pass ONLY their per-tool privacy sentence; this prepends the Free line.
   var FREE_LINE = "Free.";
   function reassure(privacy, fallback) {
-    var tail = privacy || fallback || "Your file is processed in memory and never stored.";
+    var tail = privacy || fallback || "Your file isn't changed.";
     return FREE_LINE + " " + tail;
   }
 
@@ -424,7 +424,7 @@
       fileA = null; fileB = null;
       panel.innerHTML =
         '<div class="dual">' + dualZone("xfa-drop-a", labelA) + dualZone("xfa-drop-b", labelB) + '</div>' +
-        '<div class="reassure">' + esc(reassure(cfg.reassure, "Your files are processed in memory and never stored.")) + '</div>' +
+        '<div class="reassure">' + esc(reassure(cfg.reassure, "Your files aren't changed.")) + '</div>' +
         sizeNote() +
         '<div class="actions"><button class="btn primary" id="xfa-compare" disabled>' + esc(cfg.actionLabel || "Compare") + '</button></div>';
       var dropA = panel.querySelector("#xfa-drop-a");

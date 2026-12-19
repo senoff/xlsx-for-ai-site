@@ -112,7 +112,6 @@
         " — flagged a formula-style value; it’s safe for Shopify import, just take care opening the CSV in a spreadsheet.",
       ]);
     });
-    kept.push("Didn’t store your file — it’s read in memory and discarded.");
 
     // ---- ready vs honest-decline ----
     if (mapped > 0 && fileB64) {

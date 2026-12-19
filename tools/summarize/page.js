@@ -190,7 +190,7 @@
           did: [],
           kept: [
             "Your original file wasn’t changed.",
-            "Read your workbook in memory to check it, then discarded it — nothing was stored.",
+            "Read your workbook in memory to check it.",
           ],
         },
       };
@@ -242,7 +242,6 @@
           " rows — the file was large enough that we summarized the leading rows."
       );
     }
-    kept.push("Didn’t store your file — it’s read in memory and discarded.");
     kept.push(
       "Totals by category and pivot tables are coming next — this first version totals whole columns."
     );
@@ -276,7 +275,7 @@
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
     reassure:
-      "Your file is read in memory to summarize it, then discarded. Nothing is stored, and your original workbook is never changed — you download a separate .csv summary.",
+      "Your file is read in memory to summarize it. Your original workbook is never changed — you download a separate .csv summary.",
     runningLabel: "Summarizing your data…",
     steps: ["Reading every value", "Totalling the numbers"],
     process: process,

@@ -193,7 +193,7 @@
 
 <p>The client has no local parsing path. Every tool, including <code>xlsx_read</code>, sends the file to the API for processing. If the API is unreachable, the call fails with an error rather than reading the file on your machine.</p>
 
-<h2>Anonymous UUID registration</h2>
+<h2>Your client_id</h2>
 
 <p>On first run, the client generates a UUID locally and sends it to <code>POST /api/v1/clients</code> with your platform and client version. The server returns an opaque API key. Both are stored in <code>~/.xlsx-for-ai/config.json</code>.</p>
 

@@ -93,17 +93,15 @@
       can re-leak through this tool.</p>
 
     <h2>Know its limits</h2>
-    <p>Detection is pattern-based, so it reliably catches things with a recognizable shape. It does
-      <em>not</em> catch names or free-text personal details written in prose — those have no fixed
-      pattern. The ledger says so plainly: scan the safe copy yourself before you share it. Choosing
+    <p>We find emails, phone numbers and ID numbers by their shape. To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic. It can miss some, so look over the safe copy before you share it. <a href="/privacy/">What we send and keep</a>. Choosing
       which categories to mask is coming next.</p>
 
     <h2>Your original file is safe</h2>
     <p>The page reads your file in memory, masks a <em>copy</em>, and hands that copy back. Your uploaded
       <code>.xlsx</code> is never changed — nothing is ever lost.</p>
-    <p class="muted">Want this inside your AI agent, on your own machine, with no upload at all?
+    <p class="muted">Want to do this from your AI, without this page?
       Install <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and ask Claude or
-      Cursor to “remove the personal data from this spreadsheet.”</p>
+      Cursor to “remove the personal data from this spreadsheet.” It sends the file to our server for you.</p>
   </div>
 
 <!-- XLS-1616:children:start -->

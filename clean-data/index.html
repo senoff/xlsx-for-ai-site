@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clean messy spreadsheet data — xlsx-for-ai</title>
-<meta name="description" content="Clean messy Excel and CSV data — bad dates, stray whitespace, numbers-as-text, duplicate rows. Runs locally; it proposes every fix, you approve. Free.">
+<meta name="description" content="Clean messy Excel and CSV data — bad dates, stray whitespace, numbers-as-text, duplicate rows. It proposes every fix, you approve. Free.">
 <meta name="author" content="xlsx-for-ai">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/clean-data/">
@@ -142,7 +142,7 @@
 
 <h1>Clean messy spreadsheet data.</h1>
 <p class="lede">Let your agent work across all your spreadsheets for you.</p>
-<p class="lede">Inconsistent dates, stray whitespace, numbers stored as text, duplicate rows &mdash; cleaned in your Excel (<code>.xlsx</code>) and CSV files, right where your AI agent already works. It proposes every fix; you approve. Runs locally. Free.</p>
+<p class="lede">Inconsistent dates, stray whitespace, numbers stored as text, duplicate rows &mdash; cleaned in your Excel (<code>.xlsx</code>) and CSV files, right where your AI agent already works. It proposes every fix; you approve. Free.</p>
 
 <h2>What "messy data" usually means</h2>
 <p>Real spreadsheets accumulate grime that quietly breaks formulas, charts, and downstream analysis. xlsx-for-ai detects and proposes fixes for the common cases:</p>
@@ -160,8 +160,8 @@
 <p>The cleaner <strong>proposes</strong> fixes &mdash; it never silently overwrites your data. By default it runs in diagnose mode: it tells you what it found and what it would change, and nothing is touched until you say so. When you do apply fixes, it writes to a copy and reports exactly what changed, cell by cell.</p>
 <p><strong>It never fabricates identity data.</strong> Columns that look like names, emails, IDs, or other identifying values are flagged, never auto-filled or invented &mdash; imputation is reserved for measurement columns, and only when you opt in. The ledger it returns is honest about what it did and didn't touch; it makes no "100% clean" or "ready for ML" claims.</p>
 
-<h2>Runs locally, for your AI agent</h2>
-<p>This isn't a website you paste a file into. xlsx-for-ai installs as a command-line tool and an <a href="https://modelcontextprotocol.io" rel="noopener">MCP</a> server, so the AI agent you already use &mdash; Claude, Cursor, and other MCP-aware agents &mdash; can clean a workbook on your own machine. Nothing is uploaded to a website and you paste no API key. You sign in with Google once, and it is free to start.</p>
+<h2>Works from your AI agent</h2>
+<p>This isn't a website you paste a file into. xlsx-for-ai is a command-line tool and an <a href="https://modelcontextprotocol.io" rel="noopener">MCP</a> server, so the AI agent you already use &mdash; Claude, Cursor, and other MCP-aware agents &mdash; can clean a workbook for you. It sends the file to our server. You paste no API key. You sign in with Google once, and it is free to start.</p>
 
 <h2>Excel and CSV, both directions</h2>
 <p>The same cleaning works on Excel (<code>.xlsx</code>) and CSV files. And if you have a CSV you'd rather hand off as a real spreadsheet, xlsx-for-ai can convert it to <code>.xlsx</code> on the way out &mdash; so a cleaned CSV becomes a tidy workbook in one step.</p>

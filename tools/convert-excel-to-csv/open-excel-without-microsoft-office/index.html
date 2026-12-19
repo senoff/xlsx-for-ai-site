@@ -36,8 +36,8 @@
     },
     {
       "@type": "HowToStep",
-      "name": "Choose your sheet",
-      "text": "If the workbook has multiple sheets, pick the one you want to convert."
+      "name": "We convert the first sheet",
+      "text": "If the workbook has several sheets, we convert the first one."
     },
     {
       "@type": "HowToStep",
@@ -108,7 +108,7 @@
   <div class="prose">
 
     <h2>What the converter does</h2>
-    <p>Upload your <code>.xlsx</code> and our server reads it to make the CSV. Your original file isn't changed. You pick which sheet to export (if there's more than one), and we hand you back a
+    <p>Upload your <code>.xlsx</code> and our server reads it to make the CSV. Your original file isn't changed. We convert the first sheet, and we hand you back a
       properly encoded UTF-8 (Unicode) CSV (comma-separated values) file. That means names with
       accents, prices, phone numbers, and dates all come through as-is — not scrambled into garbage
       characters the way Excel sometimes does when it saves a CSV on a Windows machine with regional
@@ -140,7 +140,7 @@
 
     <p class="muted">Want to run this from a terminal or wire it into an AI agent? Install
       <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and use
-      the <code>xlsx_convert</code> tool directly — no upload, no browser.</p>
+      the <code>xlsx_convert</code> tool directly, without opening a web page. It sends the file to our server for you.</p>
 
   </div>
 

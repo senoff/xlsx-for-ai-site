@@ -45,6 +45,9 @@ if (/anonymous by design/i.test(text)) failures.push("the page still says the UU
 for (const need of ["If you sign in, we tie it to the email address you sign in with.", "If you don't sign in, we hold no email address or name for it.", "so your records can be linked to you. If you don't sign in, we do not ask for a name or email address to go with it."])
   if (!text.replace(/&#39;|&rsquo;|\u2019/g, "'").includes(need)) failures.push(`missing: ${need}`);
 
+if (/Anonymous UUID registration/i.test(text)) failures.push("the heading still says Anonymous UUID registration");
+if (!/<h2>Your client_id<\/h2>/.test(html)) failures.push("heading Your client_id is missing");
+
 if (failures.length) {
   for (const f of failures) console.error(`FAIL ${f}`);
   process.exit(1);

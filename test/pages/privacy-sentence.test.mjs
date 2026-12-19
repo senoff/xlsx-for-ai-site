@@ -64,6 +64,8 @@ for (const need of [
 for (const old of [/made on your computer on first run/, /we hold no email address or name for it/, /cannot be linked to the new one or to you/, /remove the config file/i, /Server-side audit logs/, /we keep only a one-way scrambled form/, /anonymous/i, /cannot be linked/i, /delete all audit log entries/])
   if (old.test(nt)) failures.push(`old wording is still on the page: ${old}`);
 
+if (!/Last updated:\s*2026-12-19/.test(text)) failures.push("Last updated date is not 2026-12-19");
+
 if (failures.length) {
   for (const f of failures) console.error(`FAIL ${f}`);
   process.exit(1);

@@ -59,14 +59,16 @@ async function walk(dir, out = []) {
   return out;
 }
 
-const SRC = /<script\b[^>]*\bsrc="([^"]+)"/g;
+// Either quote style, so a page written with single quotes is still read.
+const SRC = /<script\b[^>]*\bsrc=(?:"([^"]+)"|'([^']+)')/g;
+const PANEL = /\bid=(?:"xfa-panel"|'xfa-panel')/;
 
 async function classify() {
   const pages = [];
   for (const f of (await walk(ROOT)).sort()) {
     const html = await readFile(f, "utf8");
     const rel = relative(ROOT, f).split("\\").join("/");
-    const srcs = [...html.matchAll(SRC)].map((m) => m[1]);
+    const srcs = [...html.matchAll(SRC)].map((m) => m[1] || m[2]);
     const local = srcs.filter((s) => s.startsWith("/") && !s.startsWith("//"));
     pages.push({
       rel,
@@ -74,6 +76,7 @@ async function classify() {
       local,
       wantsBox: local.some((s) => /(^|\/)page\.js$/.test(s)),
       usesShell: local.includes("/tools/shell.js"),
+      hasPanel: PANEL.test(html),
     });
   }
   return pages;
@@ -124,6 +127,11 @@ const failures = [];
 for (const pg of pages) {
   if (pg.usesShell && !pg.wantsBox && !NO_BOX[pg.rel]) failures.push([pg.rel, ["loads shell.js but no page.js and is not named in NO_BOX"]]);
 }
+// A page with the upload panel in its markup must load a page.js; a page that
+// lost its script lines would otherwise be skipped and pass by not being opened.
+for (const pg of pages) {
+  if (pg.hasPanel && !pg.wantsBox) failures.push([pg.rel, ['has id="xfa-panel" but loads no page.js']]);
+}
 for (const name of Object.keys(NO_BOX)) {
   const pg = pages.find((p) => p.rel === name);
   if (!pg || pg.wantsBox) failures.push([name, ["named in NO_BOX but is gone or now loads a page.js"]]);
@@ -131,6 +139,7 @@ for (const name of Object.keys(NO_BOX)) {
 
 const toOpen = pages.filter((p) => p.local.length > 0);
 let browser, server;
+let opened = 0;
 try {
   server = staticServer();
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -141,6 +150,7 @@ try {
     while (next < toOpen.length) {
       const pg = toOpen[next++];
       const problems = await check(browser, base, pg);
+      opened += 1;
       if (problems.length) failures.push([pg.rel, problems]);
     }
   }));
@@ -152,9 +162,12 @@ try {
   if (server) server.close();
 }
 
+// The run must not pass by opening nothing: it opens at least every panel page.
+const panelPages = pages.filter((p) => p.hasPanel).length;
+if (opened < panelPages) failures.push(["(whole run)", [`opened ${opened} pages but ${panelPages} pages have id="xfa-panel"`]]);
 const boxPages = pages.filter((p) => p.wantsBox).length;
-console.log(`pages in tree: ${pages.length} - opened (load a local script): ${toOpen.length} - meant to have a box: ${boxPages} - named no-box: ${Object.keys(NO_BOX).length}`);
+console.log(`pages in tree: ${pages.length} - opened (load a local script): ${opened} - meant to have a box: ${boxPages} - named no-box: ${Object.keys(NO_BOX).length}`);
 failures.sort((a, b) => a[0].localeCompare(b[0]));
 for (const [rel, probs] of failures) console.log(`FAIL ${rel}\n     ${probs.join("\n     ")}`);
-console.log(`${failures.length} page(s) failed, ${toOpen.length - failures.length} good`);
+console.log(`${failures.length} page(s) failed, ${opened - failures.length} good`);
 process.exit(failures.length ? 1 : 0);

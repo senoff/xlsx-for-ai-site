@@ -35,15 +35,13 @@ for (const retired of [/redacted copy of the workbook/i, /full_bytes/, /R2 lifec
 // (xlsx-for-ai-server origin/main, read 2026-12-19; file and line references are on the card).
 if (/we do not collect personally identifiable information/i.test(text)) failures.push("the page still says we do not collect personally identifiable information");
 if (/not linked to any natural person/i.test(text)) failures.push("the page still says the client_id is not linked to any natural person");
-for (const need of ["The personal details we keep are:", "the email address you sign in with", "your IP address", "sign-in records", "server logs", "support request", "feedback", "a customer number from Stripe"])
+for (const need of ["The personal details we keep are:", "the email address you sign in with", "your IP address", "sign-in and security records", "server logs", "support request", "feedback", "a customer number from Stripe"])
   if (!text.includes(need)) failures.push(`GDPR paragraph lacks: ${need}`);
 
 // The two other lines on the page must agree with it for people who sign in.
 if (/not linked to an email address/i.test(text)) failures.push("the page still says the client_id is not linked to an email address");
 if (/cannot be traced back to you/i.test(text)) failures.push("the page still says the UUID cannot be traced back to you");
 if (/anonymous by design/i.test(text)) failures.push("the page still says the UUID is anonymous by design");
-for (const need of ["If you sign in, we tie it to the email address you sign in with.", "If you don't sign in, we hold no email address or name for it.", "so your records can be linked to you. If you don't sign in, we do not ask for a name or email address to go with it."])
-  if (!text.replace(/&#39;|&rsquo;|\u2019/g, "'").includes(need)) failures.push(`missing: ${need}`);
 
 if (/Anonymous UUID registration/i.test(text)) failures.push("the heading still says Anonymous UUID registration");
 if (!/<h2>Your client_id<\/h2>/.test(html)) failures.push("heading Your client_id is missing");

@@ -48,6 +48,24 @@ for (const need of ["If you sign in, we tie it to the email address you sign in 
 if (/Anonymous UUID registration/i.test(text)) failures.push("the heading still says Anonymous UUID registration");
 if (!/<h2>Your client_id<\/h2>/.test(html)) failures.push("heading Your client_id is missing");
 
+// Review round 1 on PR 117 (reviewer's text, with EPM's 30-day server-log changes): word for word.
+const norm = (x) => x.replace(/&#39;|&rsquo;|\u2019/g, "'");
+const nt = norm(text);
+for (const need of [
+  "client_id : a random ID our server creates when you sign in. It is tied to the email address you sign in with. If you send feedback or a support request without signing in, the client makes one on your computer instead.",
+  "When you first sign in, our server creates a random ID, your client_id, and sends it back with an API key. Both are stored in ~/.xlsx-for-ai/config.json .",
+  "The client_id is tied to the email address you sign in with, so your records can be linked to you. We do not ask for a phone number. A client_id from an older version that did not need sign-in has no email address with it, unless you sent us a support request.",
+  "To remove your key from this computer: delete the config file.",
+  "This does not delete the records we hold. If you sign in again with the same account, you get the same client_id. To have your records deleted, see Data deletion requests below.",
+  "Request logs (details of each request, not workbook content) are kept for 90 days, then deleted. Server logs, which include your IP address, are kept for up to 30 days. Sign-in and security records, which include your IP address, are kept for a year, then deleted. Records of calls made through an AI assistant, which include the name of the app, have no set end date yet. We will update this page if any of this changes.",
+  "your IP address, in our sign-in and security records (kept for a year) and in our server logs (kept for up to 30 days); the name and version of the app you call us from;",
+  "if you connect a Google or Microsoft account, a sign-in token for it, a scrambled form of its account ID and, for a Microsoft work account, your organization's ID; and the web address of a Shopify store if you connect one.",
+  "If you use the service without signing in, we still keep your IP address in our server logs, and in our security records if a call is refused. Our request logs then hold the name of your app and a one-way scrambled form of your IP address, for 90 days. If you sign in, your client_id is tied to your email address, so your records can be linked to you. To have your records deleted, write to the address below with the email address you sign in with or your client_id, and we will delete them within 30 days.",
+  "To have your records deleted, email hello@xlsx-for-ai.dev with the email address you sign in with or your client_id (found in ~/.xlsx-for-ai/config.json ) and \"privacy request\" in the subject line. We will delete them within 30 days and confirm by reply.",
+]) if (!nt.includes(need)) failures.push(`missing, word for word: ${need.slice(0, 80)}...`);
+for (const old of [/made on your computer on first run/, /we hold no email address or name for it/, /cannot be linked to the new one or to you/, /remove the config file/i, /Server-side audit logs/, /we keep only a one-way scrambled form/, /anonymous/i, /cannot be linked/i, /delete all audit log entries/])
+  if (old.test(nt)) failures.push(`old wording is still on the page: ${old}`);
+
 if (failures.length) {
   for (const f of failures) console.error(`FAIL ${f}`);
   process.exit(1);

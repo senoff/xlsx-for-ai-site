@@ -145,7 +145,7 @@
       ]);
     });
     kept.push("Didn’t change your original file — this is a separate import CSV.");
-    kept.push("Didn’t store your file — it’s read in memory and discarded.");
+    kept.push("Any temporary copy of your file is deleted within the hour.");
 
     var lead;
     if (written > 0 && fileB64) {
@@ -201,7 +201,7 @@
     accept: ".csv,.xlsx",
     extensions: ["csv", "xlsx"],
     reassure:
-      "Your file is read in memory to work out which metafields would change, then discarded. Nothing is stored, and your original file is never changed — you download a separate import CSV.",
+      "Your file is read in memory to work out which metafields would change. Any temporary copy is deleted within the hour, and your original file is never changed — you download a separate import CSV.",
     runningLabel: "Checking what this import would change…",
     steps: ["Comparing every row against what a re-import would do"],
     process: process,

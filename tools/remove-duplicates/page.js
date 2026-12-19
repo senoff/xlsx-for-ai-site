@@ -106,7 +106,7 @@
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
     reassure:
-      "Your file is read in memory to find and remove duplicate rows, then discarded. Nothing is stored, and your original workbook is never changed.",
+      "Your file is read in memory to find and remove duplicate rows. Any temporary copy is deleted within the hour, and your original workbook is never changed.",
     runningLabel: "Removing duplicate rows…",
     steps: [
       "Reading your workbook",

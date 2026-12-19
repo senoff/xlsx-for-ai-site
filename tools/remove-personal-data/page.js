@@ -167,7 +167,7 @@
       var kept0 = [
         "Your original file wasn’t changed.",
         reviewNote,
-        "Read your workbook in memory to check it, then discarded it — nothing was stored.",
+        "Read your workbook in memory to check it. Any temporary copy is deleted within the hour.",
       ];
       return {
         summary: [{ n: 0, l: "personal-data values", cls: "ok" }],
@@ -215,7 +215,7 @@
       );
     }
     kept.push(reviewNote);
-    kept.push("Didn’t store your file — it’s read in memory and discarded.");
+    kept.push("Any temporary copy of your file is deleted within the hour.");
     kept.push(
       "Choosing which categories to mask is coming next — this first version masks every kind it detects."
     );
@@ -258,7 +258,7 @@
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
     reassure:
-      "Your file is read in memory to find and mask personal data, then discarded. Nothing is stored, and your original workbook is never changed — you download a separate, safe copy.",
+      "Your file is read in memory to find and mask personal data. Any temporary copy is deleted within the hour, and your original workbook is never changed — you download a separate, safe copy.",
     runningLabel: "Removing personal data…",
     steps: ["Scanning for personal data", "Masking and writing a safe copy"],
     process: process,

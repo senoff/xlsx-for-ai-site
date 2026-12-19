@@ -218,7 +218,7 @@
     if (findings.length === 0) {
       var kept0 = [
         "Your original file wasn’t changed.",
-        "Read your workbook in memory to check it, then discarded it — nothing was stored.",
+        "Read your workbook in memory to check it. Any temporary copy is deleted within the hour.",
       ];
       if (healthNotes.length > 0) {
         kept0.push(healthLine(healthNotes));
@@ -257,7 +257,7 @@
         ]);
       }
     });
-    kept.push("Didn’t store your file — it’s read in memory and discarded.");
+    kept.push("Any temporary copy of your file is deleted within the hour.");
     if (healthNotes.length > 0) {
       kept.push(healthLine(healthNotes));
     }
@@ -336,7 +336,7 @@
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
     reassure:
-      "Your file is read in memory to scan, clean, and re-check it, then discarded. Nothing is stored, and your original workbook is never changed — you download a separate clean copy.",
+      "Your file is read in memory to scan, clean, and re-check it. Any temporary copy is deleted within the hour, and your original workbook is never changed — you download a separate clean copy.",
     runningLabel: "Cleaning up your export…",
     steps: [
       "Scanning for problems",

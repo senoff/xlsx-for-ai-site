@@ -15,7 +15,7 @@
     noneHeading: "We couldn’t map your inventory columns automatically",
     runningLabel: "Building your Shopify inventory import…",
     reassure:
-      "Your file is read in memory to map SKUs and quantities to Shopify’s inventory fields, then discarded. Nothing is stored, and your original file is never changed — you download a separate import CSV.",
+      "Your file is read in memory to map SKUs and quantities to Shopify’s inventory fields. Any temporary copy is deleted within the hour, and your original file is never changed — you download a separate import CSV.",
     steps: ["Mapping your SKUs and quantities to Shopify’s inventory fields"],
   });
 })();

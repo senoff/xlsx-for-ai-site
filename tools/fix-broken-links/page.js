@@ -113,7 +113,7 @@
             did: [["Scanned every link to another workbook and checked whether each one still resolves."]],
             kept: [
               "Didn’t change your file — this is a read-only check.",
-              "Didn’t store anything from your file; it was read in memory and discarded.",
+              "Any temporary copy of your file is deleted within the hour.",
             ],
           },
         };
@@ -170,7 +170,7 @@
             kept: [
               "Didn’t change your original file — the fix is a separate copy you download below.",
               "Froze each broken link to its last saved value; those cells will no longer try to auto-update from the missing file.",
-              "Didn’t store anything from your file; it was read in memory and discarded.",
+              "Any temporary copy of your file is deleted within the hour.",
             ],
           },
         };
@@ -189,7 +189,7 @@
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
     reassure:
-      "Your file is read in memory to find broken links to other workbooks, then discarded. We never change your original file — the repaired copy is a separate download, and nothing from your file is stored.",
+      "Your file is read in memory to find broken links to other workbooks. We never change your original file — the repaired copy is a separate download, and any temporary copy is deleted within the hour.",
     runningLabel: "Checking your workbook for broken links…",
     steps: [
       "Reading your workbook",

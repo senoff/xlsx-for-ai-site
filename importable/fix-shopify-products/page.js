@@ -111,7 +111,7 @@
         " — flagged a formula-style value and kept it as-is; it’s safe for Shopify import, just take care opening the CSV in a spreadsheet.",
       ]);
     });
-    kept.push("Didn’t store your file — it’s read in memory and discarded.");
+    kept.push("Any temporary copy of your file is deleted within the hour.");
 
     // ---- lead line ----
     var lead;
@@ -160,8 +160,8 @@
     accept: ".csv",
     extensions: ["csv"],
     reassure:
-      "Your file is read in memory to check it against Shopify’s products import format, then discarded. " +
-      "Nothing is stored, and your original file is never changed — you download a separate, repaired CSV.",
+      "Your file is read in memory to check it against Shopify’s products import format, " +
+      "Any temporary copy is deleted within the hour, and your original file is never changed — you download a separate, repaired CSV.",
     runningLabel: "Checking and repairing your Shopify products export…",
     steps: ["Checking your export against Shopify’s products import format"],
     process: function (fileB64, api) {

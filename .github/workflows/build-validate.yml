@@ -129,3 +129,8 @@ jobs:
 
       - name: Tool pages work end to end (front-door.test.mjs)
         run: node test/pages/front-door.test.mjs
+
+      # XLS-12702: every page meant to have an upload box opens in a real browser
+      # with no script error and shows the box. The list is read from the tree.
+      - name: Every upload page shows its box (upload-box.test.mjs)
+        run: node test/pages/upload-box.test.mjs

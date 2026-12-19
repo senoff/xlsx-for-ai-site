@@ -5,8 +5,8 @@
  * Pages say when text from a visitor's file goes to an AI model, and stop saying the installed
  * package keeps the file on the machine (it sends the file to our server). Facts, read from the
  * server code on origin/main on 2026-12-19:
- *   - xlsx_redact (the call remove-personal-data and get-ready-safely make) sends short pieces of
- *     text to Claude to find names and addresses unless the caller sends X-XFA-Privacy: strict.
+ *   - xlsx_redact (the call remove-personal-data and get-ready-safely make) sends the text of every cell
+ *     that has a letter, every cell note and the column headings to Claude to find names and addresses unless the caller sends X-XFA-Privacy: strict.
  *   - Four Shopify import tools ask Claude to match columns: products, collections, redirects and
  *     product metafields. They send the headers plus letter-and-digit-masked samples. Inventory,
  *     variant metafields, the metafield safe re-import and fix-shopify-products never call a model.
@@ -21,7 +21,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const text = (p) => visibleText(read(p));
 const fold = (s) => s.replace(/&nbsp;/g, " ").replace(/&(?:rsquo|#39|#8217);|[\u2018\u2019]/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
-const NAMES = "To find names and addresses, we send short pieces of text from your file to an AI model, Claude, made by Anthropic.";
+const NAMES = "To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic.";
 const PERSONAL = "We find emails, phone numbers and ID numbers by their shape. " + NAMES + " It can miss some, so look over the safe copy before you share it.";
 const MATCH = "To match your columns, we send the column headers and masked samples to an AI model, Claude, made by Anthropic.";
 const SCRIPT_LINE = "Names and addresses can be missed. Look over the safe copy before you share it.";
@@ -63,7 +63,7 @@ run([
     const panelAt = h.indexOf('id="xfa-panel"');
     const visibleAt = h.indexOf(NAMES, panelAt);
     if (panelAt < 0 || visibleAt < 0 || visibleAt - panelAt > 600) errs.push(`${p}: sentence is not right after the upload panel`);
-    if (!/"text":\s*"[^"]*To find names and addresses, we send short pieces of text from your file to an AI model, Claude, made by Anthropic\./.test(h)) errs.push(`${p}: FAQ answer lacks the sentence`);
+    if (!/"text":\s*"[^"]*To find names and addresses, we send the text in your cells and notes to an AI model, Claude, made by Anthropic\./.test(h)) errs.push(`${p}: FAQ answer lacks the sentence`);
     if (!LINK.test(read(p))) errs.push(`${p}: no "What we send and keep" link`);
     return errs;
   }],
@@ -110,7 +110,19 @@ run([
     if (/We do not keep copies of workbooks/.test(t)) errs.push("old no-capture sentence is back");
     if (!t.includes("We do not save workbooks for debugging, whether a request fails or succeeds.")) errs.push("debugging sentence missing");
     if (!/send the column headers and masked samples from each column/.test(t)) errs.push('"masked samples" missing');
+    if (/short (?:pieces|candidate)/i.test(t)) errs.push("still says short pieces / short candidate text");
+    if (!t.includes("the text in cells and notes, and the column headings")) errs.push("privacy page does not say the text in cells and notes, and the column headings, are sent");
+    if (/non-fallback/i.test(t)) errs.push("still says non-fallback");
+    if (!/travel to our server for every tool call/.test(t)) errs.push('"for every tool call" missing');
     if (/a few sample values/.test(t)) errs.push('"a few sample values" is back');
+    return errs;
+  }],
+  ["no page says what goes to the AI model is short or small", () => {
+    const errs = [];
+    for (const f of findHtml()) {
+      const t = fold(readFileSync(f, "utf8")).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+      if (/short (?:pieces|candidate|strings?|snippets?)|small (?:pieces|snippets?) of text/i.test(t)) errs.push(`${rel(f)}: calls what goes to the AI model short or small`);
+    }
     return errs;
   }],
   ["filter-rows and open-excel say what really happens", () => {

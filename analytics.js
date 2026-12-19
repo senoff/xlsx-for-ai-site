@@ -21,9 +21,10 @@
   var dnt = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
   if (navigator.globalPrivacyControl === true || dnt === "1" || dnt === "yes") return;
 
-  // EEA, UK and Switzerland: no analytics cookies. Everywhere else: granted.
+  // EEA, UK and Switzerland: no analytics cookies. RE GP MQ GF YT MF (French) and AX (Aland) have
+  // region codes of their own in Google's list, so FR and FI do not cover them. Everywhere else: granted.
   var NO_COOKIE_REGIONS = ("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE " +
-    "IS LI NO GB CH").split(" ");
+    "IS LI NO GB CH RE GP MQ GF YT MF AX").split(" ");
 
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }

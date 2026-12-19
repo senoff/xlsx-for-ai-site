@@ -112,6 +112,8 @@ run([
     if (!/send the column headers and masked samples from each column/.test(t)) errs.push('"masked samples" missing');
     if (/short (?:pieces|candidate)/i.test(t)) errs.push("still says short pieces / short candidate text");
     if (!t.includes("the text in cells and notes, and the column headings")) errs.push("privacy page does not say the text in cells and notes, and the column headings, are sent");
+    if (/only the part of the file that job needs|When part of a file goes/i.test(t)) errs.push("still says only part of the file goes to the AI model");
+    if (!t.includes("When text from a file goes to an AI model.")) errs.push("AI-model heading not reworded");
     if (/non-fallback/i.test(t)) errs.push("still says non-fallback");
     if (!/travel to our server for every tool call/.test(t)) errs.push('"for every tool call" missing');
     if (/a few sample values/.test(t)) errs.push('"a few sample values" is back');

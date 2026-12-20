@@ -6,8 +6,8 @@
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="xlsx-for-ai trial"/>
   <Description DefaultValue="Trial pane: writes one total into the open sheet and can undo it. Sends nothing anywhere."/>
-  <IconUrl DefaultValue="https://xlsx-for-ai.dev/xfa-icon.png"/>
-  <HighResolutionIconUrl DefaultValue="https://xlsx-for-ai.dev/xfa-icon-512.png"/>
+  <IconUrl DefaultValue="https://xlsx-for-ai.dev/live-excel-trial/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://xlsx-for-ai.dev/live-excel-trial/icon-64.png"/>
   <SupportUrl DefaultValue="https://xlsx-for-ai.dev/support/"/>
   <Hosts><Host Name="Workbook"/></Hosts>
   <DefaultSettings><SourceLocation DefaultValue="https://xlsx-for-ai.dev/live-excel-trial/"/></DefaultSettings>

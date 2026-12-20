@@ -16,26 +16,29 @@
 <script>
 const CELL = "C48", F = "=SUM(C2:C47)";
 const out = document.getElementById("out"), say = t => { out.textContent = t; };
-let grouped = false, wrote = false;
+let grouped = false, desktop = false, wrote = false;
 const run = f => Excel.run({ mergeUndoGroup: grouped }, f);
+const tail = () => desktop ? "" : " Focus stays in this pane here: click any cell first, then press Cmd+Z.";
+const back = async ctx => { if (desktop) { ctx.workbook.focus(); await ctx.sync(); } };
 const busy = e => "Excel did not take that" + (e && e.code ? " (" + e.code + ")" : "") + ". If you are typing in a cell, press Enter or Esc, then press the button again. Nothing was changed.";
 Office.onReady(info => {
   if (!window.Excel || info.host !== Office.HostType.Excel) return say("Open this page inside Excel, as a task pane.");
   grouped = Office.context.requirements.isSetSupported("ExcelApi", "1.20");
-  say(grouped ? "Ready. Cmd+Z / Ctrl+Z in Excel takes back one button press in one step."
-    : "Ready. This Excel is older than the version that groups undo (ExcelApi 1.20), so Cmd+Z may need more than one press. Use the Undo button here instead.");
+  desktop = Office.context.requirements.isSetSupported("ExcelApiDesktop", "1.1");
+  say(grouped ? "Ready. Cmd+Z / Ctrl+Z in Excel takes back one button press in one step." + tail()
+    : "Ready. This Excel is older than the version that groups undo (ExcelApi 1.20), so Cmd+Z may need more than one press. Use the Undo button here instead." + tail());
   document.getElementById("w").onclick = () => go(async (ctx, r, t0) => {
     r.load("formulas"); await ctx.sync();
     if (r.formulas[0][0] !== "") return say(CELL + " already holds " + r.formulas[0][0] + ". I left it alone.");
     r.formulas = [[F]]; r.select(); r.load("values"); await ctx.sync();
-    wrote = true;
-    say("Changed 1 cell on the active sheet: " + CELL + " was empty, now " + F + ", which shows " + r.values[0][0] + ". Took " + Math.round(performance.now() - t0) + " ms. " + (grouped ? "Cmd+Z / Ctrl+Z undoes it in one step." : "Use the Undo button here."));
+    wrote = true; const ms = Math.round(performance.now() - t0); await back(ctx);
+    say("Changed 1 cell on the active sheet: " + CELL + " was empty, now " + F + ", which shows " + r.values[0][0] + ". Took " + ms + " ms. " + (grouped ? "Cmd+Z / Ctrl+Z undoes it in one step." : "Use the Undo button here.") + tail());
   });
   document.getElementById("u").onclick = () => go(async (ctx, r, t0) => {
     r.load("formulas"); await ctx.sync();
     if (!wrote || r.formulas[0][0] !== F) return say(CELL + " is not what I wrote, so I left it alone.");
-    r.clear("Contents"); r.select(); await ctx.sync(); wrote = false;
-    say("Cleared " + CELL + " (it was empty before). Took " + Math.round(performance.now() - t0) + " ms.");
+    r.clear("Contents"); r.select(); await ctx.sync(); wrote = false; const ms = Math.round(performance.now() - t0); await back(ctx);
+    say("Cleared " + CELL + " (it was empty before). Took " + ms + " ms." + tail());
   });
 });
 const go = fn => { const t0 = performance.now(); return run(ctx => fn(ctx, ctx.workbook.worksheets.getActiveWorksheet().getRange(CELL), t0)).catch(e => say(busy(e))); };

@@ -84,7 +84,8 @@ check("developers page quotes the six-reason paragraph", dev.includes("Call xlsx
 check("home leads with the six reasons", home.includes("Six reasons to call it") && home.indexOf("Six reasons to call it") < home.indexOf("What it does"));
 for (const [name, t] of [["home", home], ["developers page", dev]]) {
   check(`${name} carries the library line`, t.includes("Answers are free. Sign in to take the file with you."));
-  check(`${name} says the API still needs a key`, /API still needs a key/.test(t));
+  check(`${name} says agents can call the API with no key`, t.includes(COPY.keyClaim));
+  check(`${name} no longer says the API needs a key`, !/API still needs a key/.test(t));
 }
 check("home has no old-format pitch", !/25\+ (spreadsheet )?formats|xlsb, ods, Numbers/.test(home));
 

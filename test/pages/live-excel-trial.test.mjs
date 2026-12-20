@@ -131,6 +131,20 @@ for (const c of cases) {
   } catch (e) { check(`${tag}: pane answers`, false, String(e.message).split("\n")[0]); }
 }
 
+// XLS-12799 round 3: one failure must not make the pane forget what it wrote, nor clear a person's own value.
+const press = async (page, b, f = []) => { await page.evaluate(f => { window.__fail = f.map(e => ({ ...e, c: 0 })); out.textContent = "WAIT"; }, f);
+  await page.click("#" + b); await page.waitForFunction(() => out.textContent !== "WAIT"); return page.textContent("#out"); };
+const again = [];
+for (const [n, f] of [["run", [{ op: "run" }]], ["load", [{ op: "load" }]], ["sync 1", [{ op: "sync" }]], ["clear", [{ op: "clear" }]], ["select", [{ op: "select" }]], ["sync 2 dropped", [{ op: "sync", n: 2 }]]])
+  again.push([`undo fails once at ${n}, then Undo works`, async p => { await press(p, "w"); await press(p, "u", f); await press(p, "u"); return [await p.evaluate(() => __cell), ""]; }]);
+for (const [n, f] of [["sync 1", [{ op: "sync" }]], ["run", [{ op: "run" }]]])
+  again.push([`second Write fails at ${n}, then Undo works`, async p => { await press(p, "w"); await press(p, "w", f); await press(p, "u"); return [await p.evaluate(() => __cell), ""]; }]);
+again.push(["write lands, call fails, read-back fails, then Undo works", async p => { await press(p, "w", [{ op: "sync", n: 2, mode: "after" }, { op: "run", n: 2 }]); await press(p, "u"); return [await p.evaluate(() => __cell), ""]; }]);
+again.push(["person typed 9 after a failed Undo: Undo leaves it", async p => { await press(p, "w"); await press(p, "u", [{ op: "sync", n: 2, then: "9" }]); await press(p, "u"); return [await p.evaluate(() => __cell), "9"]; }]);
+again.push(["person's own value, failed Write: Undo leaves it", async p => { await p.evaluate(() => { __cell = "hello"; }); await press(p, "w", [{ op: "run" }]); await press(p, "u"); return [await p.evaluate(() => __cell), "hello"]; }]);
+again.push(["person's own value typed during a failed Write: Undo leaves it", async p => { await press(p, "w", [{ op: "sync", n: 2, then: "9" }]); await press(p, "u"); return [await p.evaluate(() => __cell), "9"]; }]);
+for (const [name, fn] of again) { try { const t = await open({}); const [got, want] = await fn(t.page); check(name, got === want, got); } catch (e) { check(name + ": pane answers", false, String(e.message).split("\n")[0]); } }
+
 t = await open({ __host: "Word", __noExcel: true });
 check("outside Excel: says to open it in Excel", /inside Excel/.test(await t.text()), await t.text());
 } catch (e) { console.error("FAIL (no answer in the pane): " + String(e.message).split("\n")[0]); await browser.close(); process.exit(1); }

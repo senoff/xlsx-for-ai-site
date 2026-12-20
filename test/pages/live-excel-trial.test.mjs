@@ -19,17 +19,25 @@ const max = window.__max ?? { ExcelApi: [1, 20], ExcelApiDesktop: [1, 1] };
 const sup = (n, v) => { const m = max[n]; const [a, b] = String(v).split(".").map(Number); return !!m && (m[0] > a || (m[0] === a && m[1] >= b)); };
 window.Office = { HostType: { Excel: "Excel" }, onReady: f => Promise.resolve(f({ host: window.__host ?? "Excel" })).then(() => {}),
   context: { requirements: { isSetSupported: sup } } };
+window.__fail = [];
+const hit = op => window.__fail.filter(e => e.op === op && ++e.c === (e.n ?? 1))[0];
+const boom = op => Object.assign(new Error("injected " + op), { code: "Injected" });
 window.Excel = { run: async (opts, fn) => {
-  window.__runs.push(opts); if (window.__busy) { const e = new Error("busy"); e.code = "InvalidOperation"; throw e; }
-  let pending = [], snap = {};
+  window.__runs.push(opts); if (window.__busy || hit("run")) { const e = new Error("busy"); e.code = "InvalidOperation"; throw e; }
+  let pending = [], queue = [], snap = {};
   const need = k => { if (!(k in snap)) throw new Error("PropertyNotLoaded: " + k); return snap[k]; };
-  const r = { load(p) { pending.push(...String(p).split(",").map(x => x.trim())); }, select() { window.__selected = "C48"; },
-    clear(arg) { window.__cell = ""; if (arg !== "Contents") window.__fmt = false; },
-    get formulas() { return [[need("formulas")]]; }, set formulas(v) { window.__cell = v[0][0]; delete snap.formulas; delete snap.values; },
+  const r = { load(p) { if (hit("load")) throw boom("load"); pending.push(...String(p).split(",").map(x => x.trim())); },
+    select() { if (hit("select")) throw boom("select"); window.__selected = "C48"; },
+    clear(arg) { if (hit("clear")) throw boom("clear"); queue.push(() => { window.__cell = ""; if (arg !== "Contents") window.__fmt = false; }); },
+    get formulas() { return [[need("formulas")]]; },
+    set formulas(v) { if (hit("set")) throw boom("set"); queue.push(() => { window.__cell = v[0][0]; }); delete snap.formulas; delete snap.values; },
     get values() { return [[need("values")]]; } };
   const now = { formulas: () => window.__cell, values: () => window.__cell.startsWith("=SUM") ? 1081 : window.__cell };
-  const ctx = { sync: async () => { for (const k of pending) snap[k] = now[k](); pending = []; },
-    workbook: { focus() { if (!sup("ExcelApiDesktop", "1.1")) throw new Error("ApiNotFound"); window.__focused++; },
+  const ctx = { sync: async () => {
+      const bad = hit("sync"); if (bad && bad.mode !== "after") { if (bad.then) window.__cell = bad.then; throw boom("sync"); }
+      queue.splice(0).forEach(f => f()); if (bad) { if (bad.then) window.__cell = bad.then; throw boom("sync"); }
+      for (const k of pending) snap[k] = now[k](); pending = []; },
+    workbook: { focus() { if (hit("focus")) throw boom("focus"); if (!sup("ExcelApiDesktop", "1.1")) throw new Error("ApiNotFound"); window.__focused++; },
       worksheets: { getActiveWorksheet: () => ({ getRange: () => r }) } } };
   return fn(ctx);
 } };`;
@@ -95,6 +103,33 @@ check("old Excel: undo works and also says to click a cell", await t.page.evalua
 t = await open({ __max: { ExcelApi: [1, 20] } });
 await t.page.click("#w"); await t.page.waitForFunction(() => /Changed/.test(out.textContent));
 check("grouped undo but no desktop focus: works, says click a cell first", await t.page.evaluate(() => __focused === 0 && __runs[0].mergeUndoGroup === true) && /click any cell first/.test(await t.text()), await t.text());
+
+// XLS-12799 round 2: make every Office call the pane makes throw, one at a time, for both buttons, and for the read-back too.
+// The words must match what C48 really holds. "before" = Excel drops the queued write; "after" = it lands, then the call throws.
+const F = "=SUM(C2:C47)", W = "Excel did not take", NC = /Nothing was changed/;
+const cases = [];
+for (const [name, f, ok] of [["run", [{ op: "run" }]], ["load", [{ op: "load" }]], ["sync 1", [{ op: "sync" }]], ["set formula", [{ op: "set" }]], ["select", [{ op: "select" }]],
+  ["load values", [{ op: "load", n: 2 }]], ["sync 2 dropped", [{ op: "sync", n: 2 }]], ["sync 2 landed", [{ op: "sync", n: 2, mode: "after" }]],
+  ["sync 2 dropped, user typed 9", [{ op: "sync", n: 2, then: "9" }]], ["focus", [{ op: "focus" }], true]]) cases.push({ b: "w", name, f, ok });
+for (const [name, f, ok] of [["run", [{ op: "run" }]], ["load", [{ op: "load" }]], ["sync 1", [{ op: "sync" }]], ["clear", [{ op: "clear" }]], ["select", [{ op: "select" }]],
+  ["sync 2 dropped", [{ op: "sync", n: 2 }]], ["sync 2 landed", [{ op: "sync", n: 2, mode: "after" }]], ["sync 2 dropped, user typed 9", [{ op: "sync", n: 2, then: "9" }]], ["focus", [{ op: "focus" }], true]]) cases.push({ b: "u", name, f, ok });
+for (const b of ["w", "u"]) for (const [name, f] of [["run", [{ op: "run" }, { op: "run", n: 2 }]], ["set/clear", [{ op: b === "w" ? "set" : "clear" }, { op: "load", n: 2 }]],
+  ["sync 2 landed", [{ op: "sync", n: 2, mode: "after" }, { op: "sync", n: 3 }]]]) cases.push({ b, name: name + " + read-back fails", f, noRead: true });
+for (const c of cases) {
+  const tag = `${c.b === "w" ? "write" : "undo"} fails at ${c.name}`;
+  try {
+    const t = await open({}); const p = t.page;
+    if (c.b === "u") { await p.click("#w"); await p.waitForFunction(() => /Changed/.test(out.textContent)); }
+    await p.evaluate(f => { window.__fail = f.map(e => ({ ...e, c: 0 })); out.textContent = "WAIT"; }, c.f);
+    await p.click("#" + c.b); await p.waitForFunction(() => out.textContent !== "WAIT");
+    const s = await t.text(), cell = await p.evaluate(() => __cell);
+    let ok, why = "";
+    if (c.ok) { ok = /Changed 1 cell|Cleared/.test(s) && /click any cell first, then press Cmd\+Z/.test(s) && !s.includes(W); why = "focus failure must not be an error"; }
+    else if (c.noRead) { ok = /do not know/.test(s) && /look at C48/.test(s) && !NC.test(s) && !/is empty|holds/.test(s); why = "unreadable: say so, claim nothing"; }
+    else { ok = (cell === "" ? /C48 is empty/.test(s) : cell === F ? /holds our total/.test(s) : s.includes("C48 holds " + cell)) && (!NC.test(s) || (c.b === "w" && cell === "")) && !/do not know/.test(s); why = "words match the cell (" + JSON.stringify(cell) + ")"; }
+    check(`${tag}: ${why}`, ok, { cell, s });
+  } catch (e) { check(`${tag}: pane answers`, false, String(e.message).split("\n")[0]); }
+}
 
 t = await open({ __host: "Word", __noExcel: true });
 check("outside Excel: says to open it in Excel", /inside Excel/.test(await t.text()), await t.text());

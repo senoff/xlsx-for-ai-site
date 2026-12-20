@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="TaskPaneApp">
+  <Id>6f1c2d4e-8a35-4b7e-9c10-3d52a7e9b410</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>xlsx-for-ai</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="xlsx-for-ai trial"/>
+  <Description DefaultValue="Trial pane: writes one total into the open sheet and can undo it. Sends nothing anywhere."/>
+  <IconUrl DefaultValue="https://xlsx-for-ai.dev/xfa-icon.png"/>
+  <HighResolutionIconUrl DefaultValue="https://xlsx-for-ai.dev/xfa-icon-512.png"/>
+  <SupportUrl DefaultValue="https://xlsx-for-ai.dev/support/"/>
+  <Hosts><Host Name="Workbook"/></Hosts>
+  <DefaultSettings><SourceLocation DefaultValue="https://xlsx-for-ai.dev/live-excel-trial/"/></DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>

@@ -74,9 +74,9 @@ check(
   `lists ${listed.size}; missing session tools: ${session.filter((n) => !listed.has(n)).join(", ") || "none"}`,
 );
 check("session tools are two named tools", session.length === 2 && session.includes("xlsx_read_handle") && session.includes("xlsx_session_set_validations"));
-// Negative control: a list without the session tools must be reported (the 55-only list this replaces).
+// Negative control: a list without the session tools must be reported (the list without the session tools).
 const withoutSession = new Set([...listed].filter((n) => !session.includes(n)));
-check("negative control: a 55-only list is caught", !(withoutSession.size === COPY.toolCount + session.length && session.every((n) => withoutSession.has(n))));
+check("negative control: a list without the session tools is caught", !(withoutSession.size === COPY.toolCount + session.length && session.every((n) => withoutSession.has(n))));
 
 // XLS-11839: the six reasons lead, word for word as the engine doors serve them (src/mcp/when-to-call.ts),
 // the library line sits where the connector is described, and the old-format pitch stays gone.

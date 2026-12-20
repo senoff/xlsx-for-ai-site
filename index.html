@@ -393,7 +393,7 @@
       Your assistant calls xlsx-for-ai for six things: exact Excel answers, with or without a file;
       opening shared links; stale saved values; writing a real workbook back; big files; and converting
       formats, including Google Sheets to xlsx. A connector for Claude, ChatGPT and other assistants, an
-      npm client and an HTTP API. Free to start: 500 files a month on Xlsx Pro Free, 55 tools.
+      npm client and an HTTP API. Free to start: 500 files a month on Xlsx Pro Free, 56 tools.
     </p>
     <a class="cta" href="#demo">Try the demo</a>
     <button type="button" class="cmd copy" data-copy="npm install -g xlsx-for-ai" aria-label="Copy install command to clipboard"><code class="cmd-text">npm install -g xlsx-for-ai</code><span class="cmd-btn" aria-hidden="true"></span></button>
@@ -443,7 +443,7 @@
     <p style="max-width: 660px; margin-top: 28px;">
       <strong>Answers are free. Sign in to take the file with you.</strong>
       On the connectors (Claude, ChatGPT and other assistants), formula answers and reading a file need
-      no sign-in. The API still needs a key.
+      no sign-in. Agents can call the API with no key; a key keeps your files, history and plans.
       The exact text your assistant reads is on the <a href="/developers/#when-to-call">developers page</a>.
     </p>
   </div>
@@ -512,7 +512,7 @@
       <pre class="copy" role="button" tabindex="0" data-copy="xfa samples" title="Click to copy"><code>xfa samples</code></pre>
 
       <p class="demo-step"><span class="label">Confirm it's wired</span> — ask Claude:</p>
-      <div class="tool"><p class="prompt">"What xfa tools do you have? (you should see <a href="#tools">55</a>)"</p></div>
+      <div class="tool"><p class="prompt">"What xfa tools do you have? (you should see <a href="#tools">56</a>)"</p></div>
 
       <p class="demo-step" style="margin-top: 18px;">Then ask Claude — the interesting stuff first, each is one prompt vs. the usual Excel work:</p>
 
@@ -555,7 +555,7 @@
 
     <p style="color: var(--muted); max-width: 660px; margin-top: 22px;">
       Those are some of the headline moves, but they're only part of the surface — there are
-      currently <a href="#tools">55 tools</a> in all. The rest handle the everyday spreadsheet work
+      currently <a href="#tools">56 tools</a> in all. The rest handle the everyday spreadsheet work
       you'd otherwise do by hand: reading any sheet, range, or single cell as clean text the model
       can actually parse; dumping a workbook's full structure in one call; inferring each column's
       type and whether it allows blanks; searching, filtering, and sorting across the file; writing
@@ -579,7 +579,7 @@
   <div class="wrap">
     <h2>Tools</h2>
     <p style="color: var(--muted); max-width: 660px;">
-      All 55 tools, grouped by what you're trying to do, plus the 2 documented session tools at the end
+      All 56 tools, grouped by what you're trying to do, plus the 2 documented session tools at the end
       (<code>xlsx_read_handle</code> and <code>xlsx_session_set_validations</code>). Each one has a paste-ready example prompt
       that runs against the workbooks from <code>xfa samples</code> above.
     </p>
@@ -658,11 +658,12 @@
     <div class="tool"><p class="name"><code>xlsx_post_teams</code> — Upload a workbook to a Microsoft Teams channel.</p><p class="prompt">"Post reporting-pack-v1.xlsx to our finance Teams channel, with xfa."</p></div>
 
     <h3 class="tool-group">Personal data &amp; hidden content</h3>    <div class="tool"><p class="name"><code>xlsx_pii_scan</code> — Scan a spreadsheet for personal or sensitive data.</p><p class="prompt">"Scan reporting-pack-v1.xlsx for personal or sensitive data, with xfa."</p></div>
+    <div class="tool"><p class="name"><code>xlsx_pii_job_status</code> — Get the name and address findings of a personal-data scan that was set to finish in the background.</p><p class="prompt">"Get the name and address findings for the personal-data scan of reporting-pack-v1.xlsx, with xfa."</p></div>
     <div class="tool"><p class="name"><code>xlsx_pii_clean</code> — Redact personal or sensitive data from a spreadsheet.</p><p class="prompt">"Redact the personal data in reporting-pack-v1.xlsx and give me the cleaned copy, with xfa."</p></div>
     <div class="tool"><p class="name"><code>xlsx_vault_scan</code> — Scan a spreadsheet for hidden or risky content (macros, external links, embedded objects).</p><p class="prompt">"Scan reporting-pack-v1.xlsx for hidden or risky content, with xfa."</p></div>
     <div class="tool"><p class="name"><code>xlsx_vault_cure</code> — Clean hidden or risky content out of a spreadsheet.</p><p class="prompt">"Clean the hidden or risky content out of reporting-pack-v1.xlsx, with xfa."</p></div>
 
-    <h3 class="tool-group">Sessions &amp; advanced (not in the 55)</h3>
+    <h3 class="tool-group">Sessions &amp; advanced (not in the 56)</h3>
     <div class="tool"><p class="name"><code>xlsx_read_handle</code> — Re-read an already-uploaded workbook by handle, without re-sending bytes.</p><p class="prompt">"Read the workbook I uploaded earlier again, by its handle, with xfa."</p></div>
     <div class="tool"><p class="name"><code>xlsx_session_set_validations</code> — Set validation rules the server enforces for the rest of a session.</p><p class="prompt">"For this session, require every row in Transactions to have an Entity and a positive Revenue, with xfa."</p></div>
   </div>
@@ -762,7 +763,7 @@
     <p style="color: var(--muted);">In Claude Code, one command installs the plugin:</p>
     <pre class="copy" role="button" tabindex="0" data-copy="claude plugin install xlsx-for-ai --marketplace senoff/xlsx-for-ai" title="Click to copy"><code>claude plugin install xlsx-for-ai --marketplace senoff/xlsx-for-ai</code></pre>
     <p style="color: var(--muted);">Restart Claude Code, then ask it about a spreadsheet. The first request shows a sign-in link and a short code: open the link, check the code, approve, then ask again. If you installed before Nov 27, update the plugin with <code>claude plugin update xlsx-for-ai@xlsx-for-ai</code> (or in a session: <code>/plugin</code>, Installed, xlsx-for-ai, Update now), then start a new session.</p>
-    <p style="color: var(--muted);">In the Claude app on claude.ai, find xlsx-for-ai in the <a href="https://claude.ai/directory" rel="noopener">connector directory</a> and click Connect; nothing to install. Answers are free. Sign in to take the file with you: on the connectors (Claude, ChatGPT and other assistants), formula answers and reading a file need no sign-in, and the API still needs a key. In a chat there, paste a shared link to your spreadsheet (Google Sheets, Drive, Dropbox or OneDrive) instead of attaching it; a Google Sheet must be shared as &ldquo;Anyone with the link can view&rdquo;. Steps for both are on the <a href="/developers/#claude-code-plugin">developers page</a>. Any other MCP client takes the hosted address <code>https://api.xlsx-for-ai.dev/mcp</code>.</p>
+    <p style="color: var(--muted);">In the Claude app on claude.ai, find xlsx-for-ai in the <a href="https://claude.ai/directory" rel="noopener">connector directory</a> and click Connect; nothing to install. Answers are free. Sign in to take the file with you: on the connectors (Claude, ChatGPT and other assistants), formula answers and reading a file need no sign-in. Agents can call the API with no key; a key keeps your files, history and plans. In a chat there, paste a shared link to your spreadsheet (Google Sheets, Drive, Dropbox or OneDrive) instead of attaching it; a Google Sheet must be shared as &ldquo;Anyone with the link can view&rdquo;. Steps for both are on the <a href="/developers/#claude-code-plugin">developers page</a>. Any other MCP client takes the hosted address <code>https://api.xlsx-for-ai.dev/mcp</code>.</p>
     <pre class="copy" role="button" tabindex="0" data-copy="npm install -g xlsx-for-ai
 xfa path/to/workbook.xlsx" title="Click to copy"><code>npm install -g xlsx-for-ai
 xfa path/to/workbook.xlsx</code></pre>

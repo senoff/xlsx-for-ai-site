@@ -74,9 +74,9 @@ check(
   `lists ${listed.size}; missing session tools: ${session.filter((n) => !listed.has(n)).join(", ") || "none"}`,
 );
 check("session tools are two named tools", session.length === 2 && session.includes("xlsx_read_handle") && session.includes("xlsx_session_set_validations"));
-// Negative control: a list without the session tools must be reported (the 55-only list this replaces).
+// Negative control: a list without the session tools must be reported (the list without the session tools).
 const withoutSession = new Set([...listed].filter((n) => !session.includes(n)));
-check("negative control: a 55-only list is caught", !(withoutSession.size === COPY.toolCount + session.length && session.every((n) => withoutSession.has(n))));
+check("negative control: a list without the session tools is caught", !(withoutSession.size === COPY.toolCount + session.length && session.every((n) => withoutSession.has(n))));
 
 // XLS-11839: the six reasons lead, word for word as the engine doors serve them (src/mcp/when-to-call.ts),
 // the library line sits where the connector is described, and the old-format pitch stays gone.
@@ -84,7 +84,8 @@ check("developers page quotes the six-reason paragraph", dev.includes("Call xlsx
 check("home leads with the six reasons", home.includes("Six reasons to call it") && home.indexOf("Six reasons to call it") < home.indexOf("What it does"));
 for (const [name, t] of [["home", home], ["developers page", dev]]) {
   check(`${name} carries the library line`, t.includes("Answers are free. Sign in to take the file with you."));
-  check(`${name} says the API still needs a key`, /API still needs a key/.test(t));
+  check(`${name} says agents can call the API with no key`, t.includes(COPY.keyClaim));
+  check(`${name} no longer says the API needs a key`, !/API still needs a key/.test(t));
 }
 check("home has no old-format pitch", !/25\+ (spreadsheet )?formats|xlsb, ods, Numbers/.test(home));
 

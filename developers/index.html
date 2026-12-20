@@ -137,10 +137,41 @@
 
 <h1>Using the raw HTTP API.</h1>
 <p class="lede">Every xlsx-for-ai tool is a plain HTTP endpoint you can call from any language &mdash; no SDK, no upload UI.</p>
-<p class="lede">The MCP client is the easy path for Claude, Cursor, and other agents. But if you're integrating directly, the same 55 tools are a versioned HTTP API. You can browse the reference without a key. The answer and file-back tools need no key and no sign-in, on the API and on the connectors; the section below shows how to get a key when you want one.</p>
+<p class="lede">The MCP client is the easy path for Claude, Cursor, and other agents. But if you're integrating directly, the same 56 tools are a versioned HTTP API. You can browse the reference without a key. The answer and file-back tools need no key and no sign-in, on the API and on the connectors; the section below shows how to get a key when you want one.</p>
 <h2 id="no-key">No key needed</h2>
+<p><strong>Answers are free. Sign in to take the file with you.</strong> Agents can call the API with no key; a key keeps your files, history and plans.</p>
 <p>Any agent can call <code>POST /api/v1/tools/&lt;tool&gt;</code> and the MCP addresses (<code>/mcp</code>, <code>/mcp/claude</code>) with no key and no sign-in, for the answer and file-back tools. Name your agent with the <code>X-XFA-Agent</code> header (up to 64 characters of letters, digits, space, <code>.</code>, <code>_</code> and <code>-</code>; never a secret). With no header the first <code>User-Agent</code> token names it, else it is <code>anonymous</code>. The API returns a produced file inline as <code>_meta.file_b64</code>, with no download link and no handle.</p>
-<p>On REST, without a key a call cannot use a stored file, handle, job or session, send outbound, or use a connected account: it answers <code>401</code> with one sentence saying why. On MCP, a keyless session can use the files and handles it made in that session; outbound sends need a sign-in (HTTP <code>401</code> with a sign-in challenge for Claude and unnamed hosts; some hosts get the sign-in text as a normal reply). Live and connected-account tools are not listed, and calling one answers &ldquo;not available yet&rdquo;. A wrong or expired key is always <code>401</code>, never a keyless call. Per-IP limits apply to keyless calls. Signing in keeps your files, history and plans.</p>
+<p>Three ways to send a file work with no key. First, a link: pass it as <code>file_url</code>. Second, a file from your own computer: ask <code>xlsx_upload_link</code> for a link, send the file to it, then pass the <code>file_handle</code> it gave you. Third, a small csv, tsv or json file: pass its text as <code>file_text</code> with a <code>file_name</code>.</p>
+<h3 id="no-key-samples">Try it with no key</h3>
+<p>One call, a public link, no key:</p>
+<div class="cta">
+<pre class="copy" role="button" tabindex="0" data-copy="curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_list_sheets \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;file_url&quot;:&quot;https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx&quot;}'" title="Click to copy"><code>curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_list_sheets \
+  -H 'Content-Type: application/json' \
+  -d '{"file_url":"https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx"}'</code></pre>
+</div>
+<p>A file from your own computer, no key. Ask for a link, send the file to it, then pass the handle. Needs <code>jq</code>; replace <code>report.xlsx</code> with your file.</p>
+<div class="cta">
+<pre class="copy" role="button" tabindex="0" data-copy="API=https://api.xlsx-for-ai.dev/api/v1/tools
+LINK=$(curl -fsS --max-time 30 -XPOST $API/xlsx_upload_link -H 'Content-Type: application/json' -d '{}')
+curl -fsS --max-time 300 -X PUT --data-binary @report.xlsx &quot;$(printf '%s' &quot;$LINK&quot; | jq -r ._meta.upload_url)&quot;
+curl -fsS --max-time 120 -XPOST $API/xlsx_list_sheets -H 'Content-Type: application/json' \
+  -d &quot;{\&quot;file_handle\&quot;:\&quot;$(printf '%s' &quot;$LINK&quot; | jq -r ._meta.file_handle)\&quot;}&quot;" title="Click to copy"><code>API=https://api.xlsx-for-ai.dev/api/v1/tools
+LINK=$(curl -fsS --max-time 30 -XPOST $API/xlsx_upload_link -H 'Content-Type: application/json' -d '{}')
+curl -fsS --max-time 300 -X PUT --data-binary @report.xlsx "$(printf '%s' "$LINK" | jq -r ._meta.upload_url)"
+curl -fsS --max-time 120 -XPOST $API/xlsx_list_sheets -H 'Content-Type: application/json' \
+  -d "{\"file_handle\":\"$(printf '%s' "$LINK" | jq -r ._meta.file_handle)\"}"</code></pre>
+</div>
+<p>A small csv, tsv or json file, typed into the call:</p>
+<div class="cta">
+<pre class="copy" role="button" tabindex="0" data-copy="curl -fsS --max-time 60 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_read \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;file_text&quot;:&quot;Region,Sales\nEast,100\nWest,250\n&quot;,&quot;file_name&quot;:&quot;sales.csv&quot;}'" title="Click to copy"><code>curl -fsS --max-time 60 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_read \
+  -H 'Content-Type: application/json' \
+  -d '{"file_text":"Region,Sales\nEast,100\nWest,250\n","file_name":"sales.csv"}'</code></pre>
+</div>
+<p>On REST, without a key a call can use a link, a file sent in the call, or the <code>file_handle</code> that <code>xlsx_upload_link</code> gave it. Other stored files, handles, jobs and sessions, outbound sends and connected accounts need a key: the call answers <code>401</code> with one sentence saying why. On MCP, a keyless session can use the files and handles it made in that session; outbound sends need a sign-in (HTTP <code>401</code> with a sign-in challenge for Claude and unnamed hosts; some hosts get the sign-in text as a normal reply). Live and connected-account tools are not listed, and calling one answers &ldquo;not available yet&rdquo;. A wrong or expired key is always <code>401</code>, never a keyless call. Per-IP limits apply to keyless calls. Signing in keeps your files, history and plans.</p>
 
 <h2 id="login">Signing in</h2>
 <p>Sign-in is with Google only. In an assistant or editor, install the package (<code>npm install -g xlsx-for-ai@latest</code>, version 4.2.1 or later) and make your first request. The package answers with a sign-in link shown right there in the assistant: open it, sign in with Google, then ask again. This works the same in a desktop app or editor with no terminal, and nothing needs a second machine. From a terminal you can also run <code>xlsx-for-ai login</code>, which prints a short code and a verification address to approve in your browser. Either way the client stores the key it receives.</p>
@@ -199,42 +230,33 @@ codex mcp login xlsx-for-ai</code></pre>
 <p>Then, in a Gemini CLI session, type <code>/mcp auth xlsx-for-ai</code> and sign in in the browser. See the <a href="https://geminicli.com/docs/tools/mcp-server/" rel="noopener">Gemini CLI MCP docs</a>.</p>
 
 <h2 id="gemini-api">Gemini API</h2>
-<p>The Gemini API can call a remote MCP server: add a tool of type <code>mcp_server</code> with a name and the URL <code>https://api.xlsx-for-ai.dev/mcp</code>. Google asks for names without a hyphen (for example <code>xlsx_for_ai</code>) and supports Streamable HTTP servers only. That reaches the tools that need no sign-in. To take a file back, call the REST API from your own code. Google&rsquo;s steps are in its <a href="https://ai.google.dev/gemini-api/docs/function-calling" rel="noopener">function-calling guide</a>.</p>
+<p>The Gemini API can call a remote MCP server: add a tool of type <code>mcp_server</code> with a name and the URL <code>https://api.xlsx-for-ai.dev/mcp</code>. Google asks for names without a hyphen (use an underscore in its place) and supports Streamable HTTP servers only. That reaches the tools that need no sign-in. To take a file back, call the REST API from your own code. Google&rsquo;s steps are in its <a href="https://ai.google.dev/gemini-api/docs/function-calling" rel="noopener">function-calling guide</a>.</p>
 
 <h2 id="gemini-enterprise">Gemini Enterprise</h2>
 <p>An administrator adds xlsx-for-ai as a custom MCP server data store in a Gemini Enterprise app, using the URL <code>https://api.xlsx-for-ai.dev/mcp</code>. Follow Google&rsquo;s <a href="https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server" rel="noopener">custom MCP server set-up</a> for the prerequisites and the sign-in settings.</p>
 
 <h2>Getting a key over plain HTTP</h2>
 <p><code>POST https://api.xlsx-for-ai.dev/api/v1/clients</code> (no auth) returns <code>{ client_id, api_key }</code>; then call any tool with an <code>Authorization: Bearer &lt;api_key&gt;</code> header. A key made this way has not signed in, so signing in (above) is recommended.</p>
+<p>The sample below issues a key with no signup, then converts a file to Markdown. It needs <code>jq</code>. The token goes to <code>curl</code> through a <code>--config</code> heredoc on stdin, which keeps it out of the argument list. <code>-fsS --max-time</code> makes <code>curl</code> fail loudly on an HTTP error or a hang, and the guard line stops on a failed key issuance.</p>
 <div class="cta">
-<pre class="copy" role="button" tabindex="0" data-copy="# Self-issue a key (no signup), then convert report.xlsx to Markdown.
-# Needs jq, and bash or zsh. The base64 body is passed to curl through a
-# process-substitution fd and the token through a --config heredoc on stdin, which
-# keeps both out of the argument list. -fsS --max-time makes curl fail loudly on an
-# HTTP error or a hang; the guard line stops on a failed key issuance.
-KEY=$(curl -fsS --max-time 30 -XPOST https://api.xlsx-for-ai.dev/api/v1/clients \
+<pre class="copy" role="button" tabindex="0" data-copy="KEY=$(curl -fsS --max-time 30 -XPOST https://api.xlsx-for-ai.dev/api/v1/clients \
   -H 'Content-Type: application/json' \
   -d '{&quot;client_version&quot;:&quot;2.0.0&quot;,&quot;platform&quot;:&quot;cli&quot;}' | jq -r .api_key)
 [ -n &quot;$KEY&quot; ] &amp;&amp; [ &quot;$KEY&quot; != null ] || { echo &quot;key issuance failed&quot;; exit 1; }
 
 curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_convert \
-  --data-binary @&lt;(base64 &lt; report.xlsx | tr -d '\n' | jq -Rs '{file_b64: ., to: &quot;md&quot;}') \
   -H 'Content-Type: application/json' \
+  -d '{&quot;file_url&quot;:&quot;https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx&quot;,&quot;to&quot;:&quot;md&quot;}' \
   --config - &lt;&lt;CFG
 header = &quot;Authorization: Bearer $KEY&quot;
-CFG" title="Click to copy"><code># Self-issue a key (no signup), then convert report.xlsx to Markdown.
-# Needs jq, and bash or zsh. The base64 body is passed to curl through a
-# process-substitution fd and the token through a --config heredoc on stdin, which
-# keeps both out of the argument list. -fsS --max-time makes curl fail loudly on an
-# HTTP error or a hang; the guard line stops on a failed key issuance.
-KEY=$(curl -fsS --max-time 30 -XPOST https://api.xlsx-for-ai.dev/api/v1/clients \
+CFG" title="Click to copy"><code>KEY=$(curl -fsS --max-time 30 -XPOST https://api.xlsx-for-ai.dev/api/v1/clients \
   -H 'Content-Type: application/json' \
   -d '{"client_version":"2.0.0","platform":"cli"}' | jq -r .api_key)
 [ -n "$KEY" ] &amp;&amp; [ "$KEY" != null ] || { echo "key issuance failed"; exit 1; }
 
 curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_convert \
-  --data-binary @&lt;(base64 &lt; report.xlsx | tr -d '\n' | jq -Rs '{file_b64: ., to: "md"}') \
   -H 'Content-Type: application/json' \
+  -d '{"file_url":"https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx","to":"md"}' \
   --config - &lt;&lt;CFG
 header = "Authorization: Bearer $KEY"
 CFG</code></pre>
@@ -245,7 +267,7 @@ CFG</code></pre>
 <ul class="routes">
   <li>
     <span class="path"><a href="https://api.xlsx-for-ai.dev/api/v1/reference" rel="noopener">GET /api/v1/reference</a></span><br>
-    A self-contained human HTML reference for all 55 public-stable tools plus the 2 documented session tools (xlsx_read_handle, xlsx_session_set_validations), including the on-ramp above.
+    A self-contained human HTML reference for every public-stable tool plus the 2 documented session tools (xlsx_read_handle, xlsx_session_set_validations), including the on-ramp above.
   </li>
   <li>
     <span class="path"><a href="https://api.xlsx-for-ai.dev/api/v1/openapi.json" rel="noopener">GET /api/v1/openapi.json</a></span><br>
@@ -335,23 +357,18 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
 <p><code>check_my_spreadsheet</code> (&ldquo;Check my spreadsheet for errors&rdquo;) takes an optional <code>file_url</code> and runs <code>xlsx_check</code> on the workbook.</p>
 
 <h3>Choosing the tool list</h3>
-<p>By default, <code>tools/list</code> returns 22 spreadsheet tools. The main tools come first, in this order: <code>xlsx_read</code>, <code>xlsx_eval</code>, <code>xlsx_write</code>, <code>xlsx_convert</code>, <code>xlsx_list_sheets</code>, <code>xlsx_upload_link</code>. Then come <code>xlsx_check</code>, <code>xlsx_doctor</code>, <code>xlsx_diff</code>, <code>xlsx_data_clean</code>, <code>xlsx_formulas</code>, <code>xlsx_describe</code>, <code>xlsx_filter</code>, <code>xlsx_sort</code>, <code>xlsx_aggregate</code>, <code>xlsx_pivot</code>, <code>xlsx_value_counts</code>, <code>xlsx_tables</code>, <code>xlsx_named_ranges</code>, <code>xlsx_charts</code>, <code>xlsx_pii_scan</code> and <code>xlsx_redact</code>. A client that wants every tool, including the Shopify tools, can send the header <code>x-xfa-toolset: all</code> or connect to <code>/mcp?toolset=all</code>. Every tool stays callable by name.</p>
+<p>By default, <code>tools/list</code> returns 23 spreadsheet tools. The main tools come first, in this order: <code>xlsx_eval</code>, <code>xlsx_read</code>, <code>xlsx_check</code>, <code>xlsx_write</code>, <code>xlsx_convert</code>, <code>xlsx_list_sheets</code>, <code>xlsx_upload_link</code>. Then come <code>xlsx_aggregate</code>, <code>xlsx_charts</code>, <code>xlsx_data_clean</code>, <code>xlsx_describe</code>, <code>xlsx_diff</code>, <code>xlsx_doctor</code>, <code>xlsx_filter</code>, <code>xlsx_formulas</code>, <code>xlsx_named_ranges</code>, <code>xlsx_pii_scan</code>, <code>xlsx_pivot</code>, <code>xlsx_redact</code>, <code>xlsx_sort</code>, <code>xlsx_tables</code> and <code>xlsx_value_counts</code>, then one more tool for hosts that can send an attached file. A client that wants every tool, including the Shopify tools, can send the header <code>x-xfa-toolset: all</code> or connect to <code>/mcp?toolset=all</code>. Every tool stays callable by name.</p>
 
 <h3>The npm client</h3>
-<p>The current npm package is xlsx-for-ai 4.3.1 (<code>npm install -g xlsx-for-ai@latest</code>). It reads the tool list from the service each time it starts, so it offers the 76 tools the service lists today, including the Shopify, catalog and Importable file tools. A copy bundled in the package covers a start with no network. Each tool's own arguments are sent to the service as given.</p>
+<p>The current npm package is xlsx-for-ai 4.3.1 (<code>npm install -g xlsx-for-ai@latest</code>). It reads the tool list from the service each time it starts, so it offers the tools the service lists today, including the Shopify, catalog and Importable file tools. A copy bundled in the package covers a start with no network. Each tool's own arguments are sent to the service as given.</p>
 <p><code>xlsx_pii_clean</code> and <code>xlsx_vault_cure</code> need a <code>selection</code>, or the service answers <code>clean_selection_required</code>. For <code>xlsx_pii_clean</code> it is <code>{"type_keys":["ssn_us"]}</code>, <code>{"finding_ids":[...]}</code> or <code>{"all":true}</code>; <code>{}</code> changes nothing. For <code>xlsx_vault_cure</code> it is <code>{"risk_tiers":["high"]}</code> or <code>{"finding_ids":[...]}</code>; <code>{}</code> cleans only what is handled automatically.</p>
 <p><code>shopify_ebay_feed</code> needs a <code>category_map</code> (each product type to an eBay <code>category_id</code> and <code>condition_id</code>) and these <code>options</code>: <code>dispatch_time_max</code> (whole days, for example <code>"3"</code>), <code>location</code>, <code>returns_accepted_option</code> and <code>shipping_type</code>. <code>duration</code> (default GTC) and <code>format</code> (default FixedPrice) are optional.</p>
 
 <h3>REST API</h3>
-<p>The REST API is unchanged. Send <code>file_b64</code> to <code>POST /api/v1/tools/&lt;name&gt;</code> and receive produced bytes in <code>_meta.file_b64</code>.</p>
+<p>Send <code>POST /api/v1/tools/&lt;name&gt;</code> with the file as <code>file_url</code> (a link), <code>file_handle</code> (from <code>xlsx_upload_link</code>), or <code>file_text</code> with <code>file_name</code> (a small csv, tsv or json file). Produced bytes come back as <code>_meta.file_b64</code>, and there is a download link when the call has a key.</p>
 
-<h3 id="chunk-resume">REST API: sending a big file in chunks, and resuming</h3>
-<p>With a key, a big file can go up in chunks. Pick a handle, then send each chunk to <code>POST /api/v1/cache/upload-chunk</code> as <code>{"handle", "chunk_index", "total_chunks", "chunk_b64"}</code>, with <code>chunk_index</code> from 0. Each reply is <code>{"handle", "received", "total", "complete", "received_indices"}</code>. <code>received_indices</code> is the sorted list of chunk indices stored so far. When <code>complete</code> is true, call <code>POST /api/v1/cache/finalize</code> with <code>{"handle"}</code> and pass the handle to any tool.</p>
-<ul>
-  <li><strong>Resuming after a dropped connection:</strong> send any chunk again, or read the last reply, then resend only the indices missing from <code>received_indices</code>.</li>
-  <li><strong>Sending a chunk twice:</strong> the same bytes again are accepted (200) and change nothing. Different bytes for an index already stored are refused with 409 <code>chunk_mismatch</code>, and nothing is written.</li>
-  <li><strong>Lifetime:</strong> an unfinished upload is kept for 30 minutes after its last chunk.</li>
-</ul>
+<h3 id="chunk-resume">REST API: sending a big file in parts, and resuming</h3>
+<p>A big file goes up in parts through an upload link, and a dropped connection resumes where it stopped. The steps are in <a href="#resumable-uploads">Resumable uploads</a>, and a key is not needed.</p>
 
 <h3 id="pii-deferred">Scanning for personal data without waiting for names and addresses</h3>
 <p><code>xlsx_pii_scan</code> normally waits for its name and address check. An app that scans on every save can send <code>"ner": "deferred"</code> (REST <code>POST /api/v1/tools/xlsx_pii_scan</code>, or the same argument on MCP). The answer then comes back at once with every other finding, plus <code>_meta.ner_status</code> and <code>_meta.ner_job_id</code>. The fast answer does not include names and addresses until the job is done.</p>
@@ -369,12 +386,11 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
 <p>An app can send its user&rsquo;s file straight to xlsx-for-ai through a one-time upload link, in one request or in parts that resume after a dropped connection.</p>
 
 <h3>Get a link</h3>
-<p><code>POST /api/v1/tools/xlsx_upload_link</code> with your API key (<code>Authorization: Bearer &lt;api_key&gt;</code>). The body is optional JSON with one field, <code>purpose</code>, a short note of up to 200 characters shown on the upload page. Minting stores no file and does not count against your allowance; the file counts when a tool processes it.</p>
+<p><code>POST /api/v1/tools/xlsx_upload_link</code> with no key, or with your API key (<code>Authorization: Bearer &lt;api_key&gt;</code>). The body is optional JSON with one field, <code>purpose</code>, a short note of up to 200 characters shown on the upload page. Minting stores no file and does not count against your allowance; the file counts when a tool processes it.</p>
 <pre><code>curl -sS -X POST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_upload_link \
-  -H "Authorization: Bearer $XFA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"purpose":"Q3 sales workbook"}'</code></pre>
-<p>The reply is <code>{ "content": [{ "type": "text", "text": "..." }], "_meta": { "upload_url", "file_handle", "expires_at" } }</code>. The text is the how-to for the link. <code>_meta.upload_url</code> is the link, <code>_meta.file_handle</code> is the handle to pass to any tool once the file has arrived (<code>cache_handle</code> on the API), and <code>_meta.expires_at</code> is when the link expires, 30 minutes after it was made. Only the key that made the link can use its handle.</p>
+<p>The reply is <code>{ "content": [{ "type": "text", "text": "..." }], "_meta": { "upload_url", "file_handle", "expires_at" } }</code>. The text is the how-to for the link. <code>_meta.upload_url</code> is the link, <code>_meta.file_handle</code> is the handle to pass to any tool once the file has arrived (<code>file_handle</code> on the API too), and <code>_meta.expires_at</code> is when the link expires, 30 minutes after it was made. With a key, only that key can use the handle. With no key, whoever holds the handle can use it.</p>
 
 <h3>Send the file</h3>
 <ul>
@@ -398,6 +414,7 @@ curl -sS -X PUT -H "Content-Range: bytes 0-16777215/52428800" \
 </ul>
 
 <h3>How long it is kept</h3>
+<p>An uploaded file is removed an hour after the upload finishes. With no account, whoever holds the <code>file_handle</code> can read the file.</p>
 <p>A partial upload is kept for 30 minutes from the last part. While it is kept, the link keeps taking parts and answering <code>HEAD</code>, even after the link&rsquo;s own 30 minutes.</p>
 
 </div>

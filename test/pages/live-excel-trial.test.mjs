@@ -10,17 +10,28 @@ const html = readFileSync(join(ROOT, "live-excel-trial/index.html"), "utf8");
 const fails = [];
 const check = (name, ok, got) => { if (!ok) fails.push(`${name}: got ${JSON.stringify(got)}`); console.log(`${ok ? "ok  " : "FAIL"} ${name}`); };
 
-// Stand-in: one cell C48, with an undo stack of one entry per Excel.run when grouped.
+// Stand-in for Office.js. It behaves like the real one where it matters: a range property read before it was
+// loaded AND synced throws; a set write drops the loaded copy; set names and versions are compared the way Office does
+// (1.2 is older than 1.20); focus() throws where ExcelApiDesktop 1.1 is missing; clear() with no argument also wipes formats.
 const stub = `
-window.__cell = window.__init ?? ""; window.__runs = []; window.__selected = null;
+window.__cell = window.__init ?? ""; window.__fmt = true; window.__runs = []; window.__selected = null; window.__focused = 0;
+const max = window.__max ?? { ExcelApi: [1, 20], ExcelApiDesktop: [1, 1] };
+const sup = (n, v) => { const m = max[n]; const [a, b] = String(v).split(".").map(Number); return !!m && (m[0] > a || (m[0] === a && m[1] >= b)); };
 window.Office = { HostType: { Excel: "Excel" }, onReady: f => Promise.resolve(f({ host: window.__host ?? "Excel" })).then(() => {}),
-  context: { requirements: { isSetSupported: (n, v) => window.__grouped !== false } } };
+  context: { requirements: { isSetSupported: sup } } };
 window.Excel = { run: async (opts, fn) => {
   window.__runs.push(opts); if (window.__busy) { const e = new Error("busy"); e.code = "InvalidOperation"; throw e; }
-  const r = { load() {}, select() { window.__selected = "C48"; }, clear() { window.__cell = ""; },
-    get formulas() { return [[window.__cell]]; }, set formulas(v) { window.__cell = v[0][0]; },
-    get values() { return [[window.__cell.startsWith("=SUM") ? 1081 : window.__cell]]; } };
-  return fn({ sync: async () => {}, workbook: { worksheets: { getActiveWorksheet: () => ({ getRange: () => r }) } } });
+  let pending = [], snap = {};
+  const need = k => { if (!(k in snap)) throw new Error("PropertyNotLoaded: " + k); return snap[k]; };
+  const r = { load(p) { pending.push(...String(p).split(",").map(x => x.trim())); }, select() { window.__selected = "C48"; },
+    clear(arg) { window.__cell = ""; if (arg !== "Contents") window.__fmt = false; },
+    get formulas() { return [[need("formulas")]]; }, set formulas(v) { window.__cell = v[0][0]; delete snap.formulas; delete snap.values; },
+    get values() { return [[need("values")]]; } };
+  const now = { formulas: () => window.__cell, values: () => window.__cell.startsWith("=SUM") ? 1081 : window.__cell };
+  const ctx = { sync: async () => { for (const k of pending) snap[k] = now[k](); pending = []; },
+    workbook: { focus() { if (!sup("ExcelApiDesktop", "1.1")) throw new Error("ApiNotFound"); window.__focused++; },
+      worksheets: { getActiveWorksheet: () => ({ getRange: () => r }) } } };
+  return fn(ctx);
 } };`;
 
 const browser = await chromium.launch();
@@ -51,12 +62,19 @@ await t.page.click("#u"); await t.page.waitForFunction(() => /Cleared/.test(out.
 check("undo: cell empty again", await t.page.evaluate(() => __cell === ""), 0);
 check("undo: grouped", await t.page.evaluate(() => __runs[1].mergeUndoGroup === true), 0);
 check("nothing is requested beyond the page and Office.js", t.sent.length === 0, t.sent);
+check("write and undo each returned focus to the sheet", await t.page.evaluate(() => __focused) === 2, 0);
+check("formatting kept through write and undo (clear Contents only)", await t.page.evaluate(() => __fmt === true), 0);
+check("no 'click a cell' advice when focus is returned", !/click any cell/.test(await t.text()), await t.text());
 
 // undo refuses when the user changed the cell afterwards
 await t.page.click("#w"); await t.page.waitForFunction(() => /Changed/.test(out.textContent));
 await t.page.evaluate(() => { __cell = "7"; });
 await t.page.click("#u"); await t.page.waitForFunction(() => /left it alone|left alone/.test(out.textContent));
 check("undo: refuses after the cell was changed", await t.page.evaluate(() => __cell === "7"), 0);
+
+t = await open({ __init: "=SUM(C2:C47)" });
+await t.page.click("#u"); await t.page.waitForFunction(() => /not what I wrote/.test(out.textContent));
+check("undo: a matching formula the pane did not write is left alone", await t.page.evaluate(() => __cell === "=SUM(C2:C47)"), await t.text());
 
 t = await open({ __init: "hello" });
 await t.page.click("#w"); await t.page.waitForFunction(() => /already holds/.test(out.textContent));
@@ -66,10 +84,17 @@ t = await open({ __busy: true });
 await t.page.click("#w"); await t.page.waitForFunction(() => /typing in a cell/.test(out.textContent));
 check("busy: says what to do, cell untouched", /press Enter or Esc/.test(await t.text()) && await t.page.evaluate(() => __cell === ""), await t.text());
 
-t = await open({ __grouped: false });
-check("old Excel: says Undo button here", /older than .*ExcelApi 1\.20.*Undo button here/.test(await t.text()), await t.text());
+t = await open({ __max: { ExcelApi: [1, 19] } });
+check("old Excel: says Undo button here", /older than .*ExcelApi 1\.20.*Undo button here/.test(await t.text()) && /click any cell first/.test(await t.text()), await t.text());
 await t.page.click("#w"); await t.page.waitForFunction(() => /Changed/.test(out.textContent));
 check("old Excel: run is not grouped and the reply says to use the button", await t.page.evaluate(() => __runs[0].mergeUndoGroup === false) && /Use the Undo button here/.test(await t.text()), await t.text());
+check("old Excel: no focus call, says to click a cell then Cmd+Z", await t.page.evaluate(() => __focused === 0) && /click any cell first, then press Cmd\+Z/.test(await t.text()), await t.text());
+await t.page.click("#u"); await t.page.waitForFunction(() => /Cleared/.test(out.textContent));
+check("old Excel: undo works and also says to click a cell", await t.page.evaluate(() => __cell === "" && __focused === 0) && /click any cell first/.test(await t.text()), await t.text());
+
+t = await open({ __max: { ExcelApi: [1, 20] } });
+await t.page.click("#w"); await t.page.waitForFunction(() => /Changed/.test(out.textContent));
+check("grouped undo but no desktop focus: works, says click a cell first", await t.page.evaluate(() => __focused === 0 && __runs[0].mergeUndoGroup === true) && /click any cell first/.test(await t.text()), await t.text());
 
 t = await open({ __host: "Word", __noExcel: true });
 check("outside Excel: says to open it in Excel", /inside Excel/.test(await t.text()), await t.text());

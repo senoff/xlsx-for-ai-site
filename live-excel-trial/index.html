@@ -17,10 +17,17 @@
 const CELL = "C48", F = "=SUM(C2:C47)";
 const out = document.getElementById("out"), say = t => { out.textContent = t; };
 let grouped = false, desktop = false, wrote = false;
-const run = f => Excel.run({ mergeUndoGroup: grouped }, f);
-const tail = () => desktop ? "" : " Focus stays in this pane here: click any cell first, then press Cmd+Z.";
-const back = async ctx => { if (desktop) { ctx.workbook.focus(); await ctx.sync(); } };
-const busy = e => "Excel did not take that" + (e && e.code ? " (" + e.code + ")" : "") + ". If you are typing in a cell, press Enter or Esc, then press the button again. Nothing was changed.";
+const run = f => Excel.run({ mergeUndoGroup: grouped }, f), rng = c => c.workbook.worksheets.getActiveWorksheet().getRange(CELL);
+let mine = false, nofocus = false;
+const tail = () => desktop && !nofocus ? "" : " Focus stays in this pane here: click any cell first, then press Cmd+Z.";
+const back = async ctx => { try { if (desktop) { ctx.workbook.focus(); await ctx.sync(); } } catch (e) { nofocus = true; } };
+const look = () => run(async c => { const r = rng(c); r.load("formulas"); await c.sync(); return String(r.formulas[0][0]); });
+const failed = async w => {
+  let v; try { v = await look(); } catch (e) { return "I could not read " + CELL + " to check it, so I do not know what is in it. Please look at " + CELL + ". If you are typing in a cell, press Enter or Esc first."; }
+  wrote = mine && v === F;
+  return (v === "" ? CELL + " is empty." + (w ? " Nothing was changed." : "") : v === F ? CELL + " holds our total, " + F + "." : CELL + " holds " + v + ".")
+    + " Excel did not finish that. If you are typing in a cell, press Enter or Esc, then press the button again.";
+};
 Office.onReady(info => {
   if (!window.Excel || info.host !== Office.HostType.Excel) return say("Open this page inside Excel, as a task pane.");
   grouped = Office.context.requirements.isSetSupported("ExcelApi", "1.20");
@@ -30,10 +37,10 @@ Office.onReady(info => {
   document.getElementById("w").onclick = () => go(async (ctx, r, t0) => {
     r.load("formulas"); await ctx.sync();
     if (r.formulas[0][0] !== "") return say(CELL + " already holds " + r.formulas[0][0] + ". I left it alone.");
-    r.formulas = [[F]]; r.select(); r.load("values"); await ctx.sync();
+    mine = true; r.formulas = [[F]]; r.select(); r.load("values"); await ctx.sync();
     wrote = true; const ms = Math.round(performance.now() - t0); await back(ctx);
     say("Changed 1 cell on the active sheet: " + CELL + " was empty, now " + F + ", which shows " + r.values[0][0] + ". Took " + ms + " ms. " + (grouped ? "Cmd+Z / Ctrl+Z undoes it in one step." : "Use the Undo button here.") + tail());
-  });
+  }, true);
   document.getElementById("u").onclick = () => go(async (ctx, r, t0) => {
     r.load("formulas"); await ctx.sync();
     if (!wrote || r.formulas[0][0] !== F) return say(CELL + " is not what I wrote, so I left it alone.");
@@ -41,7 +48,8 @@ Office.onReady(info => {
     say("Cleared " + CELL + " (it was empty before). Took " + ms + " ms." + tail());
   });
 });
-const go = fn => { const t0 = performance.now(); return run(ctx => fn(ctx, ctx.workbook.worksheets.getActiveWorksheet().getRange(CELL), t0)).catch(e => say(busy(e))); };
+const go = async (fn, w) => { const t0 = performance.now(); mine = nofocus = false;
+  try { await run(c => fn(c, rng(c), t0)); } catch (e) { say(await failed(w)); } };
 </script>
 </body>
 </html>

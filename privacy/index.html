@@ -215,13 +215,13 @@ xlsx-for-ai --telemetry-status    # check current setting</code></pre>
 
 <p>The telemetry setting is stored in <code>~/.xlsx-for-ai/config.json</code> under the <code>telemetry</code> key. It persists across upgrades.</p>
 
-<h2>Audit log retention</h2>
+<h2>Call record retention</h2>
 
-<p>Server-side audit logs (request metadata, not workbook content) are retained for <strong>90 days</strong>, then deleted. This is our current policy; we will update this document if the retention period changes.</p>
+<p>Server-side call records (request metadata, not workbook content) are retained for <strong>90 days</strong>, then deleted. This is our current policy; we will update this document if the retention period changes.</p>
 
 <h2>Using it without an account</h2>
 
-<p>When you use xlsx-for-ai without an account, we keep a one-way tag that changes daily, never your address; the key is deleted after two days. We use the tag only to count people per day. Rate limits hold your address in memory for up to an hour. Our server logs stopped recording addresses on December 22, 2026; older logs are deleted by January 21, 2027. Call records are deleted after 90 days. Security records with the tag are kept one year.</p>
+<p>When you use xlsx-for-ai without an account, we keep a one-way tag that changes daily, never your address; the key is deleted after two days. In call records, we use the tag only to count people per day. Rate limits hold your address in memory for up to an hour. Our server logs stopped recording addresses on December 22, 2026; older logs are deleted by January 23, 2027. Call records are deleted after 90 days. Security records with the tag are kept one year.</p>
 
 <h2>Consent level</h2>
 

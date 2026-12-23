@@ -40,9 +40,6 @@ const TABLE = [
     "This upload service keeps the uploaded copy for 60 minutes after your last request on it, and never more than 24 hours after upload; an unfinished upload is removed 30 minutes after its last part."],
   ["developers/index.html", "It expires after one hour, only the client that made the read can use it",
     "It lasts 60 minutes after your last request on it, and never more than 24 hours after upload; only the client that made the read can use it"],
-  ["developers/index.html",
-    "read the link again to start over, which returns the current version of the file. When there is no handle:",
-    `returns the current version of the file. ${S2}`],
   ["developers/index.html", "It works for about one hour",
     "It works for 60 minutes after its last use, never more than 24 hours after upload, serves only the file of the account that produced it"],
   ["developers/index.html", "An uploaded file is removed an hour after the upload finishes.", S1],
@@ -72,6 +69,7 @@ for (const p of pages) {
     if (KEEPING.test(around)) failures.push(`${p.name} says 5 minutes about keeping a file: "${around}"`);
   }
 }
+if (pages.find((p) => p.name === "developers/index.html")?.text.includes(S2)) failures.push(`developers/index.html carries the API cache-handle sentence: "${S2}"`);
 if (!text.includes(SENTENCE)) failures.push("privacy page does not carry the connector's data-handling sentence verbatim");
 if (!/id="data-handling"/.test(html)) failures.push('the sentence lost its id="data-handling" anchor');
 for (const u of UNBACKED) if (u.test(text)) failures.push(`unbacked zero-retention claim on the page: ${u}`);

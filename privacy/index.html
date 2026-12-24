@@ -126,7 +126,7 @@
 <h1>Privacy</h1>
 <p class="last-updated"><strong>Last updated:</strong> 2026-12-22</p>
 
-<p id="data-handling"><strong>A file is held until its upload handle or download link expires (60 minutes; an edit session up to 4 hours). No debugging copy is kept; logs and error reports carry no file contents; no training use.</strong></p>
+<p id="data-handling"><strong>Your file is kept for 60 minutes after your last request on it, and never more than 24 hours after upload. An edit session is kept for 60 minutes after your last request on it, and never more than 24 hours after upload. No debugging copy is kept; logs and error reports carry no file contents; no training use.</strong></p>
 
 <p>This document covers how xlsx-for-ai handles your data. It is written for developers who want to audit the data flow before deploying xlsx-for-ai in an agent, and for FP&amp;A teams who need to forward it to legal before using an agent that touches financial spreadsheets.</p>
 
@@ -162,15 +162,15 @@
 <table>
   <thead><tr><th>Temporary copy</th><th>When it exists</th><th>Expires after</th></tr></thead>
   <tbody>
-    <tr><td>Upload handle</td><td>You upload a file through the one-time upload page or upload link (the link itself works for 30 minutes)</td><td>60 minutes</td></tr>
-    <tr><td>Download link</td><td>A tool produces a file for you to fetch. A link serves only the account that produced it.</td><td>60 minutes</td></tr>
-    <tr><td>Edit session</td><td>You open a workbook edit session</td><td>30 minutes after its last use, and never more than 4 hours</td></tr>
-    <tr><td>API cache handle</td><td>An API caller uploads a workbook once to reuse it across calls</td><td>60 minutes by default; at most 24 hours if the caller asks</td></tr>
-    <tr><td>In-memory parse cache</td><td>A repeat call on the same file within minutes</td><td>5 minutes, held in memory only</td></tr>
+    <tr><td>Upload handle</td><td>You upload a file through the one-time upload page or upload link (the link itself works for 30 minutes)</td><td>60 min after last request, 24 h max</td></tr>
+    <tr><td>Download link</td><td>A tool produces a file for you to fetch. A link serves only the account that produced it.</td><td>60 min after last request, 24 h max</td></tr>
+    <tr><td>Edit session</td><td>You open a workbook edit session</td><td>60 min after last request, 24 h max</td></tr>
+    <tr><td>API cache handle</td><td>An API caller uploads a workbook once to reuse it across calls</td><td>A handle lasts the ttl_seconds you chose (default 60 minutes, up to 24 hours) after your last request on it, and never more than 24 hours after upload.</td></tr>
+    <tr><td>In-memory parse cache</td><td>A repeat call on the same file within minutes</td><td>The parsed workbook is kept in memory for up to 60 minutes after the last request on the same file, and never more than 24 hours.</td></tr>
   </tbody>
 </table>
 
-<p id="upload-retention">Upload pages and upload links say it the same way: <strong>This upload service keeps the uploaded copy for up to an hour after the upload finishes, then removes it; an unfinished upload is removed 30 minutes after its last part. Your original file is not touched.</strong> Only the copy you send is removed when its time runs out; nothing on your own device or storage is read, changed or deleted.</p>
+<p id="upload-retention">Upload pages and upload links say it the same way: <strong>This upload service keeps the uploaded copy for 60 minutes after your last request on it, and never more than 24 hours after upload; an unfinished upload is removed 30 minutes after its last part. Your original file is not touched.</strong> Only the copy you send is removed when its time runs out; nothing on your own device or storage is read, changed or deleted.</p>
 
 <p>When the account's consent level is <code>none</code> or the request carries <code>X-XFA-Privacy: strict</code>, no download copy is kept and no download link is issued, cache handles are cut to 60 seconds, and the in-memory parse cache is skipped. Use the CLI flag <code>--privacy=strict</code> to add this header to every request from a CLI session, or set the environment variable <code>XFA_PRIVACY=strict</code>.</p>
 

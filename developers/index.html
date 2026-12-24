@@ -318,7 +318,7 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
 <ul>
   <li><strong>API:</strong> the reply carries <code>_meta.cache_handle</code> (with <code>_meta.cache_handle_expires_at</code> and <code>_meta.cache_handle_size_bytes</code>), and <code>_meta.next_call</code> already holds it. Send it as <code>cache_handle</code>, with <code>options.offset</code>, for each following page.</li>
   <li><strong>MCP connector:</strong> the same handle is returned as <code>file_handle</code>. Pass it as <code>file_handle</code> for each following page; the cut page&rsquo;s <code>next_call</code> carries it.</li>
-  <li><strong>Lifetime:</strong> the handle works like an uploaded file&rsquo;s handle. It expires after one hour, only the client that made the read can use it, and it counts against that client&rsquo;s storage quota. An expired or unknown handle is refused with 400; read the link again to start over, which returns the current version of the file.</li>
+  <li><strong>Lifetime:</strong> the handle works like an uploaded file&rsquo;s handle. It lasts 60 minutes after your last request on it, and never more than 24 hours after upload; only the client that made the read can use it, and it counts against that client&rsquo;s storage quota. An expired or unknown handle is refused with 400; read the link again to start over, which returns the current version of the file.</li>
   <li><strong>When there is no handle:</strong> a read that fits on one page returns none, and nothing is kept when the request carries <code>X-XFA-Privacy: strict</code> or the key&rsquo;s consent level is <code>none</code>.</li>
 </ul>
 
@@ -347,7 +347,7 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
   <li><code>_meta.download_url</code>, <code>_meta.download_expires_at</code>, <code>_meta.file_name</code> and <code>_meta.file_handle</code>;</li>
   <li><code>_meta.file_b64</code>, which is still there.</li>
 </ul>
-<p>The link is a signed, unguessable token. It works for about one hour, serves only the file of the account that produced it, and then returns 410. No copy is stored and no link is returned when the account&rsquo;s consent level is <code>none</code> or the request carries the header <code>x-xfa-privacy: strict</code>. <code>GET /download/&lt;token&gt;</code> serves a file produced through the MCP door.</p>
+<p>The link is a signed, unguessable token. It works for 60 minutes after its last use, never more than 24 hours after upload, serves only the file of the account that produced it, and then returns 410. No copy is stored and no link is returned when the account&rsquo;s consent level is <code>none</code> or the request carries the header <code>x-xfa-privacy: strict</code>. <code>GET /download/&lt;token&gt;</code> serves a file produced through the MCP door.</p>
 
 <h3>Exporting a Google Sheet to .xlsx</h3>
 <p><code>xlsx_convert</code> with <code>to: "xlsx"</code> returns the workbook as Google exported it. Google Sheets functions that Excel does not support (for example QUERY, IMPORTRANGE, GOOGLEFINANCE and ARRAYFORMULA) do not stop the export. Those cells keep the value they had in the sheet and do not recalculate in Excel. The result carries a visible line starting &ldquo;Google Sheets notice:&rdquo; and a structured <code>_meta.google_sheets_notice</code> naming each function and where it is used. A workbook with none of them carries no notice.</p>
@@ -414,7 +414,7 @@ curl -sS -X PUT -H "Content-Range: bytes 0-16777215/52428800" \
 </ul>
 
 <h3>How long it is kept</h3>
-<p>An uploaded file is removed an hour after the upload finishes. With no account, whoever holds the <code>file_handle</code> can read the file.</p>
+<p>Your file is kept for 60 minutes after your last request on it, and never more than 24 hours after upload. With no account, whoever holds the <code>file_handle</code> can read the file.</p>
 <p>A partial upload is kept for 30 minutes from the last part. While it is kept, the link keeps taking parts and answering <code>HEAD</code>, even after the link&rsquo;s own 30 minutes.</p>
 
 </div>

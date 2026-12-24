@@ -246,7 +246,7 @@ codex mcp login xlsx-for-ai</code></pre>
 
 curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_convert \
   -H 'Content-Type: application/json' \
-  -d '{&quot;file_url&quot;:&quot;https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx&quot;,&quot;to&quot;:&quot;md&quot;}' \
+  -d '{&quot;file_url&quot;:&quot;https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx&quot;,&quot;to&quot;:&quot;md&quot;,&quot;return_as&quot;:&quot;text&quot;}' \
   --config - &lt;&lt;CFG
 header = &quot;Authorization: Bearer $KEY&quot;
 CFG" title="Click to copy"><code>KEY=$(curl -fsS --max-time 30 -XPOST https://api.xlsx-for-ai.dev/api/v1/clients \
@@ -256,7 +256,7 @@ CFG" title="Click to copy"><code>KEY=$(curl -fsS --max-time 30 -XPOST https://ap
 
 curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_convert \
   -H 'Content-Type: application/json' \
-  -d '{"file_url":"https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx","to":"md"}' \
+  -d '{"file_url":"https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx","to":"md","return_as":"text"}' \
   --config - &lt;&lt;CFG
 header = "Authorization: Bearer $KEY"
 CFG</code></pre>

@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Update Shopify inventory from a CSV | xlsx-for-ai</title>
-<meta name="description" content="Turn a CSV or Excel list into a Shopify inventory import file. We map SKUs and quantities, flag decimals and blank rows, and never change your original.">
+<meta name="description" content="Check a Shopify inventory CSV or Excel sheet before you import it. A count that is not a whole number is named and left blank. Your original file is not changed.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Update Shopify inventory from a CSV | xlsx-for-ai">
-<meta property="og:description" content="Turn a CSV or Excel list into a Shopify inventory import file. We map SKUs and quantities, flag decimals and blank rows, and never change your original.">
+<meta property="og:description" content="Check a Shopify inventory CSV or Excel sheet before you import it. A count that is not a whole number is named and left blank. Your original file is not changed.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/importable/import-shopify-inventory/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Update Shopify inventory from a CSV | xlsx-for-ai">
-<meta name="twitter:description" content="Turn a CSV or Excel list into a Shopify inventory import file. We map SKUs and quantities, flag decimals and blank rows, and never change your original.">
+<meta name="twitter:description" content="Check a Shopify inventory CSV or Excel sheet before you import it. A count that is not a whole number is named and left blank. Your original file is not changed.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.xlsx-for-ai.dev; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/importable/import-shopify-inventory/">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Update Shopify inventory from a CSV",
-  "description": "Turn a CSV or Excel list into a Shopify inventory import file. We map SKUs and quantities, flag decimals and blank rows, and never change your original.",
+  "description": "Check a Shopify inventory CSV or Excel sheet before you import it. A count that is not a whole number is named and left blank. Your original file is not changed.",
   "url": "https://xlsx-for-ai.dev/importable/import-shopify-inventory/",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web",
@@ -63,11 +63,7 @@
     <div class="eyebrow">Free Shopify inventory import builder</div>
     <h1>Update Shopify inventory from a CSV — free.</h1>
     <p class="lede">Let your agent work across all your spreadsheets for you.</p>
-    <p class="lede">Upload your stock counts — a CSV or Excel file with SKUs, locations, and new quantities —
-      and get back a Shopify inventory import file. We match your columns to Shopify's inventory fields
-      and show you, in plain language, exactly which rows will change and which ones we're holding back.
-      Because an inventory import overwrites your on-hand counts, seeing what will change <em>before</em>
-      you import is the whole point. Your original file is never changed.</p>
+    <p class="lede">Upload a CSV or Excel file with Shopify's inventory columns: Handle, Option1 Value, Location and On hand (new), and get back a Shopify inventory import file. A count that is not a whole number is left blank and named with its row, so Shopify does not change that stock. A sheet without those columns is not turned into an import file; the page says which are missing. Your original file is never changed.</p>
     <div class="free-pill">Free · your original isn't changed</div>
   </div>
 
@@ -81,20 +77,13 @@
 
   <div class="prose">
     <h2>What it does</h2>
-    <p>Shopify's inventory import matches each row to a SKU at a location and sets its available quantity.
-      Your source counts rarely arrive in that exact shape. This tool reads your file, maps your SKU,
-      location, and quantity columns to the right inventory fields, and writes a clean import CSV you can
-      review and upload in your Shopify admin.</p>
+    <p>Shopify's inventory import matches each row by handle, option values and location, and reads the new count from On hand (new). This tool checks a sheet laid out that way, writes the column names as Shopify spells them, and gives you a CSV to upload in your Shopify admin. The quickest way to such a sheet: export the "All states" CSV from Shopify's Inventory page and write your new counts in On hand (new).</p>
 
     <h2>It flags what it won't write</h2>
-    <p>Inventory quantities are whole numbers. A decimal count, a blank quantity, or a row missing its SKU
-      can't be safely written — so instead of guessing, we hold those rows back and list them under
-      <strong>what needs you</strong>, with the reason. Everything we did map shows up under <strong>what
-      we mapped</strong>. You see the full before-you-import picture in one place.</p>
+    <p>Inventory quantities are whole numbers. A decimal or other unreadable count, or a count on a row with no handle, option value or location, is left blank, and the row is named under <strong>what needs you</strong>, with the reason. A blank count stays blank, so Shopify leaves that stock as it is. SKUs are not checked, and neither is whether a product or location exists in your store.</p>
 
-    <h2>Reviewed file, not an automatic write</h2>
-    <p>Because an inventory import overwrites your live counts with no automatic undo, this tool hands you
-      a reviewed file to check and import yourself — it never writes to your store directly. Your uploaded
+    <h2>A file to check, not an automatic write</h2>
+    <p>Because an inventory import overwrites your live counts with no automatic undo, this tool hands you a file to check and import yourself — it never writes to your store directly. Your uploaded
       file is read in memory.</p>
     <p class="muted">Want to do this from your AI, without this page?
       Install <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and ask
@@ -130,8 +119,8 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent prepare inventory updates safely</h2>
-  <p>This tool turned one stock list into a reviewed Shopify inventory import. When your AI agent reconciles counts from a warehouse system, a supplier feed, or a stocktake, it can build the same import file — mapping SKUs and quantities and flagging the decimals, blanks, and unmatched rows it won't write.</p>
-  <p>Wire <strong>xlsx-for-ai</strong> into your agent and inventory updates get prepared and checked inside its own workflow, so you see exactly what will change before anything touches your on-hand counts.</p>
+  <p>This tool checks a stock sheet with Shopify's inventory columns and gives back an import file. Your AI agent can send it a sheet with the same columns, and it leaves blank and names the counts it cannot use.</p>
+  <p>Wire <strong>xlsx-for-ai</strong> into your agent and inventory sheets get checked inside its own workflow, before anything touches your on-hand counts.</p>
 </div>
 <footer class="site">
   <div class="wrap">

@@ -94,7 +94,7 @@
     <p>Because the two columns sit side by side per row, sorting or filtering the sheet after export (by SKU, by product name, by location) is usually safe as long as whole rows move together. The risk is filtering to a subset, editing "On hand (new)" for the visible rows, then removing the filter and uploading the full sheet — any row that was hidden during editing still carries whatever "On hand (new)" value was already in the file, which may not be what you intended for that SKU.</p>
 
     <h2>How to check before you upload</h2>
-    <p>Confirm your edits actually landed in the "On hand (new)" column, and use the free checker below to see exactly what values will be written before they reach your store.</p>
+    <p>Confirm your edits actually landed in the "On hand (new)" column, and use the tool below: the file you download holds the counts that will be written, with any it cannot use left blank.</p>
 
   </div>
 
@@ -127,16 +127,13 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent build inventory imports automatically</h2>
-  <p>In a flow that syncs stock levels, your agent can map your SKUs and quantities to Shopify&#x27;s inventory import format on every run — returning a ready-to-upload CSV, no manual mapping.</p>
+  <p>In a flow that syncs stock levels, your agent can send a sheet with Shopify&#x27;s inventory columns to be checked on every run, and get back an import CSV or be told what is missing.</p>
   <div class="xfa-mcp-fn">
 
     <p class="xfa-mcp-fn-label">The tool this page runs</p>
-    <p>Your agent calls <code>shopify_inventory_import</code> with your spreadsheet; it maps your columns to Shopify’s inventory import format and returns a ready-to-upload CSV.</p>
-    <ul>
-      <li>Takes just the file — no options to set.</li>
-    </ul>
+    <p>Your agent calls <code>shopify_inventory_import</code> with your spreadsheet; it checks Shopify's inventory columns and counts and returns an import CSV, or says what is missing.</p>
     <p class="xfa-mcp-eg-label">Ask your agent</p>
-    <pre class="xfa-mcp-eg"><code>Use xfa to map products.csv to a Shopify inventory import CSV without zeroing my stock.</code></pre>
+    <pre class="xfa-mcp-eg"><code>Use xfa to check stock.csv, my Shopify inventory sheet, and give me the import CSV.</code></pre>
   </div>
 </div>
 

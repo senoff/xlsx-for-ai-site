@@ -130,17 +130,14 @@
       them in your spreadsheet.</p>
 
     <h2>Fix it before you re-upload</h2>
-    <p>After correcting the <code>Variant Fulfillment Service</code> column, use the free tool below
-      to run a pre-upload check on the corrected file. It will flag any remaining rows where the
-      tracker and fulfillment service columns are mismatched, so you can catch every problem before
-      anything touches your store — not after Shopify sends you another error email.</p>
+    <p>After correcting the <code>Variant Fulfillment Service</code> column, check the two columns again in your spreadsheet. The inventory tool on this site does not check the tracker or fulfillment service columns.</p>
 
   </div>
 
   <div style="margin: 2rem 0;">
     <a href="/importable/import-shopify-inventory/" class="cta-button"
        style="display:inline-block;background:#107c41;color:#fff;padding:.75rem 1.5rem;border-radius:6px;text-decoration:none;font-weight:600;">
-      Check my inventory file before uploading →
+      Open the inventory count tool →
     </a>
   </div>
 
@@ -173,15 +170,12 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent build inventory imports automatically</h2>
-  <p>In a flow that syncs stock levels, your agent can map your SKUs and quantities to Shopify's inventory import format on every run — returning a ready-to-upload CSV, no manual mapping.</p>
+  <p>In a flow that syncs stock levels, your agent can send a sheet with Shopify's inventory columns to be checked on every run, and get back an import CSV or be told what is missing.</p>
   <div class="xfa-mcp-fn">
     <p class="xfa-mcp-fn-label">The tool this page runs</p>
-    <p>Your agent calls <code>shopify_inventory_import</code> with your spreadsheet; it maps your columns to Shopify’s inventory import format and returns a ready-to-upload CSV.</p>
-    <ul>
-      <li>Takes just the file — no options to set.</li>
-    </ul>
+    <p>Your agent calls <code>shopify_inventory_import</code> with your spreadsheet; it checks Shopify's inventory columns and counts and returns an import CSV, or says what is missing.</p>
     <p class="xfa-mcp-eg-label">Ask your agent</p>
-    <pre class="xfa-mcp-eg"><code>Use xfa to map stock.xlsx to Shopify's inventory import format and give me a CSV.</code></pre>
+    <pre class="xfa-mcp-eg"><code>Use xfa to check stock.xlsx, my Shopify inventory sheet, and give me the import CSV.</code></pre>
   </div>
 </div>
 

@@ -70,7 +70,7 @@
   <div class="hero">
     <div class="eyebrow">Header capitalization broke the import — no error</div>
     <h1>Shopify inventory column names — why does capitalisation matter?</h1>
-    <p class="lede">Your inventory file looks right, the column is clearly there, and Shopify still isn't reading it — or it throws a "missing header" error for a field you can plainly see in the file. Shopify's CSV importer matches header names against a fixed, case-sensitive list, so "Variant SKU" and "variant sku" are treated as two different fields. Drop your file into the free checker below to confirm your headers match exactly.</p>
+    <p class="lede">Your inventory file looks right, the column is clearly there, and Shopify still isn't reading it — or it throws a "missing header" error for a field you can plainly see in the file. Shopify's CSV importer matches header names against a fixed, case-sensitive list, so "Variant SKU" and "variant sku" are treated as two different fields. When your sheet has Handle, Option1 Value, Location and On hand (new), the tool below reads Shopify's inventory column names however they are capitalised and writes them as Shopify spells them.</p>
   </div>
 
   <div class="tool">
@@ -98,7 +98,7 @@
     </ul>
 
     <h2>How to check / fix it</h2>
-    <p>Never hand-retype a header row. Copy headers verbatim from a fresh Shopify export, or from Shopify's current documented column list for the inventory CSV, and paste them in rather than typing them out. If an import behaves as though a column is missing or ignored, check that specific header's spelling and capitalization character-by-character before assuming the data itself is wrong — the checker above will flag headers that don't match an expected field name exactly.</p>
+    <p>Never hand-retype a header row. Copy headers verbatim from a fresh Shopify export, or from Shopify's current documented column list for the inventory CSV, and paste them in rather than typing them out. If an import behaves as though a column is missing or ignored, check that specific header's spelling and capitalization character-by-character before assuming the data itself is wrong — for an inventory sheet with the needed columns, the tool above names any column Shopify's inventory CSV does not have and leaves it out of the file.</p>
 
   </div>
 
@@ -131,16 +131,13 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent build inventory imports automatically</h2>
-  <p>In a flow that syncs stock levels, your agent can map your SKUs and quantities to Shopify&#x27;s inventory import format on every run — returning a ready-to-upload CSV, no manual mapping.</p>
+  <p>In a flow that syncs stock levels, your agent can send a sheet with Shopify&#x27;s inventory columns to be checked on every run, and get back an import CSV or be told what is missing.</p>
   <div class="xfa-mcp-fn">
 
     <p class="xfa-mcp-fn-label">The tool this page runs</p>
-    <p>Your agent calls <code>shopify_inventory_import</code> with your spreadsheet; it maps your columns to Shopify’s inventory import format and returns a ready-to-upload CSV.</p>
-    <ul>
-      <li>Takes just the file — no options to set.</li>
-    </ul>
+    <p>Your agent calls <code>shopify_inventory_import</code> with your spreadsheet; it checks Shopify's inventory columns and counts and returns an import CSV, or says what is missing.</p>
     <p class="xfa-mcp-eg-label">Ask your agent</p>
-    <pre class="xfa-mcp-eg"><code>Use xfa to map products.csv to a Shopify inventory import CSV without zeroing my stock.</code></pre>
+    <pre class="xfa-mcp-eg"><code>Use xfa to check stock.csv, my Shopify inventory sheet, and give me the import CSV.</code></pre>
   </div>
 </div>
 

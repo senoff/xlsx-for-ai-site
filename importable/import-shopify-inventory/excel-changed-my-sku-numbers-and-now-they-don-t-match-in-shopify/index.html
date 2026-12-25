@@ -70,7 +70,7 @@
   <div class="hero">
     <div class="eyebrow">Excel reformatted your SKU column before you touched it</div>
     <h1>Excel changed my SKU numbers and now they don&#x27;t match in Shopify</h1>
-    <p class="lede">You didn't edit the SKU column. You just opened the file. That's enough — Excel silently converts any all-digit column to a Number the moment the CSV opens, and depending on the SKU's length that can drop leading zeros or permanently round off digits you'll never get back. Drop your file into the free checker below to see whether your SKU column has already been altered before you upload it again.</p>
+    <p class="lede">You didn't edit the SKU column. You just opened the file. That's enough — Excel silently converts any all-digit column to a Number the moment the CSV opens, and depending on the SKU's length that can drop leading zeros or permanently round off digits you'll never get back. The tool below does not check SKUs, so compare your SKU column with a fresh export from Shopify before you upload again.</p>
   </div>
 
   <div class="tool">
@@ -95,7 +95,7 @@
     <p>Shopify's inventory and product import matches rows to existing variants by comparing the SKU column in your upload against the SKU stored on the variant record. If Excel changed <code>"007421"</code> to <code>7421</code> (or rounded a 17-digit value), the string in your file no longer equals the string Shopify has on file. That row simply fails to match anything — Shopify either silently skips the update or, in some import types, creates a new variant rather than updating the existing one. There's no error because, from Shopify's side, nothing is malformed; it's just a SKU it's never seen before.</p>
 
     <h2>How to fix it</h2>
-    <p>Never open a SKU-bearing CSV by double-clicking it, which lets Excel auto-detect types on the fly. Instead: pre-format the destination column as <strong>Text</strong> before pasting values in, or use <strong>Data → From Text/CSV</strong> and explicitly set the SKU column's type to Text during the import wizard, or edit the file in a plain text editor or in Google Sheets with the column pre-set to Plain text. The free checker above will flag SKU values in your spreadsheet that look like they've already lost leading zeros or precision, so you can catch it before the next upload.</p>
+    <p>Never open a SKU-bearing CSV by double-clicking it, which lets Excel auto-detect types on the fly. Instead: pre-format the destination column as <strong>Text</strong> before pasting values in, or use <strong>Data → From Text/CSV</strong> and explicitly set the SKU column's type to Text during the import wizard, or edit the file in a plain text editor or in Google Sheets with the column pre-set to Plain text. The tool above does not check SKUs for lost zeros or digits, so compare them with a fresh export from Shopify before the next upload.</p>
 
   </div>
 
@@ -128,16 +128,13 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent build inventory imports automatically</h2>
-  <p>In a flow that syncs stock levels, your agent can map your SKUs and quantities to Shopify&#x27;s inventory import format on every run — returning a ready-to-upload CSV, no manual mapping.</p>
+  <p>In a flow that syncs stock levels, your agent can send a sheet with Shopify&#x27;s inventory columns to be checked on every run, and get back an import CSV or be told what is missing.</p>
   <div class="xfa-mcp-fn">
 
     <p class="xfa-mcp-fn-label">The tool this page runs</p>
-    <p>Your agent calls <code>shopify_inventory_import</code> with your spreadsheet; it maps your columns to Shopify’s inventory import format and returns a ready-to-upload CSV.</p>
-    <ul>
-      <li>Takes just the file — no options to set.</li>
-    </ul>
+    <p>Your agent calls <code>shopify_inventory_import</code> with your spreadsheet; it checks Shopify's inventory columns and counts and returns an import CSV, or says what is missing.</p>
     <p class="xfa-mcp-eg-label">Ask your agent</p>
-    <pre class="xfa-mcp-eg"><code>Use xfa to map products.csv to a Shopify inventory import CSV without zeroing my stock.</code></pre>
+    <pre class="xfa-mcp-eg"><code>Use xfa to check stock.csv, my Shopify inventory sheet, and give me the import CSV.</code></pre>
   </div>
 </div>
 

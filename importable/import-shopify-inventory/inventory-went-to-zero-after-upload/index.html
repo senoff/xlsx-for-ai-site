@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Shopify inventory went to zero after uploading a spreadsheet | xlsx-for-ai</title>
-<meta name="description" content="Stock zeroed out silently after a Shopify inventory CSV upload? Here's why it happens and how to fix it before you upload again. Free checker included.">
+<meta name="description" content="Stock zeroed out silently after a Shopify inventory CSV upload? Here's why it happens and how to fix it before you upload again.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Shopify inventory went to zero after uploading a spreadsheet | xlsx-for-ai">
-<meta property="og:description" content="Stock zeroed out silently after a Shopify inventory CSV upload? Here's exactly why it happens and how to fix it before you upload again. Free checker tool included.">
+<meta property="og:description" content="Stock zeroed out silently after a Shopify inventory CSV upload? Here's exactly why it happens and how to fix it before you upload again.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/importable/import-shopify-inventory/inventory-went-to-zero-after-upload/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -47,7 +47,7 @@
       "name": "How do I check my spreadsheet before uploading it again?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Use the free inventory import checker at xlsx-for-ai.dev/importable/import-shopify-inventory/. It reads your spreadsheet, flags any row where the tracker column is set but the quantity column is blank or zero, and shows you a plain-language list of what will change before anything reaches your store."
+        "text": "The inventory tool at xlsx-for-ai.dev/importable/import-shopify-inventory/ checks a sheet with Handle, Option1 Value, Location and On hand (new). It does not check the Variant Inventory Tracker column, so check that column yourself before you upload."
       }
     }
   ]
@@ -109,11 +109,7 @@
       in a backup export you ran before, in a warehouse system, in a spreadsheet you maintain
       manually — you can restore them.</p>
 
-    <p>To check your corrected file before uploading, use the free tool below.
-      Upload your spreadsheet and it will show you every row where the tracker is set but
-      the quantity is blank or zero, alongside a plain-English summary of what the import
-      would write to your store. Nothing reaches Shopify until you choose to download the
-      fixed file and upload it yourself.</p>
+    <p>To check your corrected file's counts before uploading, use the free tool below. It takes a sheet with Shopify's inventory columns, leaves blank any count that is not a whole number and names its row. It does not check the tracker column, and a blank count stays blank in the file. Nothing reaches Shopify until you download the file and upload it yourself.</p>
 
     <h2>How to tell this happened to you</h2>
     <p>Open any product in your Shopify admin and look at the <strong>Inventory</strong> section.
@@ -190,15 +186,12 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent produce safe inventory imports</h2>
-  <p>Your agent can map your quantities to Shopify's inventory format in an automated flow and return an import-ready CSV — so a mismatched column doesn't zero out your stock on the next sync.</p>
+  <p>In an automated flow your agent can send a sheet with Shopify's inventory columns to be checked, and get back an import CSV or be told what is missing.</p>
   <div class="xfa-mcp-fn">
     <p class="xfa-mcp-fn-label">The tool this page runs</p>
-    <p>Your agent calls <code>shopify_inventory_import</code> with your spreadsheet; it maps your columns to Shopify’s inventory import format and returns a ready-to-upload CSV.</p>
-    <ul>
-      <li>Takes just the file — no options to set.</li>
-    </ul>
+    <p>Your agent calls <code>shopify_inventory_import</code> with your spreadsheet; it checks Shopify's inventory columns and counts and returns an import CSV, or says what is missing.</p>
     <p class="xfa-mcp-eg-label">Ask your agent</p>
-    <pre class="xfa-mcp-eg"><code>Use xfa to turn inventory.xlsx into a Shopify inventory import CSV without zeroing my stock.</code></pre>
+    <pre class="xfa-mcp-eg"><code>Use xfa to check inventory.xlsx, my Shopify inventory sheet, and give me the import CSV.</code></pre>
   </div>
 </div>
 

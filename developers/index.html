@@ -374,6 +374,14 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
 </ul>
 <p><code>shopify_import_plan</code> plans these entities; name one as <code>entity</code>: <code>redirects, collections, products, pages, blogs, articles, draftOrders, translations, discounts, customers, companies, menus, orders, files, inventory, shopMetafields, metaobjects</code>. Send the sheet as <code>rows</code>, one object per row. For <code>inventory</code>, <code>shopMetafields</code> and <code>metaobjects</code> it first lists what to look up in the store; send the answers back as <code>answers</code> to get the plan. If inventory columns match more than one store location, it first asks for <code>location_picks</code>. Any other entity name is refused with <code>unsupported-entity</code>.</p>
 
+<h3 id="store-sheets">Store apps: import from and export to Google Sheets</h3>
+<p>A store app can let a merchant use their own private Google Sheets. Three tools, on the API and MCP:</p>
+<ul>
+  <li><strong>Connect</strong> (<code>shopify_google_connect</code>, the store app&rsquo;s key only): send <code>store_ref</code> (the shop&rsquo;s <code>myshopify.com</code> domain) and <code>action</code>. <code>link</code> returns <code>_meta.connect_url</code>, a single-use address the merchant opens to allow Google Sheets; <code>status</code> says whether the shop is connected; <code>disconnect</code> removes the connection.</li>
+  <li><strong>Import</strong> (<code>xlsx_intake_rows</code>): send <code>source: "gsheets"</code> and <code>spreadsheet_id</code> in place of a file, with <code>store_ref</code>, an <code>access_token</code>, or your stored connection. The rows are the same as for the same data uploaded as a file.</li>
+  <li><strong>Export</strong> (<code>shopify_sheet_write</code>): send <code>spreadsheet_id</code>, <code>tab</code>, <code>headers</code> and one page of <code>rows</code> from <code>shopify_export_rows</code>. It adds a missing tab and missing columns and never overwrites: a target cell that holds other text stops the whole page with <code>tab_not_empty</code>. Send the returned <code>next_row</code> as <code>start_row</code> for the next page, and use a new tab for each export.</li>
+</ul>
+
 <h3>REST API</h3>
 <p>Send <code>POST /api/v1/tools/&lt;name&gt;</code> with the file as <code>file_url</code> (a link), <code>file_handle</code> (from <code>xlsx_upload_link</code>), or <code>file_text</code> with <code>file_name</code> (a small csv, tsv or json file). Produced bytes come back as <code>_meta.file_b64</code>, and there is a download link when the call has a key.</p>
 

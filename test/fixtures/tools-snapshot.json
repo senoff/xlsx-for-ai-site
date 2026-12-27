@@ -83,6 +83,7 @@
   "xlsx_intake_rows",
   "shopify_inventory_import",
   "shopify_map_columns",
+  "shopify_migrate_products",
   "shopify_metafields_safe_reimport",
   "shopify_product_metafields_import",
   "shopify_products_import",

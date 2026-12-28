@@ -414,6 +414,7 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
   <li><strong>In parts.</strong> <code>PUT</code> each part to the link with the header <code>Content-Range: bytes &lt;first&gt;-&lt;last&gt;/&lt;total&gt;</code>, for example <code>Content-Range: bytes 0-16777215/52428800</code>. Any part size works; send the parts in order. The first part fixes the total size. A part that repeats bytes already received is accepted when the bytes are identical.</li>
   <li><strong>Resuming.</strong> <code>HEAD</code> the link. The reply carries <code>Upload-Offset</code>, the number of bytes received so far. Send the rest from that offset. A part cut off by a dropped connection keeps the bytes that arrived.</li>
 </ul>
+<p>upload-raw also takes a file in parts with Content-Range.</p>
 <pre><code>curl -sS -I "$UPLOAD_URL"   # reads Upload-Offset
 curl -sS -X PUT -H "Content-Range: bytes 0-16777215/52428800" \
   --data-binary @part1 "$UPLOAD_URL"</code></pre>

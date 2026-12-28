@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Source file was moved or deleted — how to fix broken Excel links | xlsx-for-ai</title>
-<meta name="description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta name="description" content="If the file was moved, point the link at it again with Data, Workbook Links, Change source. If it is gone, turn the linked cells into the last values…">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Source file was moved or deleted — how to fix broken Excel links | xlsx-for-ai">
-<meta property="og:description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta property="og:description" content="If the file was moved, point the link at it again with Data, Workbook Links, Change source. If it is gone, turn the linked cells into the last values…">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/fix-broken-links/source-file-was-moved-or-deleted-how-to-fix-broken-excel-links/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Source file was moved or deleted — how to fix broken Excel links | xlsx-for-ai">
-<meta name="twitter:description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta name="twitter:description" content="If the file was moved, point the link at it again with Data, Workbook Links, Change source. If it is gone, turn the linked cells into the last values…">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/fix-broken-links/source-file-was-moved-or-deleted-how-to-fix-broken-excel-links/">
@@ -26,12 +26,31 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Source file was moved or deleted \u2014 how to fix broken Excel links",
-      "acceptedAnswer": { "@type": "Answer", "text": "If you're here you've probably seen \u201cThe workbook contains external sources but they cannot be found.\u201d. It points at a specific problem in the file itself, not at your store or your account \u2014 which is good news, because a file problem is something you can fix and re-upload." }
+  {
+    "@type": "Question",
+    "name": "Where does the last saved value come from?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Excel writes each formula’s last result into the workbook when it saves. That number is what you see while the source is missing."
     }
-  ],
+  },
+  {
+    "@type": "Question",
+    "name": "What if there is no saved value?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Nothing can be recovered from your file alone. Find the source file, point the link at it, save, and try again."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Can I get updates again later?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Not in cells turned into values. Keep your original: it still holds the formulas."
+    }
+  }
+],
   "url": "https://xlsx-for-ai.dev/tools/fix-broken-links/source-file-was-moved-or-deleted-how-to-fix-broken-excel-links/",
   "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
 }
@@ -72,7 +91,7 @@
   <div class="hero">
     <div class="eyebrow">The exact error, explained</div>
     <h1>Source file was moved or deleted — how to fix broken Excel links</h1>
-    <p class="lede">Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading required.</p>
+    <p class="lede">If the file was moved, point the link at it again with Data, Workbook Links, Change source. If it is gone, turn the linked cells into the last values Excel saved in your workbook.</p>
   </div>
 
   <div class="tool">
@@ -85,12 +104,29 @@
 
   <div class="prose">
 
-    <h2>What this message means</h2>
-    <p>If you're here you've probably seen <strong>“The workbook contains external sources but they cannot be found.”</strong>. It points at a specific problem in the file itself, not at your store or your account — which is good news, because a file problem is something you can fix and re-upload.</p>
-    <h2>Why it happens</h2>
-    <p>Most often this comes from how the spreadsheet was saved or edited — a stray character, a wrong delimiter, a column that got renamed or dropped, or a value in the wrong format.</p>
-    <h2>How to fix it</h2>
-    <p>You can hunt for it by hand, but the fastest path is to let the tool at the top of this page read the file and point straight at the offending rows or cells — then hand it to your agent to correct in one pass.</p>
+    <h2>What did our engine do with a sample file?</h2>
+    <p>We ran our engine’s broken-link fix (the one behind the box above) on 28 December 2026 on a small sample workbook we made: three amounts read from a file on someone else’s <code>C:</code> drive.</p>
+    <pre><code>Link: file:///C:\Finance\2025\Budget%202026.xlsx
+
+Cell  Formula before     Value in the copy
+B2    =[1]Plan!B2        48200
+B3    =[1]Plan!B3        12750
+B4    =[1]Plan!B4        9300
+B5    =SUM(B2:B4)        70250 (still a formula)</code></pre>
+    <p>The engine’s own report, word for word:</p>
+    <pre><code>source_deleted_freeze: xl/worksheets/sheet1.xml: B2: formula → cached value
+source_deleted_freeze: xl/worksheets/sheet1.xml: B3: formula → cached value
+source_deleted_freeze: xl/worksheets/sheet1.xml: B4: formula → cached value</code></pre>
+    <p>We then opened the copy’s parts: the cell formulas were gone, but the workbook still carried its record of the other file. Excel may still list that file, or ask about it.</p>
+    <p>A second sample had one cell with no saved value. That cell was left as it was, and the report said why:</p>
+    <pre><code>linked cells turned into saved values: 1. Left as they were, because a saved value is missing: 1 (Main!B3). They get their numbers from Budget 2026.xlsx, which should be in the same folder as this workbook. Put that file back there, or in Excel choose Data &gt; Workbook Links &gt; More Commands (...) &gt; Change source to point to where it is now. Then check that these cells show the right values, save, and send it again.</code></pre>
+    <h2>Where does the last saved value come from?</h2>
+    <p>Excel writes each formula’s last result into the workbook when it saves. That number is what you see while the source is missing.</p>
+    <h2>What if there is no saved value?</h2>
+    <p>Nothing can be recovered from your file alone. Find the source file, point the link at it, save, and try again.</p>
+    <h2>Can I get updates again later?</h2>
+    <p>Not in cells turned into values. Keep your original: it still holds the formulas.</p>
+    <p>To do this with your own .xlsx file, use the box at the top of this page or the <a href="/tools/fix-broken-links/">Fix broken links tool</a>.</p>
 
   </div>
 
@@ -123,7 +159,7 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent find and repair broken links automatically</h2>
-  <p>In a pipeline that hands workbooks between systems, your agent can inventory every external reference and repair the broken ones — freezing, redirecting, or fully dereferencing them — so a moved source file never silently breaks a report.</p>
+  <p>In a pipeline that hands workbooks between systems, your agent can list the cells that read from other files, turn them into their last saved values or point them at a new file, and report the cells it left.</p>
   <div class="xfa-mcp-fn">
 
     <p class="xfa-mcp-fn-label">The tools this page runs</p>

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* XLS-13378. Every page that is not a redirect stub sends its path to the engine, cookie-free. */
+/* XLS-13378. Every sitemap.xml page that is not a redirect stub sends its path to the engine, cookie-free. */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import vm from "node:vm";
@@ -7,7 +7,11 @@ import { ROOT, findHtml, isStub, rel, run } from "./site-text.mjs";
 
 const API = "https://api.xlsx-for-ai.dev";
 const TAG = '<script src="/view.js" defer></script>';
-const pages = findHtml().map((f) => ({ name: rel(f), html: readFileSync(f, "utf8") })).filter((p) => !isStub(p.html));
+// The engine counts the pages sitemap.xml lists, so those are the pages that carry the tag.
+const listed = new Set([...readFileSync(join(ROOT, "sitemap.xml"), "utf8").matchAll(/<loc>https:\/\/xlsx-for-ai\.dev\/([^<]*)<\/loc>/g)]
+  .map(([, p]) => (p === "" || p.endsWith("/") ? `${p}index.html` : p)));
+const all = findHtml().map((f) => ({ name: rel(f), html: readFileSync(f, "utf8") }));
+const pages = all.filter((p) => listed.has(p.name) && !isStub(p.html));
 
 function cspErrors({ name, html }) {
   const csp = (html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]*)"/i) || [])[1];
@@ -42,8 +46,10 @@ function expect(opts, paths) {
 }
 
 run([
-  ["every page that is not a redirect stub loads /view.js once", () =>
+  ["every sitemap page that is not a redirect stub loads /view.js once", () =>
     !pages.length ? ["no pages found"] : pages.filter((p) => p.html.split(TAG).length !== 2).map((p) => `${p.name}: needs exactly one ${TAG}`)],
+  ["no other page loads /view.js", () =>
+    all.filter((p) => !pages.includes(p) && p.html.includes("/view.js")).map((p) => `${p.name}: not a counted sitemap page`)],
   ["every such page with a CSP allows the script and the beacon", () => pages.flatMap(cspErrors)],
   ["view.js sends the path once on the live host, without query or hash", () => expect({ pathname: "/tools/compare/" }, ["/tools/compare/"])],
   ["view.js removes a trailing index.html", () =>

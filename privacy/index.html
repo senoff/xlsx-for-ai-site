@@ -6,7 +6,7 @@
 <title>Privacy — xlsx-for-ai</title>
 <meta name="description" content="How xlsx-for-ai handles your data. Plain-English privacy policy for developers and FP&A reviewers.">
 <meta name="author" content="xlsx-for-ai">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.xlsx-for-ai.dev; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23107c41'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='28' fill='white'%3Ex%3C/text%3E%3C/svg%3E">
 <style>
   :root {
@@ -108,6 +108,7 @@
   footer a:hover { color: var(--fg); }
 </style>
 <script src="/view.js" defer></script>
+<script src="/analytics.js" async></script>
 </head>
 <body>
 
@@ -209,6 +210,10 @@
 <h2>Website page views</h2>
 
 <p>This website counts each page view: the day, the page's path and a total. No cookie is set, your browser storage is not used, and no address or identifier is recorded.</p>
+
+<h2>Website analytics</h2>
+
+<p>This website uses Google Analytics to count visits: which pages people open, which site sent them, their rough location, and their device and browser. It also counts when a web tool is used, but never sends your file, its name, anything in it, or anything you type. In the EU, the UK and Switzerland it runs without cookies. If your browser sends a Do Not Track or Global Privacy Control signal, we don't load it at all. The API, the npm package and the connectors don't use Google Analytics.</p>
 
 <h2>Telemetry</h2>
 

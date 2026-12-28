@@ -489,13 +489,15 @@ T("R10 the tag is not in the way of the page: Google's script starts only after 
 });
 
 // ------------------------------------------------------------------ privacy page (the card's exact text)
-T("PRIVACY the page carries the Website analytics section before Telemetry, the new GDPR sentence, and a new Last updated date", async () => {
+T("PRIVACY the page carries the Website analytics section before Telemetry, the current GDPR paragraph, and a new Last updated date", async () => {
   const html = readFileSync(join(ROOT, "privacy/index.html"), "utf8");
   const SECTION = "This website uses Google Analytics to count visits: which pages people open, which site sent them, their rough location, and their device and browser. It also counts when a web tool is used, but never sends your file, its name, anything in it, or anything you type. In the EU, the UK and Switzerland it runs without cookies. If your browser sends a Do Not Track or Global Privacy Control signal, we don't load it at all. The API, the npm package and the connectors don't use Google Analytics.";
   const a = html.indexOf("<h2>Website analytics</h2>"), t = html.indexOf("<h2>Telemetry</h2>");
   must(a > 0 && t > a, "no Website analytics heading before Telemetry");
   must(html.slice(a, t).includes(SECTION), "the Website analytics text is not the card's exact text");
-  must(html.includes("<strong>GDPR:</strong> apart from your sign-in email and the website analytics described above, we do not collect personally identifiable information."), "GDPR sentence not updated");
+  // PM ruling 12-28: main's truthful GDPR paragraph (XLS-13353) replaced the card's sentence.
+  must(html.includes("<strong>GDPR:</strong> we do hold some personal data. When you sign in we keep your email address"), "GDPR paragraph is not main's wording");
+  must(!html.includes("we do not collect personally identifiable information"), "the outdated GDPR claim is back");
   const d = html.match(/Last updated:<\/strong> (\d{4}-\d{2}-\d{2})/);
   must(d && d[1] > "2026-10-14", "Last updated not changed");
 });

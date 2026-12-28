@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>How to tell if an Excel file has hidden macros (without running them) | xlsx-for-ai</title>
-<meta name="description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="description" content="Check the file&#x27;s parts instead of opening it. A VBA project shows up even if Excel hides its sheets or modules. See a real check of two files.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="How to tell if an Excel file has hidden macros (without running them) | xlsx-for-ai">
-<meta property="og:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta property="og:description" content="Check the file&#x27;s parts instead of opening it. A VBA project shows up even if Excel hides its sheets or modules. See a real check of two files.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/check-for-macros/how-to-tell-if-an-excel-file-has-hidden-macros-without-running-them/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How to tell if an Excel file has hidden macros (without running them) | xlsx-for-ai">
-<meta name="twitter:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="twitter:description" content="Check the file&#x27;s parts instead of opening it. A VBA project shows up even if Excel hides its sheets or modules. See a real check of two files.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/check-for-macros/how-to-tell-if-an-excel-file-has-hidden-macros-without-running-them/">
@@ -28,12 +28,43 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "How to tell if an Excel file has hidden macros (without running them)",
-      "acceptedAnswer": { "@type": "Answer", "text": "There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done." }
+      "name": "Why can macros be hard to see in Excel?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Code can sit behind the workbook or a sheet and never appear as a button, and a sheet can be hidden so it is not listed. Looking at the tabs tells you nothing about code."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can the file name tell you?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Partly. A normal .xlsx workbook cannot hold VBA macros; .xlsm can. The check answers yes for a macro-enabled file, so also read the project size and module names it reports."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What can this check miss?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It does not read the code, and the module names are a best guess. It does not list old Excel 4.0 macro sheets separately, and the box above does not take .xls or .xlsb files. It is not a virus scan."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where can you check your own file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use the box above or the macro check. To read the code itself, use the Visual Basic editor (Alt+F11) on a computer you are willing to risk, with macros left disabled."
+      }
     }
   ],
   "url": "https://xlsx-for-ai.dev/tools/check-for-macros/how-to-tell-if-an-excel-file-has-hidden-macros-without-running-them/",
-  "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "xlsx-for-ai",
+    "url": "https://xlsx-for-ai.dev/"
+  }
 }
 </script>
 <script src="/view.js" defer></script>
@@ -72,7 +103,7 @@
   <div class="hero">
     <div class="eyebrow">Step by step</div>
     <h1>How to tell if an Excel file has hidden macros (without running them)</h1>
-    <p class="lede">Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to start.</p>
+    <p class="lede">Do not open it to look. Check the file itself: a VBA macro project is a separate part inside the file, so it can be found without Excel and without running anything, however the sheets are hidden.</p>
   </div>
 
   <div class="tool">
@@ -84,13 +115,35 @@
   </div>
 
   <div class="prose">
+<h2>What did the check find on a sample file?</h2>
+<p>We ran our engine's macro check, the same one the box above calls, on two sample workbooks. First, one with a VBA project:</p>
+<pre>## VBA macros
 
-    <h2>The short version</h2>
-    <p>There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done.</p>
-    <h2>Do it with your agent</h2>
-    <p>Once you've done it once, your agent can do it every time from a plain instruction — see the box at the top and the workflow below.</p>
+- **Has macros:** yes
+- **vbaProject.bin size:** 5,632 bytes (5.5 KB)
+- **Likely modules** (heuristic, may have false positives):
+  - `Module1`
+  - `ThisWorkbook`
 
-  </div>
+&gt; This workbook contains VBA macros. Excel will prompt before enabling them. Treat the file like any other untrusted executable — review the source before enabling, and prefer running it on a sandboxed machine if you don't recognize the publisher.
+
+_Note: this tool does not extract or execute macro source code by design. To inspect the actual VBA, open the file in Excel (Alt+F11) on a trusted machine._</pre>
+<p>Then one without:</p>
+<pre>## VBA macros
+
+- **Has macros:** no
+
+&gt; This workbook contains no VBA macros. Safe to open without macro warnings.</pre>
+<p>The second reply means no macro warning. It is not a virus scan.</p>
+<h2>Why can macros be hard to see in Excel?</h2>
+<p>Code can sit behind the workbook or a sheet and never appear as a button, and a sheet can be hidden so it is not listed. Looking at the tabs tells you nothing about code.</p>
+<h2>Can the file name tell you?</h2>
+<p>Partly. A normal .xlsx workbook cannot hold VBA macros; .xlsm can. The check answers yes for a macro-enabled file, so also read the project size and module names it reports.</p>
+<h2>What can this check miss?</h2>
+<p>It does not read the code, and the module names are a best guess. It does not list old Excel 4.0 macro sheets separately, and the box above does not take .xls or .xlsb files. It is not a virus scan.</p>
+<h2>Where can you check your own file?</h2>
+<p>Use the box above or the <a href="/tools/check-for-macros/">macro check</a>. To read the code itself, use the Visual Basic editor (Alt+F11) on a computer you are willing to risk, with macros left disabled.</p>
+</div>
 
 <!-- XLS-1616:related:start -->
 <h2>More Does this Excel file have macros? Is it safe? Free check. guides</h2>
@@ -121,7 +174,7 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent screen files for macros automatically</h2>
-  <p>If files arrive through an inbox, a shared drive, or an upload form, your agent can screen every one for macros and embedded links before a human ever opens it — flagging the risky ones and passing the clean ones through, no manual check required.</p>
+  <p>If files arrive through an inbox, a shared drive, or an upload form, your agent can screen every one for macros and embedded links before a human ever opens it — sorting files that carry macros or links from files that do not.</p>
   <div class="xfa-mcp-fn">
 
     <p class="xfa-mcp-fn-label">The tools this page runs</p>

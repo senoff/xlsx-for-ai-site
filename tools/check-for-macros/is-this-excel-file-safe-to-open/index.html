@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Is this Excel file safe to open? Check it here before you click anything | xlsx-for-ai</title>
-<meta name="description" content="Got a spreadsheet you're unsure about? Our free tool checks it for macros and embedded code without opening it — so you can decide with confidence.">
+<meta name="description" content="Do not click Enable Content yet. Check for macros and links to other files first. See a real check of a sample file and what it cannot tell you.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Is this Excel file safe to open? Check it here before you click anything | xlsx-for-ai">
-<meta property="og:description" content="Got a spreadsheet from someone you're not sure about? Check it here before opening it. Our free tool inspects the file for macros and embedded code without running anything — so you can decide with confidence.">
+<meta property="og:description" content="Do not click Enable Content yet. Check for macros and links to other files first. See a real check of a sample file and what it cannot tell you.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/check-for-macros/is-this-excel-file-safe-to-open/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Is this Excel file safe to open? Check it here before you click anything | xlsx-for-ai">
-<meta name="twitter:description" content="Got a spreadsheet from someone you're not sure about? Check it here before opening it. Our free tool inspects the file for macros and embedded code without running anything — so you can decide with confidence.">
+<meta name="twitter:description" content="Do not click Enable Content yet. Check for macros and links to other files first. See a real check of a sample file and what it cannot tell you.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/check-for-macros/is-this-excel-file-safe-to-open/">
@@ -28,26 +28,34 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Is it safe to open an Excel file from someone I don't know?",
+      "name": "What should you do before opening it?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "It depends on what's inside. A plain .xlsx file with no macros is generally low-risk. The higher-risk scenario is a .xlsm file or any .xlsx file that Excel warns you about — especially if you weren't expecting it and the sender is unfamiliar. Check it before opening to see whether it contains macros or embedded code."
+        "text": "Ask yourself whether you expected the file and whether the sender's address is right. If in doubt, ask the sender by phone or a new message, not by replying. Then run the check above."
       }
     },
     {
       "@type": "Question",
-      "name": "How do I check an Excel file for macros before opening it?",
+      "name": "What if it has macros?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Upload the file to our free tool. It inspects the file without opening Excel and without running anything inside it — and tells you in plain language whether macros are present."
+        "text": "Many real business files do. Do not enable them until the sender has said what they do and you believe the answer. You can read the data in Protected View without running them."
       }
     },
     {
       "@type": "Question",
-      "name": "Does checking the file here run the macros?",
+      "name": "What does this check not tell you?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. The tool reads the file's internal structure to detect whether macros exist. It doesn't run any code inside the file, and it doesn't open the file in Excel. Nothing executes."
+        "text": "It does not say whether a macro is malicious, and it does not look for viruses. It reports whether a macro project is present and which other workbooks the file links to. For a virus verdict, use an antivirus program."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where can you check your own file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use the box above or the macro check. It takes .xlsx and .xlsm files and runs none of their code."
       }
     }
   ],
@@ -95,7 +103,7 @@
   <div class="hero">
     <div class="eyebrow">Check before you click anything</div>
     <h1>Is this Excel file safe to open?</h1>
-    <p class="lede">This tool tells you whether macros and embedded code are present — drop your file in below and get the answer, no reading required. Don't click Enable Content or unblock anything until you know what's inside.</p>
+    <p class="lede">Do not click Enable Content yet. A file you expected, from someone you trust, with no macros and no links, is low risk. An unexpected file, or one that asks you to enable or unblock something, is not. Check what is inside first, then confirm with the sender another way.</p>
   </div>
 
   <div class="tool">
@@ -107,28 +115,32 @@
   </div>
 
   <div class="prose">
+<h2>What did the check find on a sample file?</h2>
+<p>We ran our engine's macro and link checks, the same two the box above calls, on a sample workbook. These are its replies, unedited.</p>
+<pre>## VBA macros
 
-    <h2>What to do before you open it</h2>
-    <p>Don't click Enable Content or unblock anything yet. Upload the file to the box at the top of this page first. The tool reads the file's internal structure — the same way a ZIP archive can be inspected without running the programs inside it — and tells you:</p>
-    <ul>
-      <li>Whether the file contains any VBA (Visual Basic for Applications) macros at all</li>
-      <li>What kind of macros are present (auto-run vs. button-triggered)</li>
-      <li>Whether there are any external links or connections embedded in the file</li>
-    </ul>
-    <p>None of the code in the file runs during this check. Nothing is executed. The tool just looks at the structure and reports what it finds — so you can decide with the facts in hand.</p>
+- **Has macros:** no
 
-    <h2>What the results mean</h2>
-    <p><strong>No macros found:</strong> The file is a standard spreadsheet. The risk profile is low. You can open it normally — though if something else felt suspicious about how you received it, it's still worth being cautious about what the file is asking you to do once it's open.</p>
-    <p><strong>Macros found:</strong> The file contains code that will run if you allow it. That's not automatically bad — many legitimate business tools are macro-enabled. But now you know. You can ask the sender to confirm what the macros do before you enable them, or you can open the file in Protected View (which keeps macros blocked) just to look at the data.</p>
+&gt; This workbook contains no VBA macros. Safe to open without macro warnings.</pre>
+<pre>## External links
 
-    <h2>Why Excel files can be risky</h2>
-    <p>A spreadsheet with only data — numbers, text, formulas — is about as dangerous as a Word document full of sentences. But Excel files can also contain <strong>macros</strong>: small programs written in a language called VBA (Visual Basic for Applications) that run inside Excel and can interact with your computer. Legitimate macros are used all the time for automation, calculations, and custom tools. But the same capability is also how attackers deliver malware through email.</p>
-    <p>The scenarios that should make you pause: an invoice you weren't expecting, a spreadsheet from a recruiter for a job you didn't apply to, a "payment confirmation" from a company you don't recognize, or a file from a sender whose email address looks slightly off. These are common delivery methods for malicious macros.</p>
+1 external workbook reference
 
-    <h2>What this tool does not do</h2>
-    <p>This tool tells you whether macros and embedded code are present — it doesn't tell you whether a specific macro is malicious. We report what's there; we don't execute it or run virus signatures against it. For a deeper analysis, a dedicated antivirus tool that can scan Office files is the right next step. But knowing whether macros exist at all is the first question, and you can answer it with the box at the top of this page without opening the file.</p>
+| # | Target | Kind | Sheets pulled | Cached cells | Named ranges | Used in |
+|---|---|---|---|---|---|---|
+| 1 | `file:///Volumes/NoSuchVolume/missing-source-book.xlsx` | absolute | Sheet1 | 1 | — | 0 cells |
 
-  </div>
+⚠️  **This workbook references external files via absolute paths or network shares.** Sending it elsewhere will break those references.</pre>
+<p>Read both. "No macros" means no macro warning, and this file still points at another file. These checks are not a virus scan.</p>
+<h2>What should you do before opening it?</h2>
+<p>Ask yourself whether you expected the file and whether the sender's address is right. If in doubt, ask the sender by phone or a new message, not by replying. Then run the check above.</p>
+<h2>What if it has macros?</h2>
+<p>Many real business files do. Do not enable them until the sender has said what they do and you believe the answer. You can read the data in Protected View without running them.</p>
+<h2>What does this check not tell you?</h2>
+<p>It does not say whether a macro is malicious, and it does not look for viruses. It reports whether a macro project is present and which other workbooks the file links to. For a virus verdict, use an antivirus program.</p>
+<h2>Where can you check your own file?</h2>
+<p>Use the box above or the <a href="/tools/check-for-macros/">macro check</a>. It takes .xlsx and .xlsm files and runs none of their code.</p>
+</div>
 
 <!-- XLS-1616:related:start -->
 <h2>More Does this Excel file have macros? Is it safe? Free check. guides</h2>

@@ -117,6 +117,10 @@ jobs:
       - name: Sitemap has no stale (disk-orphaned) URLs
         run: node scripts/dod-sitemap-no-stale-urls.mjs
 
+      # XLS-13520: merged pages stay redirected (redirects.txt and the refresh pages).
+      - name: Merged pages keep their redirect
+        run: node test/pages/x13520-merge-redirects.test.mjs
+
       # XLS-4524 (audit C3-1, C3-16): the tool-page end-to-end test (XLS-3006).
       # Hermetic — local static server, headless chromium, stand-in API answers;
       # any request to the production API fails the run. Its first case is "the

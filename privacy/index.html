@@ -6,7 +6,7 @@
 <title>Privacy — xlsx-for-ai</title>
 <meta name="description" content="How xlsx-for-ai handles your data. Plain-English privacy policy for developers and FP&A reviewers.">
 <meta name="author" content="xlsx-for-ai">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.xlsx-for-ai.dev; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23107c41'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='28' fill='white'%3Ex%3C/text%3E%3C/svg%3E">
 <style>
   :root {
@@ -107,6 +107,7 @@
   footer a { color: var(--muted); }
   footer a:hover { color: var(--fg); }
 </style>
+<script src="/view.js" defer></script>
 </head>
 <body>
 
@@ -124,7 +125,7 @@
 <div class="wrap">
 
 <h1>Privacy</h1>
-<p class="last-updated"><strong>Last updated:</strong> 2026-12-27</p>
+<p class="last-updated"><strong>Last updated:</strong> 2026-12-28</p>
 
 <p id="data-handling"><strong>Your file is kept for 60 minutes after your last request on it, and never more than 24 hours after upload. An edit session is kept for 60 minutes after your last request on it, and never more than 24 hours after upload. No debugging copy is kept; logs and error reports carry no file contents; no training use.</strong></p>
 
@@ -204,6 +205,10 @@
 <pre><code>rm ~/.xlsx-for-ai/config.json</code></pre>
 
 <p>The next tool call will generate a new UUID and register a new client. Your previous usage history (audit log entries) will remain associated with the old UUID, but the old UUID cannot be linked to the new one or to you.</p>
+
+<h2>Website page views</h2>
+
+<p>This website counts each page view: the day, the page's path and a total. No cookie is set, your browser storage is not used, and no address or identifier is recorded.</p>
 
 <h2>Telemetry</h2>
 

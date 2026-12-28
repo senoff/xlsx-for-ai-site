@@ -158,9 +158,9 @@ FOOTER = """<footer>
   </div>
 </footer>"""
 
-# CSP identical to developers/ (script-src 'self' for /copy.js; no frames/connect beyond self)
+# CSP identical to developers/ (script-src 'self' for /copy.js and /view.js; connect adds our API for the page-view beacon)
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-       "img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; "
+       "img-src 'self' data:; connect-src 'self' https://api.xlsx-for-ai.dev; base-uri 'self'; form-action 'self'; "
        "frame-ancestors 'none'; object-src 'none'")
 
 ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
@@ -191,6 +191,7 @@ def page(slug, title, description, ld_json, body):
 <style>
 {STYLE}
 </style>{ld}
+<script src="/view.js" defer></script>
 </head>
 <body>
 

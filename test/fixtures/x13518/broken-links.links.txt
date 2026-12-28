@@ -1,0 +1,9 @@
+## External links
+
+1 external workbook reference
+
+| # | Target | Kind | Sheets pulled | Cached cells | Named ranges | Used in |
+|---|---|---|---|---|---|---|
+| 1 | `file:///Volumes/NoSuchVolume/missing-source-book.xlsx` | absolute | Sheet1 | 1 | — | 0 cells |
+
+⚠️  **This workbook references external files via absolute paths or network shares.** Sending it elsewhere will break those references.

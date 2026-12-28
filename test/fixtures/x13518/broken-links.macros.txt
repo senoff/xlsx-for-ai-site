@@ -1,0 +1,5 @@
+## VBA macros
+
+- **Has macros:** no
+
+> This workbook contains no VBA macros. Safe to open without macro warnings.

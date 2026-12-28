@@ -201,7 +201,7 @@
         did: [],
         kept: [
           "This ran the " + tool.name + " tool on your uploaded file, exactly as an AI agent would call it over the API.",
-          "Your workbook was read in memory to run this, then discarded — nothing was stored.",
+          "Your workbook was read in memory to run this.",
         ],
       },
     };
@@ -241,8 +241,9 @@
     runningLabel: "Running the tool…",
     runLabel: "Run it",
     steps: ["Running the tool on your file", "Preparing the result"],
+    aiNote: "Some tools here send text from your file to an AI model, Claude, made by Anthropic, to find names and addresses or to match columns.",
     reassure:
-      "Your file is read in memory to run the tool you pick, then discarded. Nothing is stored, and your original workbook is never changed.",
+      "Your file is read in memory to run the tool you pick. Your original workbook is never changed.",
     discover: discover,
     buildForm: buildForm,
     process: process,

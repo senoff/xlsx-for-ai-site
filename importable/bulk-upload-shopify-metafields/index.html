@@ -42,6 +42,7 @@
   }
 }
 </script>
+<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -69,7 +70,7 @@
       <code>Wash Instructions</code> and <code>Ingredients</code> at the top — and we work out what each
       column <em>means</em> and map it to the matching <code>product.metafields</code> field. Anything we
       can't place is named, with the reason. Your original file is never changed.</p>
-    <div class="free-pill">Free · your file is never stored</div>
+    <div class="free-pill">Free · your original isn't changed</div>
   </div>
 
   <div class="tool">
@@ -79,6 +80,8 @@
     </div>
     <div class="panel" id="xfa-panel"></div>
   </div>
+
+  <p class="muted">To match your columns, we send the column headers, and a few sample values with the letters and numbers hidden, to an AI model, Claude, made by Anthropic. <a href="/privacy/">What we send and keep</a>.</p>
 
   <div class="prose">
     <h2>No template, no strict format</h2>
@@ -124,7 +127,7 @@
 
     <h2>Reviewed file, not an automatic write</h2>
     <p>This tool hands you a reviewed file to check and import yourself — it never writes to your store
-      directly. Your uploaded file is read in memory and never stored.</p>
+      directly. Your uploaded file is read in memory.</p>
 
     <h2>Prefer to start from an example?</h2>
     <p>Download <a href="metafields-apparel-basics.xlsx" download>metafields-apparel-basics.xlsx</a> — ten
@@ -153,9 +156,9 @@
         why cloning or migrating a store nulls every reference metafield, and the handle-based fix.</li>
     </ul>
 
-    <p class="muted">Want this inside your AI agent, on your own machine, with no upload at all?
+    <p class="muted">Want to do this from your AI, without this page?
       Install <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and ask
-      Claude or Cursor to “turn this product sheet into a Shopify metafields import.”</p>
+      Claude or Cursor to “turn this product sheet into a Shopify metafields import.” It sends the file to our server for you.</p>
   </div>
 
 </div>

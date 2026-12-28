@@ -158,6 +158,9 @@ main { padding: 52px 0 40px; }
 .tool .dot { width: 10px; height: 10px; border-radius: 50%; background: #d7d7d2; }
 .tool .topbar .label { margin-left: 8px; font-size: 12.5px; color: var(--faint); font-weight: 600; }
 .tool .panel { padding: 30px 34px 34px; }
+/* the box is drawn by script; keep its height until then so the page does not jump (XLS-12692) */
+.tool .panel:empty { min-height: 470px; }
+@media (max-width: 620px) { .tool .panel:empty { min-height: 640px; } }
 
 /* dropzone */
 .dropzone {
@@ -173,6 +176,9 @@ main { padding: 52px 0 40px; }
 .dropzone input[type=file] { display: none; }
 .reassure { margin-top: 16px; font-size: 13px; color: var(--accent-ink); text-align: center; font-weight: 600; }
 .reassure::before { content: "\1F512  "; }
+/* the line saying text goes to an AI model: plain, no padlock (XLS-12692) */
+.ainote { margin-top: 16px; font-size: 13px; color: var(--muted); text-align: center; }
+.ainote a { color: inherit; text-decoration: underline; }
 
 /* dual-upload mode (XLS-197): two side-by-side zones feeding one process() */
 .dual { display: flex; gap: 14px; }

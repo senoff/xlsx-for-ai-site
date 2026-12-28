@@ -6,7 +6,7 @@
 <title>Using the raw HTTP API — xlsx-for-ai</title>
 <meta name="description" content="Call every xlsx-for-ai tool over plain HTTP from any language — no SDK. Google sign-in, plans counted in files (Xlsx Pro Free is 500 files a month; Xlsx Pro is $25 a year for 10,000 files a month), the same size limits for everyone. Browse the reference and OpenAPI contract without a key.">
 <meta name="author" content="xlsx-for-ai">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/developers/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23107c41'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='28' fill='white'%3Ex%3C/text%3E%3C/svg%3E">
 <style>
@@ -117,6 +117,7 @@
   footer .links a { margin-left: 16px; }
   footer a:hover { color: var(--fg); }
 </style>
+<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -138,10 +139,41 @@
 
 <h1>Using the raw HTTP API.</h1>
 <p class="lede">Every xlsx-for-ai tool is a plain HTTP endpoint you can call from any language &mdash; no SDK, no upload UI.</p>
-<p class="lede">The MCP client is the easy path for Claude, Cursor, and other agents. But if you're integrating directly, the same 55 tools are a versioned HTTP API. You can browse the reference without a key. The answer and file-back tools need no key and no sign-in, on the API and on the connectors; the section below shows how to get a key when you want one.</p>
+<p class="lede">The MCP client is the easy path for Claude, Cursor, and other agents. But if you're integrating directly, the same 56 tools are a versioned HTTP API. You can browse the reference without a key. The answer and file-back tools need no key and no sign-in, on the API and on the connectors; the section below shows how to get a key when you want one.</p>
 <h2 id="no-key">No key needed</h2>
+<p><strong>Answers are free. Sign in to take the file with you.</strong> Agents can call the API with no key; a key keeps your files, history and plans.</p>
 <p>Any agent can call <code>POST /api/v1/tools/&lt;tool&gt;</code> and the MCP addresses (<code>/mcp</code>, <code>/mcp/claude</code>) with no key and no sign-in, for the answer and file-back tools. Name your agent with the <code>X-XFA-Agent</code> header (up to 64 characters of letters, digits, space, <code>.</code>, <code>_</code> and <code>-</code>; never a secret). With no header the first <code>User-Agent</code> token names it, else it is <code>anonymous</code>. The API returns a produced file inline as <code>_meta.file_b64</code>, with no download link and no handle.</p>
-<p>On REST, without a key a call cannot use a stored file, handle, job or session, send outbound, or use a connected account: it answers <code>401</code> with one sentence saying why. On MCP, a keyless session can use the files and handles it made in that session; outbound sends need a sign-in (HTTP <code>401</code> with a sign-in challenge for Claude and unnamed hosts; some hosts get the sign-in text as a normal reply). Live and connected-account tools are not listed, and calling one answers &ldquo;not available yet&rdquo;. A wrong or expired key is always <code>401</code>, never a keyless call. Per-IP limits apply to keyless calls. Signing in keeps your files, history and plans.</p>
+<p>Three ways to send a file work with no key. First, a link: pass it as <code>file_url</code>. Second, a file from your own computer: ask <code>xlsx_upload_link</code> for a link, send the file to it, then pass the <code>file_handle</code> it gave you. Third, a small csv, tsv or json file: pass its text as <code>file_text</code> with a <code>file_name</code>.</p>
+<h3 id="no-key-samples">Try it with no key</h3>
+<p>One call, a public link, no key:</p>
+<div class="cta">
+<pre class="copy" role="button" tabindex="0" data-copy="curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_list_sheets \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;file_url&quot;:&quot;https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx&quot;}'" title="Click to copy"><code>curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_list_sheets \
+  -H 'Content-Type: application/json' \
+  -d '{"file_url":"https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx"}'</code></pre>
+</div>
+<p>A file from your own computer, no key. Ask for a link, send the file to it, then pass the handle. Needs <code>jq</code>; replace <code>report.xlsx</code> with your file.</p>
+<div class="cta">
+<pre class="copy" role="button" tabindex="0" data-copy="API=https://api.xlsx-for-ai.dev/api/v1/tools
+LINK=$(curl -fsS --max-time 30 -XPOST $API/xlsx_upload_link -H 'Content-Type: application/json' -d '{}')
+curl -fsS --max-time 300 -X PUT --data-binary @report.xlsx &quot;$(printf '%s' &quot;$LINK&quot; | jq -r ._meta.upload_url)&quot;
+curl -fsS --max-time 120 -XPOST $API/xlsx_list_sheets -H 'Content-Type: application/json' \
+  -d &quot;{\&quot;file_handle\&quot;:\&quot;$(printf '%s' &quot;$LINK&quot; | jq -r ._meta.file_handle)\&quot;}&quot;" title="Click to copy"><code>API=https://api.xlsx-for-ai.dev/api/v1/tools
+LINK=$(curl -fsS --max-time 30 -XPOST $API/xlsx_upload_link -H 'Content-Type: application/json' -d '{}')
+curl -fsS --max-time 300 -X PUT --data-binary @report.xlsx "$(printf '%s' "$LINK" | jq -r ._meta.upload_url)"
+curl -fsS --max-time 120 -XPOST $API/xlsx_list_sheets -H 'Content-Type: application/json' \
+  -d "{\"file_handle\":\"$(printf '%s' "$LINK" | jq -r ._meta.file_handle)\"}"</code></pre>
+</div>
+<p>A small csv, tsv or json file, typed into the call:</p>
+<div class="cta">
+<pre class="copy" role="button" tabindex="0" data-copy="curl -fsS --max-time 60 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_read \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;file_text&quot;:&quot;Region,Sales\nEast,100\nWest,250\n&quot;,&quot;file_name&quot;:&quot;sales.csv&quot;}'" title="Click to copy"><code>curl -fsS --max-time 60 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_read \
+  -H 'Content-Type: application/json' \
+  -d '{"file_text":"Region,Sales\nEast,100\nWest,250\n","file_name":"sales.csv"}'</code></pre>
+</div>
+<p>On REST, without a key a call can use a link, a file sent in the call, or the <code>file_handle</code> that <code>xlsx_upload_link</code> gave it. Other stored files, handles, jobs and sessions, outbound sends and connected accounts need a key: the call answers <code>401</code> with one sentence saying why. On MCP, a keyless session can use the files and handles it made in that session; outbound sends need a sign-in (HTTP <code>401</code> with a sign-in challenge for Claude and unnamed hosts; some hosts get the sign-in text as a normal reply). Live and connected-account tools are not listed, and calling one answers &ldquo;not available yet&rdquo;. A wrong or expired key is always <code>401</code>, never a keyless call. Per-IP limits apply to keyless calls. Signing in keeps your files, history and plans.</p>
 
 <h2 id="login">Signing in</h2>
 <p>Sign-in is with Google only. In an assistant or editor, install the package (<code>npm install -g xlsx-for-ai@latest</code>, version 4.2.1 or later) and make your first request. The package answers with a sign-in link shown right there in the assistant: open it, sign in with Google, then ask again. This works the same in a desktop app or editor with no terminal, and nothing needs a second machine. From a terminal you can also run <code>xlsx-for-ai login</code>, which prints a short code and a verification address to approve in your browser. Either way the client stores the key it receives.</p>
@@ -150,6 +182,7 @@
 <h2 id="plans">Plans and limits</h2>
 <p>There are two plans, and both are counted in <strong>files</strong>, never in file size. <strong>Xlsx Pro Free</strong> is <strong>500 files a month</strong> for the first 1,000 people who sign in. Otherwise you get a <strong>10-file trial</strong>, then <strong>Xlsx Pro</strong> at <strong>$25 a year for 10,000 files a month</strong>.</p>
 <p>File-size limits are the same for everyone and are not something you can buy: <strong>.xlsx 100 MB, .csv 200 MB, .xls 100 MB, .xlsb 10 MB, any other type 10 MB</strong>. For a file over its limit, split it or convert it; the <a href="/large-files/">large-files page</a> says how.</p>
+<p>Import file size limits are served per file type.</p>
 
 <h2 id="claude-code-plugin">Claude Code plugin (one command)</h2>
 <p>In Claude Code 2.1.292 or later, one command adds the plugin and installs it. The plugin tells Claude what the hosted xlsx-for-ai tools do and when they fit: when the answer depends on formula results, on whether saved values are current, or on handing back a working spreadsheet file.</p>
@@ -200,42 +233,33 @@ codex mcp login xlsx-for-ai</code></pre>
 <p>Then, in a Gemini CLI session, type <code>/mcp auth xlsx-for-ai</code> and sign in in the browser. See the <a href="https://geminicli.com/docs/tools/mcp-server/" rel="noopener">Gemini CLI MCP docs</a>.</p>
 
 <h2 id="gemini-api">Gemini API</h2>
-<p>The Gemini API can call a remote MCP server: add a tool of type <code>mcp_server</code> with a name and the URL <code>https://api.xlsx-for-ai.dev/mcp</code>. Google asks for names without a hyphen (for example <code>xlsx_for_ai</code>) and supports Streamable HTTP servers only. That reaches the tools that need no sign-in. To take a file back, call the REST API from your own code. Google&rsquo;s steps are in its <a href="https://ai.google.dev/gemini-api/docs/function-calling" rel="noopener">function-calling guide</a>.</p>
+<p>The Gemini API can call a remote MCP server: add a tool of type <code>mcp_server</code> with a name and the URL <code>https://api.xlsx-for-ai.dev/mcp</code>. Google asks for names without a hyphen (use an underscore in its place) and supports Streamable HTTP servers only. That reaches the tools that need no sign-in. To take a file back, call the REST API from your own code. Google&rsquo;s steps are in its <a href="https://ai.google.dev/gemini-api/docs/function-calling" rel="noopener">function-calling guide</a>.</p>
 
 <h2 id="gemini-enterprise">Gemini Enterprise</h2>
 <p>An administrator adds xlsx-for-ai as a custom MCP server data store in a Gemini Enterprise app, using the URL <code>https://api.xlsx-for-ai.dev/mcp</code>. Follow Google&rsquo;s <a href="https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server" rel="noopener">custom MCP server set-up</a> for the prerequisites and the sign-in settings.</p>
 
 <h2>Getting a key over plain HTTP</h2>
 <p><code>POST https://api.xlsx-for-ai.dev/api/v1/clients</code> (no auth) returns <code>{ client_id, api_key }</code>; then call any tool with an <code>Authorization: Bearer &lt;api_key&gt;</code> header. A key made this way has not signed in, so signing in (above) is recommended.</p>
+<p>The sample below issues a key with no signup, then converts a file to Markdown. It needs <code>jq</code>. The token goes to <code>curl</code> through a <code>--config</code> heredoc on stdin, which keeps it out of the argument list. <code>-fsS --max-time</code> makes <code>curl</code> fail loudly on an HTTP error or a hang, and the guard line stops on a failed key issuance.</p>
 <div class="cta">
-<pre class="copy" role="button" tabindex="0" data-copy="# Self-issue a key (no signup), then convert report.xlsx to Markdown.
-# Needs jq, and bash or zsh. The base64 body is passed to curl through a
-# process-substitution fd and the token through a --config heredoc on stdin, which
-# keeps both out of the argument list. -fsS --max-time makes curl fail loudly on an
-# HTTP error or a hang; the guard line stops on a failed key issuance.
-KEY=$(curl -fsS --max-time 30 -XPOST https://api.xlsx-for-ai.dev/api/v1/clients \
+<pre class="copy" role="button" tabindex="0" data-copy="KEY=$(curl -fsS --max-time 30 -XPOST https://api.xlsx-for-ai.dev/api/v1/clients \
   -H 'Content-Type: application/json' \
   -d '{&quot;client_version&quot;:&quot;2.0.0&quot;,&quot;platform&quot;:&quot;cli&quot;}' | jq -r .api_key)
 [ -n &quot;$KEY&quot; ] &amp;&amp; [ &quot;$KEY&quot; != null ] || { echo &quot;key issuance failed&quot;; exit 1; }
 
 curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_convert \
-  --data-binary @&lt;(base64 &lt; report.xlsx | tr -d '\n' | jq -Rs '{file_b64: ., to: &quot;md&quot;}') \
   -H 'Content-Type: application/json' \
+  -d '{&quot;file_url&quot;:&quot;https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx&quot;,&quot;to&quot;:&quot;md&quot;,&quot;return_as&quot;:&quot;text&quot;}' \
   --config - &lt;&lt;CFG
 header = &quot;Authorization: Bearer $KEY&quot;
-CFG" title="Click to copy"><code># Self-issue a key (no signup), then convert report.xlsx to Markdown.
-# Needs jq, and bash or zsh. The base64 body is passed to curl through a
-# process-substitution fd and the token through a --config heredoc on stdin, which
-# keeps both out of the argument list. -fsS --max-time makes curl fail loudly on an
-# HTTP error or a hang; the guard line stops on a failed key issuance.
-KEY=$(curl -fsS --max-time 30 -XPOST https://api.xlsx-for-ai.dev/api/v1/clients \
+CFG" title="Click to copy"><code>KEY=$(curl -fsS --max-time 30 -XPOST https://api.xlsx-for-ai.dev/api/v1/clients \
   -H 'Content-Type: application/json' \
   -d '{"client_version":"2.0.0","platform":"cli"}' | jq -r .api_key)
 [ -n "$KEY" ] &amp;&amp; [ "$KEY" != null ] || { echo "key issuance failed"; exit 1; }
 
 curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_convert \
-  --data-binary @&lt;(base64 &lt; report.xlsx | tr -d '\n' | jq -Rs '{file_b64: ., to: "md"}') \
   -H 'Content-Type: application/json' \
+  -d '{"file_url":"https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx","to":"md","return_as":"text"}' \
   --config - &lt;&lt;CFG
 header = "Authorization: Bearer $KEY"
 CFG</code></pre>
@@ -246,7 +270,7 @@ CFG</code></pre>
 <ul class="routes">
   <li>
     <span class="path"><a href="https://api.xlsx-for-ai.dev/api/v1/reference" rel="noopener">GET /api/v1/reference</a></span><br>
-    A self-contained human HTML reference for all 55 public-stable tools plus the 2 documented session tools (xlsx_read_handle, xlsx_session_set_validations), including the on-ramp above.
+    A self-contained human HTML reference for every public-stable tool plus the 2 documented session tools (xlsx_read_handle, xlsx_session_set_validations), including the on-ramp above.
   </li>
   <li>
     <span class="path"><a href="https://api.xlsx-for-ai.dev/api/v1/openapi.json" rel="noopener">GET /api/v1/openapi.json</a></span><br>
@@ -297,7 +321,7 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
 <ul>
   <li><strong>API:</strong> the reply carries <code>_meta.cache_handle</code> (with <code>_meta.cache_handle_expires_at</code> and <code>_meta.cache_handle_size_bytes</code>), and <code>_meta.next_call</code> already holds it. Send it as <code>cache_handle</code>, with <code>options.offset</code>, for each following page.</li>
   <li><strong>MCP connector:</strong> the same handle is returned as <code>file_handle</code>. Pass it as <code>file_handle</code> for each following page; the cut page&rsquo;s <code>next_call</code> carries it.</li>
-  <li><strong>Lifetime:</strong> the handle works like an uploaded file&rsquo;s handle. It expires after one hour, only the client that made the read can use it, and it counts against that client&rsquo;s storage quota. An expired or unknown handle is refused with 400; read the link again to start over, which returns the current version of the file.</li>
+  <li><strong>Lifetime:</strong> the handle works like an uploaded file&rsquo;s handle. It lasts 60 minutes after your last request on it, and never more than 24 hours after upload; only the client that made the read can use it, and it counts against that client&rsquo;s storage quota. An expired or unknown handle is refused with 400; read the link again to start over, which returns the current version of the file.</li>
   <li><strong>When there is no handle:</strong> a read that fits on one page returns none, and nothing is kept when the request carries <code>X-XFA-Privacy: strict</code> or the key&rsquo;s consent level is <code>none</code>.</li>
 </ul>
 
@@ -326,7 +350,7 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
   <li><code>_meta.download_url</code>, <code>_meta.download_expires_at</code>, <code>_meta.file_name</code> and <code>_meta.file_handle</code>;</li>
   <li><code>_meta.file_b64</code>, which is still there.</li>
 </ul>
-<p>The link is a signed, unguessable token. It works for about one hour, serves only the file of the account that produced it, and then returns 410. No copy is stored and no link is returned when the account&rsquo;s consent level is <code>none</code> or the request carries the header <code>x-xfa-privacy: strict</code>. <code>GET /download/&lt;token&gt;</code> serves a file produced through the MCP door.</p>
+<p>The link is a signed, unguessable token. It works for 60 minutes after its last use, never more than 24 hours after upload, serves only the file of the account that produced it, and then returns 410. No copy is stored and no link is returned when the account&rsquo;s consent level is <code>none</code> or the request carries the header <code>x-xfa-privacy: strict</code>. <code>GET /download/&lt;token&gt;</code> serves a file produced through the MCP door.</p>
 
 <h3>Exporting a Google Sheet to .xlsx</h3>
 <p><code>xlsx_convert</code> with <code>to: "xlsx"</code> returns the workbook as Google exported it. Google Sheets functions that Excel does not support (for example QUERY, IMPORTRANGE, GOOGLEFINANCE and ARRAYFORMULA) do not stop the export. Those cells keep the value they had in the sheet and do not recalculate in Excel. The result carries a visible line starting &ldquo;Google Sheets notice:&rdquo; and a structured <code>_meta.google_sheets_notice</code> naming each function and where it is used. A workbook with none of them carries no notice.</p>
@@ -336,23 +360,37 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
 <p><code>check_my_spreadsheet</code> (&ldquo;Check my spreadsheet for errors&rdquo;) takes an optional <code>file_url</code> and runs <code>xlsx_check</code> on the workbook.</p>
 
 <h3>Choosing the tool list</h3>
-<p>By default, <code>tools/list</code> returns 22 spreadsheet tools. The main tools come first, in this order: <code>xlsx_read</code>, <code>xlsx_eval</code>, <code>xlsx_write</code>, <code>xlsx_convert</code>, <code>xlsx_list_sheets</code>, <code>xlsx_upload_link</code>. Then come <code>xlsx_check</code>, <code>xlsx_doctor</code>, <code>xlsx_diff</code>, <code>xlsx_data_clean</code>, <code>xlsx_formulas</code>, <code>xlsx_describe</code>, <code>xlsx_filter</code>, <code>xlsx_sort</code>, <code>xlsx_aggregate</code>, <code>xlsx_pivot</code>, <code>xlsx_value_counts</code>, <code>xlsx_tables</code>, <code>xlsx_named_ranges</code>, <code>xlsx_charts</code>, <code>xlsx_pii_scan</code> and <code>xlsx_redact</code>. A client that wants every tool, including the Shopify tools, can send the header <code>x-xfa-toolset: all</code> or connect to <code>/mcp?toolset=all</code>. Every tool stays callable by name.</p>
+<p>By default, <code>tools/list</code> returns 23 spreadsheet tools. The main tools come first, in this order: <code>xlsx_eval</code>, <code>xlsx_read</code>, <code>xlsx_check</code>, <code>xlsx_write</code>, <code>xlsx_convert</code>, <code>xlsx_list_sheets</code>, <code>xlsx_upload_link</code>. Then come <code>xlsx_aggregate</code>, <code>xlsx_charts</code>, <code>xlsx_data_clean</code>, <code>xlsx_describe</code>, <code>xlsx_diff</code>, <code>xlsx_doctor</code>, <code>xlsx_filter</code>, <code>xlsx_formulas</code>, <code>xlsx_named_ranges</code>, <code>xlsx_pii_scan</code>, <code>xlsx_pivot</code>, <code>xlsx_redact</code>, <code>xlsx_sort</code>, <code>xlsx_tables</code> and <code>xlsx_value_counts</code>, then one more tool for hosts that can send an attached file. A client that wants every tool, including the Shopify tools, can send the header <code>x-xfa-toolset: all</code> or connect to <code>/mcp?toolset=all</code>. Every tool stays callable by name.</p>
 
 <h3>The npm client</h3>
-<p>The current npm package is xlsx-for-ai 4.3.1 (<code>npm install -g xlsx-for-ai@latest</code>). It reads the tool list from the service each time it starts, so it offers the 76 tools the service lists today, including the Shopify, catalog and Importable file tools. A copy bundled in the package covers a start with no network. Each tool's own arguments are sent to the service as given.</p>
+<p>The current npm package is xlsx-for-ai 4.3.1 (<code>npm install -g xlsx-for-ai@latest</code>). It reads the tool list from the service each time it starts, so it offers the tools the service lists today, including the Shopify, catalog and Importable file tools (<a href="#store-import">store import plans and the commands they refuse</a>). A copy bundled in the package covers a start with no network. Each tool's own arguments are sent to the service as given.</p>
 <p><code>xlsx_pii_clean</code> and <code>xlsx_vault_cure</code> need a <code>selection</code>, or the service answers <code>clean_selection_required</code>. For <code>xlsx_pii_clean</code> it is <code>{"type_keys":["ssn_us"]}</code>, <code>{"finding_ids":[...]}</code> or <code>{"all":true}</code>; <code>{}</code> changes nothing. For <code>xlsx_vault_cure</code> it is <code>{"risk_tiers":["high"]}</code> or <code>{"finding_ids":[...]}</code>; <code>{}</code> cleans only what is handled automatically.</p>
 <p><code>shopify_ebay_feed</code> needs a <code>category_map</code> (each product type to an eBay <code>category_id</code> and <code>condition_id</code>) and these <code>options</code>: <code>dispatch_time_max</code> (whole days, for example <code>"3"</code>), <code>location</code>, <code>returns_accepted_option</code> and <code>shipping_type</code>. <code>duration</code> (default GTC) and <code>format</code> (default FixedPrice) are optional.</p>
 
-<h3>REST API</h3>
-<p>The REST API is unchanged. Send <code>file_b64</code> to <code>POST /api/v1/tools/&lt;name&gt;</code> and receive produced bytes in <code>_meta.file_b64</code>.</p>
-
-<h3 id="chunk-resume">REST API: sending a big file in chunks, and resuming</h3>
-<p>With a key, a big file can go up in chunks. Pick a handle, then send each chunk to <code>POST /api/v1/cache/upload-chunk</code> as <code>{"handle", "chunk_index", "total_chunks", "chunk_b64"}</code>, with <code>chunk_index</code> from 0. Each reply is <code>{"handle", "received", "total", "complete", "received_indices"}</code>. <code>received_indices</code> is the sorted list of chunk indices stored so far. When <code>complete</code> is true, call <code>POST /api/v1/cache/finalize</code> with <code>{"handle"}</code> and pass the handle to any tool.</p>
+<h3 id="store-import">Store import plans: entities and refused commands</h3>
+<p><code>shopify_import_plan</code> says what a Shopify store import would do. It never writes to a store. It refuses the whole call, and plans no row, for a command it cannot do yet. The reply is HTTP 400 with the code <code>bad_request</code> and a message that names the row and column, such as <code>command_not_supported: row 1, column Command</code>.</p>
 <ul>
-  <li><strong>Resuming after a dropped connection:</strong> send any chunk again, or read the last reply, then resend only the indices missing from <code>received_indices</code>.</li>
-  <li><strong>Sending a chunk twice:</strong> the same bytes again are accepted (200) and change nothing. Different bytes for an index already stored are refused with 409 <code>chunk_mismatch</code>, and nothing is written.</li>
-  <li><strong>Lifetime:</strong> an unfinished upload is kept for 30 minutes after its last chunk.</li>
+  <li><strong>Products and inventory:</strong> <code>Command</code> must be blank or <code>MERGE</code>. <code>DELETE</code>, <code>REPLACE</code>, <code>NEW</code>, <code>UPDATE</code> and any other word are refused. Fix: leave the cell blank or write <code>MERGE</code>, and take out rows you meant to delete or replace.</li>
+  <li><strong>Menus, companies, discounts, shop metafields and metaobjects:</strong> two spellings of the column (such as <code>Command</code> and <code>command</code>) are refused. Fix: keep one column, named <code>Command</code>.</li>
+  <li><strong>Every entity:</strong> any value in <code>Tags Command</code>, <code>Image Command</code>, <code>Variant Command</code>, <code>Address Command</code>, <code>Line: Command</code> or <code>Product: Command</code> is refused with <code>sub_command_not_supported</code>. Fix: empty or remove that column.</li>
+  <li><strong><code>shopify_map_columns</code> with <code>source_platform</code>:</strong> any value in a command column is refused with <code>command_not_supported</code>. Fix: remove the command column.</li>
 </ul>
+<p>Row rules. For <code>translations</code>, a blank Market means shop-wide; a row with a blank <code>Translation Content Digest</code>, or one naming a customer, order or company record, cannot be imported, and <code>Command: IGNORE</code> rows are skipped and listed in <code>ignored</code>. For <code>shopMetafields</code>, rows owned by another record are refused with <code>metafield_owner_type_unsupported</code> (when the sheet has an <code>Owner Type</code> column, every row must say <code>SHOP</code>), and <code>shopify_map_columns</code> keeps the owner columns. For <code>discounts</code>: Automatic discounts need no Code; they match on <code>Type</code> and <code>Title</code>, and a filled <code>Code</code> is ignored with a note. In a discounts plan, every sourceRowIndex counts the rows you send, from 1.</p>
+<p>Your own server. <code>xlsx_remote_files</code> (beta, needs a key) saves your FTP, FTPS or SFTP server once, then lists its files, fetches one as a file handle for the other tools, or sends a handle's file to it, overwriting a file already there.</p>
+<p>Google Sheets. <code>shopify_sheet_write</code> (beta, needs a key) writes export rows, the <code>headers</code> and <code>rows</code> of <code>shopify_export_rows</code>, into a tab of your Google Sheet. Send <code>spreadsheet_id</code>, <code>tab</code>, <code>headers</code>, <code>rows</code> and a Google <code>access_token</code> that may edit the Sheet (without one, your stored Google connection is used where available). It adds the tab if it is absent, writes every value as text, and writes nothing if a target cell already holds different text. To read a Sheet's rows for an import, call <code>xlsx_intake_rows</code> with <code>source: "gsheets"</code>, <code>spreadsheet_id</code>, <code>target_schema</code> and the token in place of a file.</p>
+<p>Collection members, discount items and discount codes page past the first 250.</p>
+<p>Collection, article and discount nodes go in as the Admin API returns them, one row per discount code.</p>
+<p>Product variants, metafields, market regions and publications page to the end.</p>
+<p>Store move. <code>shopify_migrate_products</code> (beta) takes one store's product export CSV (<code>file_b64</code>, <code>file_url</code>, <code>file_text</code> or <code>cache_handle</code>) and <code>options.destination_handles</code>, the product Handles the other store already has (required; <code>[]</code> says it has no products). <code>_meta.file_b64</code> is a CSV holding only products whose Handle matches none of them (case, accents, spacing and punctuation are ignored), with <code>ID</code> and <code>Variant ID</code> blanked; <code>_meta.ledger.clone.handleVerdicts</code> says <code>will_create</code>, <code>held_exists</code>, <code>held_duplicate_handle</code> or <code>held_no_handle</code> per Handle. A command other than blank or <code>MERGE</code> is refused, and a ZIP payload is refused with <code>binary_not_csv</code>. It never connects to or changes a store. Import the file with "Overwrite products with matching handles" unticked.</p>
+<p>Google Drive and Dropbox. These beta store-app calls need a key: <code>shopify_drive_list</code>, <code>shopify_drive_fetch</code>, <code>shopify_drive_push</code>, <code>shopify_dropbox_list</code>, <code>shopify_dropbox_fetch</code> and <code>shopify_dropbox_push</code>. List the files, fetch one as a <code>cache_handle</code> for an import, or push a file as a new one without overwriting. Send one of <code>store_ref</code> (a shop that has connected its Drive or Dropbox; the store app&rsquo;s key only, any other key gets <code>403 store_app_only</code>) or <code>access_token</code> (your own Drive <code>drive.file</code> or Dropbox token). They are not on the Claude MCP door (<code>/mcp/claude</code>).</p>
+<p><code>shopify_import_plan</code> plans these entities; name one as <code>entity</code>: <code>redirects, collections, products, pages, blogs, articles, draftOrders, translations, discounts, customers, companies, menus, orders, files, inventory, shopMetafields, metaobjects</code>. Send the sheet as <code>rows</code>, one object per row. For <code>inventory</code>, <code>shopMetafields</code> and <code>metaobjects</code> it first lists what to look up in the store; send the answers back as <code>answers</code> to get the plan. For <code>menus</code> that name a <code>Menu Handle</code>, it asks for the store's menus the same way, and the plan lists the links that would be removed before anything changes. If inventory columns match more than one store location, it first asks for <code>location_picks</code>. Any other entity name is refused with <code>unsupported-entity</code>. For <code>inventory</code>: It takes a long-form inventory export, a Variant SKU column or a single count column as sent.</p>
+<p>Pages publish rules. For <code>pages</code>, a row with <code>Published</code> <code>true</code> and a <code>Published At</code> that is not an ISO-8601 time with <code>Z</code> or an offset cannot be imported, and <code>publishNotes</code> lists that row and each row whose <code>Published At</code> is ignored.</p>
+
+<h3>REST API</h3>
+<p>Send <code>POST /api/v1/tools/&lt;name&gt;</code> with the file as <code>file_url</code> (a link), <code>file_handle</code> (from <code>xlsx_upload_link</code>), or <code>file_text</code> with <code>file_name</code> (a small csv, tsv or json file). Produced bytes come back as <code>_meta.file_b64</code>, and there is a download link when the call has a key.</p>
+
+<h3 id="chunk-resume">REST API: sending a big file in parts, and resuming</h3>
+<p>A big file goes up in parts through an upload link, and a dropped connection resumes where it stopped. The steps are in <a href="#resumable-uploads">Resumable uploads</a>, and a key is not needed.</p>
 
 <h3 id="pii-deferred">Scanning for personal data without waiting for names and addresses</h3>
 <p><code>xlsx_pii_scan</code> normally waits for its name and address check. An app that scans on every save can send <code>"ner": "deferred"</code> (REST <code>POST /api/v1/tools/xlsx_pii_scan</code>, or the same argument on MCP). The answer then comes back at once with every other finding, plus <code>_meta.ner_status</code> and <code>_meta.ner_job_id</code>. The fast answer does not include names and addresses until the job is done.</p>
@@ -370,12 +408,11 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
 <p>An app can send its user&rsquo;s file straight to xlsx-for-ai through a one-time upload link, in one request or in parts that resume after a dropped connection.</p>
 
 <h3>Get a link</h3>
-<p><code>POST /api/v1/tools/xlsx_upload_link</code> with your API key (<code>Authorization: Bearer &lt;api_key&gt;</code>). The body is optional JSON with one field, <code>purpose</code>, a short note of up to 200 characters shown on the upload page. Minting stores no file and does not count against your allowance; the file counts when a tool processes it.</p>
+<p><code>POST /api/v1/tools/xlsx_upload_link</code> with no key, or with your API key (<code>Authorization: Bearer &lt;api_key&gt;</code>). The body is optional JSON with one field, <code>purpose</code>, a short note of up to 200 characters shown on the upload page. Minting stores no file and does not count against your allowance; the file counts when a tool processes it.</p>
 <pre><code>curl -sS -X POST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_upload_link \
-  -H "Authorization: Bearer $XFA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"purpose":"Q3 sales workbook"}'</code></pre>
-<p>The reply is <code>{ "content": [{ "type": "text", "text": "..." }], "_meta": { "upload_url", "file_handle", "expires_at" } }</code>. The text is the how-to for the link. <code>_meta.upload_url</code> is the link, <code>_meta.file_handle</code> is the handle to pass to any tool once the file has arrived (<code>cache_handle</code> on the API), and <code>_meta.expires_at</code> is when the link expires, 30 minutes after it was made. Only the key that made the link can use its handle.</p>
+<p>The reply is <code>{ "content": [{ "type": "text", "text": "..." }], "_meta": { "upload_url", "file_handle", "expires_at" } }</code>. The text is the how-to for the link. <code>_meta.upload_url</code> is the link, <code>_meta.file_handle</code> is the handle to pass to any tool once the file has arrived (<code>file_handle</code> on the API too), and <code>_meta.expires_at</code> is when the link expires, 30 minutes after it was made. With a key, only that key can use the handle. With no key, whoever holds the handle can use it.</p>
 
 <h3>Send the file</h3>
 <ul>
@@ -383,6 +420,7 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
   <li><strong>In parts.</strong> <code>PUT</code> each part to the link with the header <code>Content-Range: bytes &lt;first&gt;-&lt;last&gt;/&lt;total&gt;</code>, for example <code>Content-Range: bytes 0-16777215/52428800</code>. Any part size works; send the parts in order. The first part fixes the total size. A part that repeats bytes already received is accepted when the bytes are identical.</li>
   <li><strong>Resuming.</strong> <code>HEAD</code> the link. The reply carries <code>Upload-Offset</code>, the number of bytes received so far. Send the rest from that offset. A part cut off by a dropped connection keeps the bytes that arrived.</li>
 </ul>
+<p>upload-raw also takes a file in parts with Content-Range.</p>
 <pre><code>curl -sS -I "$UPLOAD_URL"   # reads Upload-Offset
 curl -sS -X PUT -H "Content-Range: bytes 0-16777215/52428800" \
   --data-binary @part1 "$UPLOAD_URL"</code></pre>
@@ -399,6 +437,7 @@ curl -sS -X PUT -H "Content-Range: bytes 0-16777215/52428800" \
 </ul>
 
 <h3>How long it is kept</h3>
+<p>Your file is kept for 60 minutes after your last request on it, and never more than 24 hours after upload. With no account, whoever holds the <code>file_handle</code> can read the file.</p>
 <p>A partial upload is kept for 30 minutes from the last part. While it is kept, the link keeps taking parts and answering <code>HEAD</code>, even after the link&rsquo;s own 30 minutes.</p>
 
 </div>
@@ -413,7 +452,7 @@ curl -sS -X PUT -H "Content-Range: bytes 0-16777215/52428800" \
       <a href="/importable/import-shopify-redirects/">Shopify: import redirects</a>
       <a href="/importable/fix-shopify-products/">Shopify: fix products CSV</a>
     </nav>
-    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Freman Works LLC.</div>
+    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Fremen Works LLC.</div>
     <div class="links">
       <a href="/">Home</a>
       <a href="/clean-data/">Clean data</a>

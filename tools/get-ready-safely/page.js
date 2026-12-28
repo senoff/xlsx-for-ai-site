@@ -24,8 +24,8 @@
  *     5. Hidden sheets            — xlsx_list_sheets (Visibility column)
  *     6. External links & paths   — xlsx_external_links + xlsx_hyperlinks
  *
- * Honesty is a first-class ledger line: pattern-based PII misses names/free
- * text, and hidden ROWS/COLUMNS inside a sheet aren't auto-flagged — the ledger
+ * Honesty is a first-class ledger line: names and addresses can be missed, and
+ * hidden ROWS/COLUMNS inside a sheet aren't auto-flagged — the ledger
  * says so plainly. A detector that fails becomes a "couldn't check — review
  * manually" line, never a silent all-clear (this is a safety tool).
  *
@@ -207,9 +207,9 @@
     var kept = ["Your original file wasn’t changed — this is a separate, cleaned copy."];
     if (piiCount > 0) kept.push("We never show masked values back — you only see counts, never the data.");
     for (var i = 0; i < couldntCheck.length; i++) kept.push(couldntCheck[i]);
-    kept.push("Names and free-text personal details aren’t auto-detected, and hidden rows or columns inside a sheet aren’t flagged — open the copy and eyeball it before you send.");
+    kept.push("Names and addresses can be missed. Look over the safe copy before you share it.");
+    kept.push("Hidden rows or columns inside a sheet aren’t flagged.");
     if (findings.length > 0) kept.push("We didn’t remove the items above — hidden sheets and external links are yours to decide on.");
-    kept.push("Didn’t store your file — it’s read in memory and discarded.");
 
     // ---- summary + heading ----
     var summary = [{ n: destructive, l: destructive === 1 ? "thing cleaned" : "things cleaned", cls: "ok" }];
@@ -245,8 +245,9 @@
 
   window.XFA.mount("#xfa-panel", {
     accept: ".xlsx",
+    aiNote: "To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic.",
     reassure:
-      "Your file is read in memory to clean a copy and scan for leaks, then discarded. Nothing is stored, your original workbook is never changed, and cleaned values are never shown back.",
+      "Your file is read in memory to clean a copy and scan for leaks. Your original workbook is never changed, and cleaned values are never shown back.",
     runningLabel: "Getting your file ready to send…",
     steps: [
       "Cleaning personal data, metadata and comments",

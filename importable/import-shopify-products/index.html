@@ -42,6 +42,7 @@
   }
 }
 </script>
+<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -69,7 +70,7 @@
       product fields, flag anything that needs your judgment (like variants or a live-store SKU
       lookup), and show you a plain-language list of exactly what we mapped and what we couldn't.
       Your original file is never changed.</p>
-    <div class="free-pill">Free · your file is never stored</div>
+    <div class="free-pill">Free · your original isn't changed</div>
   </div>
 
   <div class="tool">
@@ -79,6 +80,8 @@
     </div>
     <div class="panel" id="xfa-panel"></div>
   </div>
+
+  <p class="muted">To match your columns, we send the column headers, and a few sample values with the letters and numbers hidden, to an AI model, Claude, made by Anthropic. <a href="/privacy/">What we send and keep</a>.</p>
 
   <div class="prose">
     <h2>What it does</h2>
@@ -97,16 +100,16 @@
     <h2>Reviewed file, not an automatic write</h2>
     <p>This hands you a reviewed import file to check and upload yourself — it never writes to your store
       directly. You stay in control of what actually lands in Shopify, and your uploaded file is read in
-      memory and never stored.</p>
+      memory.</p>
 
     <h2>Prefer to start from a blank template?</h2>
     <p>Download the <a href="shopify-product-import-template.csv" download>blank Shopify product import
       template</a> — every column header Shopify expects, ready to fill in and upload. It's generated
       from the same field list this tool maps to, so it always matches the current import format.</p>
 
-    <p class="muted">Want this inside your AI agent, on your own machine, with no upload at all?
+    <p class="muted">Want to do this from your AI, without this page?
       Install <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and ask
-      Claude or Cursor to “build a Shopify products import from this list.”</p>
+      Claude or Cursor to “build a Shopify products import from this list.” It sends the file to our server for you.</p>
   </div>
 
 <!-- XLS-1616:children:start -->

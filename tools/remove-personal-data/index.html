@@ -43,6 +43,7 @@
   }
 }
 </script>
+<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -68,7 +69,7 @@
       phone numbers, Social Security numbers, card and bank numbers, and personal details hiding in the
       file’s own properties. You see a plain-language list of what was found and where, then download the
       clean copy. Your original workbook is never changed, and the masked values are never shown back.</p>
-    <div class="free-pill">Free · your file is never stored</div>
+    <div class="free-pill">Free · your original isn't changed</div>
   </div>
 
   <div class="tool">
@@ -81,11 +82,11 @@
 
   <div class="prose">
     <h2>What it masks</h2>
-    <p>The scan looks for structured personal data by pattern: email addresses, phone numbers, Social
-      Security numbers, credit-card and bank-account numbers, government and tax IDs, and personal
-      information tucked into the workbook’s document properties. Every match is replaced with a
+    <p>The scan looks for email addresses, phone numbers, Social
+      Security numbers, credit-card and bank-account numbers, government and tax IDs, names and
+      addresses, and personal information tucked into the workbook’s document properties. Every match in a cell or note is replaced with a
       <code>[REDACTED]</code> marker in a fresh copy — every non-personal cell, formula, and the sheet
-      structure are left exactly as they were.</p>
+      structure are left exactly as they were. A picture that holds personal data is replaced with a blank one.</p>
 
     <h2>The before→after ledger is the point</h2>
     <p>Nothing happens silently. You get a category-by-category breakdown — <strong>how many</strong> of
@@ -94,17 +95,15 @@
       can re-leak through this tool.</p>
 
     <h2>Know its limits</h2>
-    <p>Detection is pattern-based, so it reliably catches things with a recognizable shape. It does
-      <em>not</em> catch names or free-text personal details written in prose — those have no fixed
-      pattern. The ledger says so plainly: scan the safe copy yourself before you share it. Choosing
+    <p>We find emails, phone numbers and ID numbers by their shape. To find names and addresses, we send the text in your cells, notes and pictures to an AI model, Claude, made by Anthropic. It can miss some, so look over the safe copy before you share it. <a href="/privacy/">What we send and keep</a>. Choosing
       which categories to mask is coming next.</p>
 
     <h2>Your original file is safe</h2>
     <p>The page reads your file in memory, masks a <em>copy</em>, and hands that copy back. Your uploaded
-      <code>.xlsx</code> is never changed and never stored — nothing is ever lost.</p>
-    <p class="muted">Want this inside your AI agent, on your own machine, with no upload at all?
+      <code>.xlsx</code> is never changed — nothing is ever lost.</p>
+    <p class="muted">Want to do this from your AI, without this page?
       Install <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and ask Claude or
-      Cursor to “remove the personal data from this spreadsheet.”</p>
+      Cursor to “remove the personal data from this spreadsheet.” It sends the file to our server for you.</p>
   </div>
 
 <!-- XLS-1616:children:start -->
@@ -150,7 +149,7 @@
       <a href="/importable/import-shopify-redirects/">Shopify: import redirects</a>
       <a href="/importable/fix-shopify-products/">Shopify: fix products CSV</a>
     </nav>
-    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Freman Works LLC.</div>
+    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Fremen Works LLC.</div>
     <div class="links">
       <a href="/">Home</a>
       <a href="/tools/">Tools</a>

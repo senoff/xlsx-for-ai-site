@@ -42,6 +42,7 @@
   }
 }
 </script>
+<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -68,7 +69,7 @@
       Windows line endings, headers that drifted from Shopify’s names, prices written as <code>$19.99</code>,
       and duplicate handles — and flag anything that needs your judgment, with a plain-language list of
       exactly what we changed. Your original file is never changed.</p>
-    <div class="free-pill">Free · your file is never stored</div>
+    <div class="free-pill">Free · your original isn't changed</div>
   </div>
 
   <div class="tool">
@@ -98,15 +99,15 @@
     <h2>Repaired file, not an automatic write</h2>
     <p>This hands you a repaired import file to check and upload yourself — it never writes to your store
       directly. Row count in equals row count out; we repair fields, we don’t add or drop products. Your
-      uploaded file is read in memory and never stored.</p>
+      uploaded file is read in memory.</p>
 
     <p class="muted">Need to build a Shopify import from a spreadsheet that <em>isn’t</em> already
       Shopify-shaped? Use <a href="/importable/import-shopify-products/">Convert a product spreadsheet to a
       Shopify import CSV</a> instead — it maps arbitrary columns to Shopify’s fields.</p>
 
-    <p class="muted">Want this inside your AI agent, on your own machine, with no upload at all?
+    <p class="muted">Want to do this from your AI, without this page?
       Install <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and ask
-      Claude or Cursor to “repair this broken Shopify products export.”</p>
+      Claude or Cursor to “repair this broken Shopify products export.” It sends the file to our server for you.</p>
   </div>
 
 <!-- XLS-1616:children:start -->

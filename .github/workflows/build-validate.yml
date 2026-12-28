@@ -138,3 +138,8 @@ jobs:
 
       - name: Analytics tag is on every page (add-analytics-tag.mjs --check)
         run: node scripts/add-analytics-tag.mjs --check
+
+      # XLS-12702: every page meant to have an upload box opens in a real browser
+      # with no script error and shows the box. The list is read from the tree.
+      - name: Every upload page shows its box (upload-box.test.mjs)
+        run: node test/pages/upload-box.test.mjs

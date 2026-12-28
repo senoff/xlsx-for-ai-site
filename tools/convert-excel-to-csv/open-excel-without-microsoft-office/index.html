@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Open an Excel file without Microsoft Office — convert xlsx to CSV free | xlsx-for-ai</title>
-<meta name="description" content="No Microsoft Office? Upload your xlsx file and get a plain CSV back — free, no install, nothing stored. Works on any browser, phone, or Chromebook.">
+<meta name="description" content="No Microsoft Office? Upload your xlsx file and get a plain CSV back — free, no install. Works on any browser, phone, or Chromebook.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Open an Excel file without Microsoft Office — convert xlsx to CSV free | xlsx-for-ai">
-<meta property="og:description" content="No Microsoft Office? Upload your xlsx file and get a plain CSV back — free, no install, nothing stored. Works on any browser, phone, or Chromebook.">
+<meta property="og:description" content="No Microsoft Office? Upload your xlsx file and get a plain CSV back — free, no install. Works on any browser, phone, or Chromebook.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/convert-excel-to-csv/open-excel-without-microsoft-office/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Open an Excel file without Microsoft Office — convert xlsx to CSV free | xlsx-for-ai">
-<meta name="twitter:description" content="No Microsoft Office? Upload your xlsx file and get a plain CSV back — free, no install, nothing stored. Works on any browser, phone, or Chromebook.">
+<meta name="twitter:description" content="No Microsoft Office? Upload your xlsx file and get a plain CSV back — free, no install. Works on any browser, phone, or Chromebook.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/convert-excel-to-csv/open-excel-without-microsoft-office/">
@@ -26,7 +26,7 @@
   "@context": "https://schema.org",
   "@type": "HowTo",
   "name": "Open an Excel file without Microsoft Office",
-  "description": "How to open or read an xlsx file when you don't own Microsoft Office — convert it to CSV for free in your browser, no software install needed.",
+  "description": "How to open or read an xlsx file when you don't own Microsoft Office — convert it to CSV for free online, no software install needed.",
   "url": "https://xlsx-for-ai.dev/tools/convert-excel-to-csv/open-excel-without-microsoft-office/",
   "step": [
     {
@@ -36,8 +36,8 @@
     },
     {
       "@type": "HowToStep",
-      "name": "Choose your sheet",
-      "text": "If the workbook has multiple sheets, pick the one you want to convert."
+      "name": "We convert the first sheet",
+      "text": "If the workbook has several sheets, we convert the first one."
     },
     {
       "@type": "HowToStep",
@@ -57,6 +57,7 @@
   }
 }
 </script>
+<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -109,8 +110,7 @@
   <div class="prose">
 
     <h2>What the converter does</h2>
-    <p>Upload your <code>.xlsx</code> and we read it entirely in your browser — the data never leaves
-      your computer. You pick which sheet to export (if there's more than one), and we hand you back a
+    <p>Upload your <code>.xlsx</code> and our server reads it to make the CSV. Your original file isn't changed. We convert the first sheet, and we hand you back a
       properly encoded UTF-8 (Unicode) CSV (comma-separated values) file. That means names with
       accents, prices, phone numbers, and dates all come through as-is — not scrambled into garbage
       characters the way Excel sometimes does when it saves a CSV on a Windows machine with regional
@@ -132,7 +132,7 @@
       whatever app you open it with.</p>
 
     <h2>Works anywhere — phone, Chromebook, Mac, Windows</h2>
-    <p>Because it runs entirely in the browser, it works on any device. Got an xlsx file on your
+    <p>Because it is a web page, it works on any device. Got an xlsx file on your
       iPhone that you need to open right now? Same steps: tap to upload, download the CSV, open it in
       the Numbers app or email it to yourself. No app store, no subscription.</p>
 
@@ -142,7 +142,7 @@
 
     <p class="muted">Want to run this from a terminal or wire it into an AI agent? Install
       <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and use
-      the <code>xlsx_convert</code> tool directly — no upload, no browser.</p>
+      the <code>xlsx_convert</code> tool directly, without opening a web page. It sends the file to our server for you.</p>
 
   </div>
 
@@ -178,7 +178,7 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent convert Excel files without Office</h2>
-  <p>When an AI agent receives an xlsx attachment and needs the data in a portable format, it can run the same conversion directly — no browser upload, no Microsoft Office dependency. Wire xlsx-for-ai into your agent and any xlsx becomes a clean CSV in one tool call, with the same encoding guarantees and per-sheet selection.</p>
+  <p>When an AI agent receives an xlsx attachment and needs the data in a portable format, it can run the same conversion directly, without opening a web page and with no Microsoft Office dependency. Wire xlsx-for-ai into your agent and any xlsx becomes a clean CSV in one tool call, with the same encoding guarantees and per-sheet selection.</p>
   <div class="xfa-mcp-fn">
     <p class="xfa-mcp-fn-label">The tool this page runs</p>
     <p>Your agent calls <code>xlsx_convert</code> — it reads an .xlsx or .csv file or a shared Google Sheets link and emits csv, json, md, html, or xlsx.</p>
@@ -201,7 +201,7 @@
       <a href="/tools/remove-duplicates/">Remove duplicate rows</a>
       <a href="/tools/compare/">Compare two spreadsheets</a>
     </nav>
-    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Freman Works LLC.</div>
+    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Fremen Works LLC.</div>
     <div class="links">
       <a href="/">Home</a>
       <a href="/tools/">Tools</a>

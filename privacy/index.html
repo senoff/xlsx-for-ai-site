@@ -6,7 +6,7 @@
 <title>Privacy — xlsx-for-ai</title>
 <meta name="description" content="How xlsx-for-ai handles your data. Plain-English privacy policy for developers and FP&A reviewers.">
 <meta name="author" content="xlsx-for-ai">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23107c41'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='28' fill='white'%3Ex%3C/text%3E%3C/svg%3E">
 <style>
   :root {
@@ -107,6 +107,7 @@
   footer a { color: var(--muted); }
   footer a:hover { color: var(--fg); }
 </style>
+<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -125,9 +126,9 @@
 <div class="wrap">
 
 <h1>Privacy</h1>
-<p class="last-updated"><strong>Last updated:</strong> 2026-12-19</p>
+<p class="last-updated"><strong>Last updated:</strong> 2026-12-28</p>
 
-<p id="data-handling"><strong>A file is held until its upload handle or download link expires (60 minutes; an edit session up to 4 hours). No debugging copy is kept; logs and error reports carry no file contents; no training use.</strong></p>
+<p id="data-handling"><strong>Your file is kept for 60 minutes after your last request on it, and never more than 24 hours after upload. An edit session is kept for 60 minutes after your last request on it, and never more than 24 hours after upload. No debugging copy is kept; logs and error reports carry no file contents; no training use.</strong></p>
 
 <p>This document covers how xlsx-for-ai handles your data. It is written for developers who want to audit the data flow before deploying xlsx-for-ai in an agent, and for FP&amp;A teams who need to forward it to legal before using an agent that touches financial spreadsheets.</p>
 
@@ -135,7 +136,7 @@
 
 <p>xlsx-for-ai is a thin npm client over a hosted API. When your agent calls a tool (e.g., <code>xlsx_read</code>), the client reads the file from disk, encodes it as base64, and sends it to the xlsx-for-ai API over HTTPS. Processing happens in memory on the server. The result is returned to your agent.</p>
 
-<p>This means: <strong>workbook bytes leave your machine and travel to our server for every non-fallback tool call.</strong> If that is not acceptable for your threat model, use the offline fallback described below.</p>
+<p>This means: <strong>workbook bytes leave your machine and travel to our server for every tool call.</strong></p>
 
 <h2>What we send</h2>
 
@@ -163,27 +164,27 @@
 <table>
   <thead><tr><th>Temporary copy</th><th>When it exists</th><th>Expires after</th></tr></thead>
   <tbody>
-    <tr><td>Upload handle</td><td>You upload a file through the one-time upload page or upload link (the link itself works for 30 minutes)</td><td>60 minutes</td></tr>
-    <tr><td>Download link</td><td>A tool produces a file for you to fetch. A link serves only the account that produced it.</td><td>60 minutes</td></tr>
-    <tr><td>Edit session</td><td>You open a workbook edit session</td><td>30 minutes after its last use, and never more than 4 hours</td></tr>
-    <tr><td>API cache handle</td><td>An API caller uploads a workbook once to reuse it across calls</td><td>60 minutes by default; at most 24 hours if the caller asks</td></tr>
-    <tr><td>In-memory parse cache</td><td>A repeat call on the same file within minutes</td><td>5 minutes, held in memory only</td></tr>
+    <tr><td>Upload handle</td><td>You upload a file through the one-time upload page or upload link (the link itself works for 30 minutes)</td><td>60 min after last request, 24 h max</td></tr>
+    <tr><td>Download link</td><td>A tool produces a file for you to fetch. A link serves only the account that produced it.</td><td>60 min after last request, 24 h max</td></tr>
+    <tr><td>Edit session</td><td>You open a workbook edit session</td><td>60 min after last request, 24 h max</td></tr>
+    <tr><td>API cache handle</td><td>An API caller uploads a workbook once to reuse it across calls</td><td>A handle lasts the ttl_seconds you chose (default 60 minutes, up to 24 hours) after your last request on it, and never more than 24 hours after upload.</td></tr>
+    <tr><td>In-memory parse cache</td><td>A repeat call on the same file within minutes</td><td>The parsed workbook is kept in memory for up to 60 minutes after the last request on the same file, and never more than 24 hours.</td></tr>
   </tbody>
 </table>
 
-<p id="upload-retention">Upload pages and upload links say it the same way: <strong>This upload service keeps the uploaded copy for up to an hour after the upload finishes, then removes it; an unfinished upload is removed 30 minutes after its last part. Your original file is not touched.</strong> Only the copy you send is removed when its time runs out; nothing on your own device or storage is read, changed or deleted.</p>
+<p id="upload-retention">Upload pages and upload links say it the same way: <strong>This upload service keeps the uploaded copy for 60 minutes after your last request on it, and never more than 24 hours after upload; an unfinished upload is removed 30 minutes after its last part. Your original file is not touched.</strong> Only the copy you send is removed when its time runs out; nothing on your own device or storage is read, changed or deleted.</p>
 
 <p>When the account's consent level is <code>none</code> or the request carries <code>X-XFA-Privacy: strict</code>, no download copy is kept and no download link is issued, cache handles are cut to 60 seconds, and the in-memory parse cache is skipped. Use the CLI flag <code>--privacy=strict</code> to add this header to every request from a CLI session, or set the environment variable <code>XFA_PRIVACY=strict</code>.</p>
 
-<p><strong>No capture.</strong> We do not keep copies of workbooks, redacted or not, when a request fails or succeeds. Error reports sent to our error tracker carry the error type and our own code's stack trace, never the error message text, because that text could contain values from your file.</p>
+<p><strong>No capture.</strong> We do not save workbooks for debugging, whether a request fails or succeeds. Error reports sent to our error tracker carry the error type and our own code's stack trace, never the error message text, because that text could contain values from your file.</p>
 
 <p><strong>No training.</strong> Your files and their contents are not used to train models.</p>
 
-<p><strong>When part of a file goes to an AI model.</strong> A few tools ask an AI model (Anthropic's Claude API) for help, and send it only the part of the file that job needs:</p>
+<p><strong>When text from a file goes to an AI model.</strong> A few tools ask an AI model (Anthropic's Claude API) for help. This is what each one sends:</p>
 
 <ul>
-  <li><code>xlsx_pii_scan</code> and <code>xlsx_redact</code> send short candidate text strings from the file, to find names and addresses.</li>
-  <li>The Shopify import tools and the import converter send the column headers and a few sample values from each column, to match columns to the target format.</li>
+  <li><code>xlsx_pii_scan</code> and <code>xlsx_redact</code> send the text in cells, notes and pictures, and the column headings, to find names and addresses.</li>
+  <li>The Shopify import tools and the import converter send the column headers and, from the columns we can't match ourselves, a few sample values with the letters and numbers hidden, to match columns to the target format.</li>
 </ul>
 
 <p>No other tool sends file contents to anyone. Tools you point at a destination, such as <code>xlsx_post_slack</code> or <code>xlsx_post_teams</code>, send what you ask them to send.</p>
@@ -206,6 +207,10 @@
 
 <p>The next tool call will generate a new UUID and register a new client. Your previous usage history (audit log entries) will remain associated with the old UUID, but the old UUID cannot be linked to the new one or to you.</p>
 
+<h2>Website page views</h2>
+
+<p>This website counts each page view: the day, the page's path and a total. No cookie is set, your browser storage is not used, and no address or identifier is recorded.</p>
+
 <h2>Website analytics</h2>
 
 <p>This website uses Google Analytics to count visits: which pages people open, which site sent them, their rough location, and their device and browser. It also counts when a web tool is used, but never sends your file, its name, anything in it, or anything you type. In the EU, the UK and Switzerland it runs without cookies. If your browser sends a Do Not Track or Global Privacy Control signal, we don't load it at all. The API, the npm package and the connectors don't use Google Analytics.</p>
@@ -220,9 +225,13 @@ xlsx-for-ai --telemetry-status    # check current setting</code></pre>
 
 <p>The telemetry setting is stored in <code>~/.xlsx-for-ai/config.json</code> under the <code>telemetry</code> key. It persists across upgrades.</p>
 
-<h2>Audit log retention</h2>
+<h2>Call record retention</h2>
 
-<p>Server-side audit logs (request metadata, not workbook content) are retained for <strong>90 days</strong>, then deleted. This is our current policy; we will update this document if the retention period changes.</p>
+<p>Server-side call records (request metadata, not workbook content) are retained for <strong>90 days</strong>, then deleted. This is our current policy; we will update this document if the retention period changes.</p>
+
+<h2>Using it without an account</h2>
+
+<p>When you use xlsx-for-ai without an account, we keep a one-way tag that changes daily, never your address; the key is deleted after two days. In call records, we use the tag only to count people per day. Rate limits hold your address in memory for up to an hour. Our server logs stopped recording addresses on December 22, 2026; older logs are deleted by January 23, 2027. Call records are deleted after 90 days. Security records with the tag are kept one year.</p>
 
 <h2>Consent level</h2>
 
@@ -230,9 +239,9 @@ xlsx-for-ai --telemetry-status    # check current setting</code></pre>
 
 <h2>Compliance posture</h2>
 
-<p><strong>SOC 2:</strong> not yet certified. We operate with SOC 2-aligned controls (access logging, least-privilege service accounts, encrypted storage at rest, TLS in transit) and are working toward formal certification.</p>
+<p><strong>SOC 2:</strong> not yet certified. We operate with SOC 2-aligned controls (access logging, least-privilege service accounts, encrypted database backups, TLS in transit) and are working toward formal certification.</p>
 
-<p><strong>GDPR:</strong> apart from your sign-in email and the website analytics described above, we do not collect personally identifiable information. The client_id UUID is not linked to any natural person. If you believe a UUID is linked to you and want it deleted from our audit logs, contact us at the address below and we will delete all records for that client_id within 30 days.</p>
+<p><strong>GDPR:</strong> we do hold some personal data. When you sign in we keep your email address, and your signed-in account has its own client_id, so its call records can be linked to you. We also keep the email address you give in a support request. A client_id created without signing in is a random identifier with no name or email address attached, unless you send it to us with one. If you want the records for a client_id deleted from our audit logs, contact us at the address below and we will delete all records for that client_id within 30 days.</p>
 
 <p><strong>HIPAA / PCI:</strong> xlsx-for-ai is not HIPAA- or PCI-certified. Do not use it to process protected health information or payment card data in regulated environments without additional controls.</p>
 
@@ -256,7 +265,7 @@ xlsx-for-ai --telemetry-status    # check current setting</code></pre>
       <a href="/importable/import-shopify-redirects/">Shopify: import redirects</a>
       <a href="/importable/fix-shopify-products/">Shopify: fix products CSV</a>
     </nav>
-    <div>&copy; xlsx-for-ai<br>xlsx-for-ai is a product of Freman Works LLC.</div>
+    <div>&copy; xlsx-for-ai<br>xlsx-for-ai is a product of Fremen Works LLC.</div>
     <div>
       <a href="/">Home</a> &middot;
       <a href="/privacy/">Privacy</a> &middot;

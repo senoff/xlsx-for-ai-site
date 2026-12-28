@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  var MEASUREMENT_ID = "";
+  var MEASUREMENT_ID = "G-W4CLBML29W";
 
   if (!MEASUREMENT_ID) return;
   // Only the real site: not localhost, not a preview, not our own automated checks.

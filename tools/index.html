@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Free Excel tools — fix, convert, clean & more | xlsx-for-ai">
 <meta name="twitter:description" content="Free online tools for your Excel files — fix formula errors, convert to CSV, remove duplicate rows, and more. Your file is never changed.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23107c41'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='28' fill='white'%3Ex%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/tools/shell.css">
@@ -36,6 +36,7 @@
   }
 }
 </script>
+<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -59,9 +60,9 @@
     <h1>Free tools for your spreadsheets.</h1>
     <p class="lede">Let your agent work across all your spreadsheets for you.</p>
     <p class="lede">Pick what you need below, upload your Excel file, and get the result back to download —
-      right in your browser. Every tool reads your file in memory and never stores it, and your original
+      right in your browser. Every tool reads your file in memory, and your original
       workbook is never changed.</p>
-    <div class="free-pill">Free · your file is never stored</div>
+    <div class="free-pill">Free · your original isn't changed</div>
   </div>
 
   <div class="prose">
@@ -100,7 +101,7 @@
       <li><a href="/importable/import-shopify-collections/">Import Shopify collections from a CSV</a> —
         map your collections list to Shopify's import format and download a reviewed CSV.</li>
       <li><a href="/importable/import-shopify-inventory/">Update Shopify inventory from a CSV</a> —
-        map SKUs and quantities to Shopify's inventory import and see what changes before you import.</li>
+        check a Shopify inventory sheet's counts before you import it.</li>
       <li><a href="/importable/import-shopify-redirects/">Import Shopify URL redirects from a CSV</a> —
         map your old and new paths to Shopify's redirect import and flag the malformed rows.</li>
       <li><a href="/importable/fix-shopify-products/">Fix a broken Shopify products export CSV</a> —
@@ -122,9 +123,9 @@
 
     <h2>How these tools work</h2>
     <p>Each tool runs the same function your AI agent would call through our API — no reformatting, no
-      surprises. Prefer to skip the upload entirely? Install
+      surprises. Prefer to skip this page? Install
       <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and ask Claude or
-      Cursor to do any of this on your own machine, with no file ever leaving it.</p>
+      Cursor to do any of this without opening a web page. It sends the file to our server for you.</p>
   </div>
 
 </div>
@@ -157,7 +158,7 @@
       <a href="/privacy/">Privacy</a>
       <a href="https://github.com/senoff/xlsx-for-ai" rel="noopener">GitHub</a>
     </div>
-    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Freman Works LLC.</div>
+    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Fremen Works LLC.</div>
   </div>
 </footer>
 

@@ -18,6 +18,13 @@
  *      must be present in the tree. (A stricter restatement of #2 for the tags
  *      whose absence silently breaks the page rather than a link.)
  *
+ *   4. Retention wording (XLS-12686) — pages and scripts make no promise about
+ *      what is stored, kept, deleted or discarded, or for how long, and none
+ *      that the work stays in the browser; they may say the original file isn't
+ *      changed. White space, entities and string joints are normalised first;
+ *      only sentences about the visitor's file count. Applies to the page HTML
+ *      and to every local script it loads.
+ *
  * Sitemap freshness is asserted by the workflow (regenerate + `git diff
  * --exit-code sitemap.xml`), not here, because gen-sitemap.mjs already owns that
  * logic and re-implementing it would be a second answer that can drift.
@@ -204,6 +211,75 @@ function checkLinks(rawHtml, pageFile, errs, root = ROOT) {
 }
 
 // ---------------------------------------------------------------------------
+// CHECK 4 — retention wording (XLS-12686)
+// ---------------------------------------------------------------------------
+// Pages and scripts make NO promise about what is stored or for how long, and
+// none that the work happens only in the browser. What may be said: the
+// visitor's original is not changed. Only sentences about the visitor's file
+// count, so "An .xlsx file never stores macros" and "Shopify reads the row and
+// discards it" pass. Text is normalised first (comments out, inline tags and
+// entities folded, white space and string-concatenation joints collapsed) so a
+// wrapped line or a "&nbsp;" cannot hide a phrase.
+const SUBJECT_FILE = String.raw`(?:your|the) (?:uploaded )?(?:files?|workbooks?|spreadsheets?|data|exports?|uploads?|originals?)`;
+const RETENTION_BANNED = [
+  [new RegExp(String.raw`\b(?:we|it|this tool|the tool|the page|nothing)\s+(?:never|do not|does not|don't|doesn't|did not|didn't)\s+(?:store|save|retain)\b(?!\s+workbooks\s+for debugging\b)`, "i"), "we never store"],
+  [new RegExp(String.raw`\b${SUBJECT_FILE}\s+(?:(?:is|are|was|were|will be|gets?)\s+)?(?:never|not)\s+(?:stored|kept|saved|retained)\b(?!\s+as\s+text\b)`, "i"), "your file is never stored"],
+  [/\bnever\s+(?:be\s+)?(?:changed|modified|touched|opened|run)(?:,?\s+(?:\w+,?\s+)?(?:or|and)\s+(?:never\s+)?)(?:stored|saved|kept)\b/i, "never changed or stored"],
+  [/\bnothing(?: from [a-z' ]{2,30}?)?(?: (?:is|was|gets|ever|is ever|was ever))? (?:stored|saved)\b/i, "nothing stored"],
+  [/\bin memory\b[^.!?]{0,60}\b(?:never stor(?:ed|es)|not stored|(?:then |and )?discard(?:ed|s))\b/i, "read in memory, never stored / discarded"],
+  [new RegExp(String.raw`\bdiscard(?:s|ed)?\s+${SUBJECT_FILE}\b|\b${SUBJECT_FILE}\s+(?:is|are|was|were|gets?)\s+(?:\w+\s+)?discarded\b`, "i"), "discards your file"],
+  [/\bwithin (?:the|an|one) hour\b/i, "within the hour"],
+  [/\b(?:any|our) (?:temporary )?cop(?:y|ies)\b[^.!?]{0,40}\bdeleted\b/i, "any copy is deleted"],
+  [/\bentirely\s+(?:in|inside)\s+(?:your|the)\s+browser\b/i, "entirely in your browser"],
+  [/\b(?:files?|workbooks?|data|spreadsheets?|it|them)\s+never\s+leaves\s+(?:your|the)\s+(?:computer|device|browser|machine)\b|\bnothing\s+(?:ever\s+)?leaves\s+(?:your|the)\s+(?:computer|device|browser|machine)\b/i, "never leaves your computer"],
+  [/\bfor free in your browser\b/i, "for free in your browser"],
+  // XLS-12687: the installed package reads the file from disk and sends its bytes to our server, so no page may
+  // say the work is local, that there is no upload, or that the file stays on the visitor's machine.
+  [/\bno upload at all\b/i, "no upload at all"],
+  [/\bno file ever leav(?:ing|es)\b/i, "no file ever leaving"],
+  [/\bruns? locally\b/i, "Runs locally"],
+  [/\bno upload,? no browser\b/i, "no upload, no browser"],
+  [/\bskip the upload entirely\b/i, "skip the upload entirely"],
+  [/\bnothing(?: is| gets| was| ever| is ever)? uploaded\b/i, "nothing is uploaded"],
+  // "We don't keep your file" and "Your file is deleted after an hour" are retention promises like the rest.
+  [new RegExp(String.raw`\b(?:we|it|this tool|the tool|the page|nothing)\s+(?:never|do not|does not|don't|doesn't|did not|didn't)\s+(?:keep|hold)\s+(?:any\s+|a\s+)?(?:cop(?:y|ies)\s+of\s+)?(?:(?:your|the)\s+)?(?:uploaded\s+)?(?:files?|workbooks?|spreadsheets?|data|exports?|uploads?|originals?)\b`, "i"), "we don't keep your file"],
+  [new RegExp(String.raw`\b${SUBJECT_FILE}\s+(?:is|are|will be|gets?)\s+(?:\w+\s+)?(?:deleted|removed|erased)\s+(?:after|within)\s+(?:an?|one|1|the)\s+hour\b`, "i"), "your file is deleted after an hour"],
+];
+
+// Fold a page or script into one run of plain words.
+function normaliseWording(text) {
+  return text
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<\/?(?:b|i|em|strong|code|a|span|u|small|mark|abbr)\b[^>]*>/gi, "")
+    .replace(/&nbsp;|&#160;|&#xa0;|\u00a0|\u202f/gi, " ")
+    .replace(/&(?:rsquo|lsquo|#8217|#x2019|#39|apos);|[\u2018\u2019]/gi, "'")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&amp;/g, "&")
+    .replace(/\\n/g, " ")
+    .replace(/["']\s*\+\s*["']/g, "")
+    .replace(/\s+/g, " ");
+}
+
+function checkRetentionWording(rawHtml, pageFile, errs, root = ROOT) {
+  const sources = [["page", normaliseWording(rawHtml)]];
+  for (const url of attrValues(stripNoise(rawHtml), "script", "src")) {
+    const p = resolveLocal(url, pageFile, root);
+    if (p === null || extname(p) !== ".js" || !existsSync(p)) continue;
+    if (p !== root && !p.startsWith(root + sep)) continue;
+    // Code comments are not public text: drop /* */ blocks and whole-line // comments.
+    const code = readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "");
+    sources.push([relative(root, p), normaliseWording(code)]);
+  }
+  for (const [where, text] of sources) {
+    for (const [re, label] of RETENTION_BANNED) {
+      const m = text.match(re);
+      if (m) errs.push(`${where}: says "${m[0]}" (${label}); make no promise about storage, time or the browser. Say only that the original file isn't changed`);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Driver
 // ---------------------------------------------------------------------------
 function validateFile(file) {
@@ -216,6 +292,7 @@ function validateFile(file) {
   const clean = stripNoise(html);
   checkStructure(clean, errs);
   checkLinks(clean, file, errs);
+  checkRetentionWording(html, file, errs);
   return errs;
 }
 
@@ -260,7 +337,7 @@ function selftest() {
     <body><h1>ok</h1><a href="sub/">tools</a>
     <script src="shell.js"></script></body></html>`;
 
-  const mutate = (fn) => { const errs = []; const clean = stripNoise(fn(good)); checkStructure(clean, errs); checkLinks(clean, anchorFile, errs, fix); return errs; };
+  const mutate = (fn) => { const errs = []; const clean = stripNoise(fn(good)); checkStructure(clean, errs); checkLinks(clean, anchorFile, errs, fix); checkRetentionWording(fn(good), anchorFile, errs, fix); return errs; };
   const cases = [
     ["good page is clean", () => good, 0],
     ["missing doctype", (h) => h.replace(/<!doctype html>/i, ""), 1],
@@ -307,6 +384,131 @@ function selftest() {
     // inline SVG in the body must not trip the "exactly 1 <title>" rule.
     ["<title> inside inline SVG in body is not counted",
       (h) => h.replace("<h1>ok</h1>", '<h1>ok</h1><svg aria-hidden="false"><title>icon</title></svg>'), 0],
+    // CHECK 4 — retention wording (XLS-12686, round 2). Every banned promise reddens, however it is
+    // wrapped; sentences that are not about the visitor's file stay clean.
+    ["retention: 'never stored' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Free · your file is never stored</p>"), 1],
+    ["retention: 'nothing stored' reddens (meta)",
+      (h) => h.replace("</head>", '<meta name="description" content="Free, nothing stored."></head>'), 1],
+    ["retention: 'Nothing is stored' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Nothing is stored.</p>"), 1],
+    ["retention: 'then discarded' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Read in memory, then discarded.</p>"), 1],
+    ["retention: 'never leaves your computer' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>The data never leaves your computer.</p>"), 1],
+    ["retention: 'never leaves your machine' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>The data never leaves your machine.</p>"), 1],
+    ["retention: 'entirely in your browser' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We read it entirely in your browser.</p>"), 1],
+    ["retention: 'entirely in the browser' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>It runs entirely in the browser.</p>"), 1],
+    ["retention: 'never stored' split across two lines reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your file is read in memory and\n        never\n        stored.</p>"), 1],
+    ["retention: 'never&nbsp;stored' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your file is never&nbsp;stored.</p>"), 1],
+    ["retention: 'never stored' split by an inline tag reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your file is <b>never</b> <code>stored</code>.</p>"), 1],
+    ["retention: 'We never store your file' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We never store your file.</p>"), 1],
+    ["retention: 'We do not store your file' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We do not store your file.</p>"), 1],
+    ["retention: 'Your file is not stored' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your file is not stored.</p>"), 1],
+    ["retention: 'Nothing from your file was stored' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Nothing from your file was stored.</p>"), 1],
+    ["retention: 'any temporary copy is deleted within the hour' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Any temporary copy is deleted within the hour.</p>"), 1],
+    ["retention: 'within the hour' split across lines reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>It is gone within\n  the hour.</p>"), 1],
+    ["retention: 'any copy is deleted' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Free, any copy is deleted soon.</p>"), 1],
+    ["retention: 'never changed or stored' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your original file is never changed or stored.</p>"), 1],
+    ["retention: 'nothing is saved' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>It reads the file, nothing is saved.</p>"), 1],
+    ["retention: 'in memory and discarded' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>It was read in memory and discarded.</p>"), 1],
+    ["retention: 'for free in your browser' reddens",
+      (h) => h.replace("<h1>ok</h1>", '<h1>ok</h1><script type="application/ld+json">{"description":"convert it for free in your browser"}</script>'), 1],
+    ["retention: a banned promise in a loaded script reddens",
+      (h) => { writeFileSync(join(fix, "bad.js"), 'var t = "Your file is processed in memory and never stored.";'); return h.replace('src="shell.js"', 'src="bad.js"'); }, 1],
+    ["retention: a banned promise split by string concatenation in a script reddens",
+      (h) => { writeFileSync(join(fix, "bad2.js"), 'var t = "Your file is read in memory, " +\n  "and never stored.";'); return h.replace('src="shell.js"', 'src="bad2.js"'); }, 1],
+    ["retention: a banned phrase in a script comment is ignored",
+      (h) => { writeFileSync(join(fix, "ok.js"), '// the file simply never stored a result\n/* never stored */\nvar t = "fine";'); return h.replace('src="shell.js"', 'src="ok.js"'); }, 0],
+    ["retention: 'An .xlsx file never stores macros' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>An .xlsx file never stores macros.</p>"), 0],
+    ["retention: 'leading zeros were never stored in the file' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>The leading zeros were never stored in the file.</p>"), 0],
+    ["retention: 'Shopify reads the row and discards it' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Shopify reads the row and discards it.</p>"), 0],
+    ["retention: 'empty or stored as plain values' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>A sheet that is empty or stored as plain values.</p>"), 0],
+    ["retention: 'the local path never leaves your machine' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>The client sends bytes only; the local path never leaves your machine.</p>"), 0],
+    ["retention: 'Shopify silently discarded every row' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Shopify processed the file and silently discarded every row.</p>"), 0],
+    ["retention: 'nothing is kept' for a strict-privacy API request is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Nothing is kept when the request carries the strict header.</p>"), 0],
+    ["retention: 'Nothing leaves your computer' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Nothing ever leaves your computer.</p>"), 1],
+    ["retention: unrelated 'stored as text' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Fix numbers stored as text.</p>"), 0],
+    // XLS-12687: promises about uploading and local running. The package sends the file to our server.
+    ["upload promise: 'no upload at all' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Want this inside your AI agent, on your own machine, with no upload at all?</p>"), 1],
+    ["upload promise: 'no upload at all' split across lines reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>on your own machine, with no\n   upload\n   at all?</p>"), 1],
+    ["upload promise: 'no file ever leaving it' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Do this on your own machine, with no file ever leaving it.</p>"), 1],
+    ["upload promise: 'no file ever leaving' split by an inline tag reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>with <b>no</b> file&nbsp;<em>ever</em> leaving it.</p>"), 1],
+    ["upload promise: 'no upload, no browser' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your agent runs it on every file, no upload, no browser, right where the file is made.</p>"), 1],
+    ["upload promise: 'Prefer to skip the upload entirely?' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Prefer to skip the upload\n  entirely? Install it.</p>"), 1],
+    ["upload promise: 'Runs locally' reddens (meta)",
+      (h) => h.replace("</head>", '<meta name="description" content="Clean messy data. Runs locally. Free."></head>'), 1],
+    ["upload promise: 'Runs locally' reddens (heading)",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><h2>Runs locally, for your AI agent</h2>"), 1],
+    ["upload promise: 'Runs locally' reddens (structured data)",
+      (h) => h.replace("</head>", '<script type="application/ld+json">{"description":"It runs locally on your machine"}</script></head>'), 1],
+    ["upload promise: 'Runs&#32;locally' as a numeric entity reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Runs&#32;locally. Free.</p>"), 1],
+    ["upload promise: 'Runs locally' in a loaded script reddens",
+      (h) => { writeFileSync(join(fix, "bad3.js"), 'var t = "Runs " +\n  "locally.";'); return h.replace('src="shell.js"', 'src="bad3.js"'); }, 1],
+    ["upload promise: 'Nothing is uploaded to a website' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Nothing is uploaded to a website and you paste no API key.</p>"), 1],
+    ["retention: 'We don't keep your file' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We don't keep your file.</p>"), 1],
+    ["retention: 'We don&rsquo;t keep your file' (entity) reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We don&rsquo;t keep your file.</p>"), 1],
+    ["retention: 'We do not keep copies of workbooks' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We do not keep copies of workbooks.</p>"), 1],
+    ["retention: 'Your file is deleted after an hour' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your file is deleted after an hour.</p>"), 1],
+    ["retention: 'Your file is deleted after\n an hour' split across lines reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your file is deleted after\n   an hour.</p>"), 1],
+    ["retention: 'The data is not saved as text' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>The data is not saved as text, so leading zeros survive.</p>"), 0],
+    ["retention: 'We do not save workbooks for debugging' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We do not save workbooks for debugging, whether a request fails or succeeds.</p>"), 0],
+    ["retention: 'We never store your file, not even for debugging.' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We never store your file, not even for debugging.</p>"), 1],
+    ["retention: 'We do not save your workbook, for debugging or anything else.' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We do not save your workbook, for debugging or anything else.</p>"), 1],
+    ["retention: 'Your file is never saved as we only read it in memory.' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your file is never saved as we only read it in memory.</p>"), 1],
+    ["retention: 'Your workbook is not stored as a copy anywhere.' reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Your workbook is not stored as a copy anywhere.</p>"), 1],
+    ["retention: 'We do not save workbooks.' (no debugging scope) still reddens",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>We do not save workbooks.</p>"), 1],
+    ["upload wording: 'It sends the file to our server for you.' is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Want to do this from your AI, without this page? It sends the file to our server for you.</p>"), 0],
+    ["upload wording: 'the local path never leaves your machine' is still clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>The path on your computer is not sent. Free.</p>"), 0],
+    ["retention: the true wording is clean",
+      (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Free · your original isn't changed. Your file isn't changed. It was read in memory.</p>"), 0],
   ];
   let proven = 0, vacuous = 0, wrong = 0;
   try {

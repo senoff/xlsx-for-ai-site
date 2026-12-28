@@ -1,0 +1,4 @@
+Handle,Title,Option1 Name,Option1 Value,Option2 Name,Option2 Value,Option3 Name,Option3 Value,SKU,HS Code,COO,Location,Bin name,Incoming (not editable),Unavailable (not editable),Committed (not editable),Available (not editable),On hand (current),On hand (new)
+red-mug,Red Mug,Title,Default Title,,,,,MUG-1,,,Main Warehouse,,0,0,0,4,4,
+blue-tee,Blue Tee,Size,M,,,,,TEE-M,,,Main Warehouse,,0,0,0,7,7,
+blue-tee,Blue Tee,Size,L,,,,,TEE-L,,,Main Warehouse,,0,0,0,2,2,

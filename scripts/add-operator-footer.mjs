@@ -3,7 +3,7 @@
  * add-operator-footer.mjs — XLS-12034. Puts the operator line on the footer's copyright line of
  * every served page, so a reviewer can match our legal name to the domain:
  *
- *   xlsx-for-ai is a product of Freman Works LLC.
+ *   xlsx-for-ai is a product of Fremen Works LLC.
  *
  * Pages: the same walk as scripts/validate-site.mjs (whole tree, skipping dot dirs, node_modules,
  * scripts, test), minus redirect stubs and minus importable/** (the shop pages never carry it).
@@ -21,7 +21,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const LINE = "xlsx-for-ai is a product of Freman Works LLC.";
+const LINE = "xlsx-for-ai is a product of Fremen Works LLC.";
 const SKIP_DIRS = new Set(["node_modules", "scripts", "test"]);
 
 function findHtml(dir, out = []) {

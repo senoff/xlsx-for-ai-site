@@ -3,9 +3,9 @@
  * operator-footer.test.mjs — XLS-12034 (owner 12-06). Every xlsx-for-ai page names its operator
  * in the footer with one exact line, so a reviewer can match our legal name to the domain:
  *
- *   xlsx-for-ai is a product of Freman Works LLC.
+ *   xlsx-for-ai is a product of Fremen Works LLC.
  *
- * (Freman: F-R-E-M-A-N.) Which pages: every served .html page, found the way
+ * (Fremen: F-R-E-M-E-N.) Which pages: every served .html page, found the way
  * scripts/validate-site.mjs finds them (whole tree, skipping dot dirs, node_modules, scripts,
  * test), minus the redirect stubs (meta http-equiv="refresh", the same test validate-site and
  * gen-sitemap use) and minus importable/** (the shop pages), which must NOT carry the line.
@@ -15,7 +15,7 @@
  *   - has it more than once;
  *   - has it outside a <footer> element;
  *   - is an importable/ page and has it at all;
- *   - misspells the name as "Freeman Works".
+ *   - misspells the name (the old a-for-e spelling, or "Freeman Works").
  * A self-check runs the rules on made-up pages first, so a checker that passes everything goes red.
  *
  * Run: node test/pages/operator-footer.test.mjs   (npm test runs it too). Exit 0 = pass, 1 = fail.
@@ -25,7 +25,7 @@ import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const LINE = "xlsx-for-ai is a product of Freman Works LLC.";
+const LINE = "xlsx-for-ai is a product of Fremen Works LLC.";
 const SKIP_DIRS = new Set(["node_modules", "scripts", "test"]); // as validate-site.mjs
 
 function findHtml(dir, out = []) {
@@ -70,7 +70,7 @@ function footerHtml(html) {
 export function footerProblems(page, html, { importable }) {
   const bad = [];
   const all = count(text(html), LINE);
-  if (/Freeman\s+Works/i.test(html)) bad.push(`${page}: misspells the operator as "Freeman Works" (it is Freman)`);
+  if (/Free?man\s+Works/i.test(html)) bad.push(`${page}: misspells the operator (it is "Fremen Works")`);
   if (importable) {
     if (all > 0) bad.push(`${page}: importable/ page carries the operator line (leave the shop pages untouched)`);
     return bad;
@@ -86,12 +86,13 @@ export function footerProblems(page, html, { importable }) {
 const page = (body) => `<!doctype html><html><head><title>t</title></head><body><h1>t</h1>${body}</body></html>`;
 const SELF = [
   ["line in footer is clean", page(`<footer><p>${LINE}</p></footer>`), false, 0],
-  ["line split by a link and newline is clean", page(`<footer>xlsx-for-ai is a product of\n  <a href="/">Freman Works LLC</a>.</footer>`), false, 0],
+  ["line split by a link and newline is clean", page(`<footer>xlsx-for-ai is a product of\n  <a href="/">Fremen Works LLC</a>.</footer>`), false, 0],
   ["no line reddens", page(`<footer><p>other</p></footer>`), false, 1],
   ["line twice in footer reddens", page(`<footer><p>${LINE}</p><p>${LINE}</p></footer>`), false, 1],
   ["line outside footer reddens", page(`<main><p>${LINE}</p></main><footer></footer>`), false, 1],
   ["line only in a comment reddens", page(`<footer><!-- ${LINE} --></footer>`), false, 1],
   ["Freeman spelling reddens", page(`<footer><p>xlsx-for-ai is a product of Freeman Works LLC.</p></footer>`), false, 2],
+  ["Freman spelling reddens", page(`<footer><p>xlsx-for-ai is a product of Freman Works LLC.</p></footer>`), false, 2],
   ["importable page without line is clean", page(`<footer><p>shop</p></footer>`), true, 0],
   ["importable page with line reddens", page(`<footer><p>${LINE}</p></footer>`), true, 1],
 ];

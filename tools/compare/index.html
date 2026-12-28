@@ -43,6 +43,7 @@
   }
 }
 </script>
+<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -68,7 +69,7 @@
     <p class="lede">Upload the original and the changed version and get a plain-language list of every
       difference — which cells changed, what was added, and what was removed, sheet by sheet. Nothing is
       changed; we only read both files and compare them.</p>
-    <div class="free-pill">Free · your files are never stored</div>
+    <div class="free-pill">Free · your original isn't changed</div>
   </div>
 
   <div class="tool">
@@ -87,14 +88,13 @@
       or disappeared. Download the full diff to keep a record of every change.</p>
 
     <h2>Read-only by design</h2>
-    <p>This tool never changes either file. It reads both workbooks in memory, compares them, and discards
-      them — nothing is saved and nothing is written back. The comparison is deterministic: the same two
+    <p>This tool never changes either file. It reads both workbooks in memory and compares them. Nothing is written back to your files. The comparison is deterministic: the same two
       files always produce the same result. It's the same diff your AI agent would get from our API, just
       rendered for you to read.</p>
 
-    <p class="muted">Want this inside your AI agent, on your own machine, with no upload at all?
+    <p class="muted">Want to do this from your AI, without this page?
       Install <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and ask Claude or
-      Cursor to “compare these two workbooks and tell me what changed.”</p>
+      Cursor to “compare these two workbooks and tell me what changed.” It sends the file to our server for you.</p>
   </div>
 
 <!-- XLS-1616:children:start -->
@@ -138,7 +138,7 @@
       <a href="/importable/import-shopify-redirects/">Shopify: import redirects</a>
       <a href="/importable/fix-shopify-products/">Shopify: fix products CSV</a>
     </nav>
-    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Freman Works LLC.</div>
+    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Fremen Works LLC.</div>
     <div class="links">
       <a href="/">Home</a>
       <a href="/tools/">Tools</a>

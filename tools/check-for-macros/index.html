@@ -43,6 +43,7 @@
   }
 }
 </script>
+<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -67,7 +68,7 @@
     <p class="lede">Upload a spreadsheet and get a plain-language safety report — whether it contains VBA macros
       and whether it pulls data from other files. Nothing is opened or run;
       we only read what’s inside and tell you what we found.</p>
-    <div class="free-pill">Free · your file is never stored</div>
+    <div class="free-pill">Free · your original isn't changed</div>
   </div>
 
   <div class="tool">
@@ -95,9 +96,9 @@
       code, so treat it like any other program from someone you don’t fully trust: review it before enabling macros,
       and prefer a sandboxed machine if you don’t recognize the source. A “no” means Excel won’t prompt you about macros
       at all.</p>
-    <p class="muted">Want this inside your AI agent, on your own machine, with no upload at all?
+    <p class="muted">Want to do this from your AI, without this page?
       Install <a href="https://www.npmjs.com/package/xlsx-for-ai" rel="noopener">xlsx-for-ai</a> and ask Claude or
-      Cursor to “check this workbook for macros and external links.”</p>
+      Cursor to “check this workbook for macros and external links.” It sends the file to our server for you.</p>
   </div>
 
 <!-- XLS-1616:children:start -->
@@ -141,7 +142,7 @@
       <a href="/importable/import-shopify-redirects/">Shopify: import redirects</a>
       <a href="/importable/fix-shopify-products/">Shopify: fix products CSV</a>
     </nav>
-    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Freman Works LLC.</div>
+    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Fremen Works LLC.</div>
     <div class="links">
       <a href="/">Home</a>
       <a href="/tools/">Tools</a>

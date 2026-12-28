@@ -509,7 +509,7 @@ async function main() {
   let failed = 0;
   for (const t of tests) {
     if (only && !t.id.startsWith(only)) continue;
-    try { await t.fn(); console.log("PASS " + t.id); }
+    try { await t.fn(); console.log("ok   " + t.id); }
     catch (e) { failed++; console.log("FAIL " + t.id + "\n     " + String(e.message).split("\n")[0].slice(0, 400)); }
   }
   for (const m of new Set(MISSING)) console.log("NOTE " + m);

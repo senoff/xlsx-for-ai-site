@@ -191,6 +191,55 @@
 
 <p><strong>Audit log:</strong> we log the following per request: timestamp, client_id, endpoint, file size (bytes), sheet count, structural fingerprints (formula count, sheet dimensions, built-in function names, feature flags like "uses_LAMBDA"), error class and error literal type (if any, for example <code>#DIV/0!</code>), latency, and which hardening checks ran. We do not log cell values, formula text, row data, file names, or any representation of workbook content.</p>
 
+<h2 id="google-data">Google user data</h2>
+
+<p>Connecting a Google account is optional. You start it, and Google's consent screen shows what is asked before you allow it.</p>
+
+<h3>What we get</h3>
+
+<ul>
+  <li>Your Google account's email address and account ID, to identify the account you connect. The connection keeps a one-way fingerprint of the ID, not the email address.</li>
+  <li><strong>The files you pick.</strong> A connection from your agent that opens Google's file picker asks for Google's per-file permission (<code>drive.file</code>): we can open the spreadsheets you pick there, not the rest of your Drive. The Shopify store app's Drive connection asks for the same permission, for the files or folder you pick and the files we write there.</li>
+  <li>Some early-access connections, and the Shopify store app's Sheets connection, ask for the Google Sheets permission instead, which covers your spreadsheets. With it, too, we open only the spreadsheet named in a request.</li>
+  <li>If you send your own Google access token with a request, we use it for that request and do not store it.</li>
+</ul>
+
+<h3>What we do with it</h3>
+
+<p>We use your Google data only to do what you or your agent asks: read a spreadsheet, convert it, import its rows, preview a change, write it, and undo it.</p>
+
+<h3>What we keep</h3>
+
+<ul>
+  <li>The key Google gives us for the connection (a refresh token), encrypted with AES-256-GCM, until you disconnect. The short-lived access token made from it is held in memory for up to 50 minutes.</li>
+  <li>We keep no standing copy of your spreadsheet. A preview of a change holds the cells it touches for 10 minutes, and the undo record holds their earlier contents for 30 minutes.</li>
+  <li>A file that a tool makes from your spreadsheet, such as an .xlsx, is a temporary copy and expires as described under <em>What happens to the file bytes</em>.</li>
+</ul>
+
+<h3>Who else gets it</h3>
+
+<p>We do not sell it, use it for advertising or credit decisions, or use it to train AI models. It goes to someone else only in these cases:</p>
+
+<ul>
+  <li>You run a tool that asks an AI model for help, listed under <em>When text from a file goes to an AI model</em>: that text goes to Anthropic's Claude API.</li>
+  <li>You point a tool at a destination, such as a Slack or Teams post.</li>
+  <li>The law requires it, or it is needed to investigate abuse or a security problem.</li>
+</ul>
+
+<p>No person on our side reads your Google data unless you ask us to for support, it is needed for security, or the law requires it.</p>
+
+<h3>How to revoke access</h3>
+
+<ul>
+  <li>Ask your agent to disconnect Google, or disconnect in the Shopify store app. We delete the stored key and cancel it at Google. If another of your store connections still uses the same Google account, we delete the key without cancelling it.</li>
+  <li>Or remove xlsx-for-ai at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Google then stops accepting our key.</li>
+  <li>Or email <code>hello@xlsx-for-ai.dev</code>.</li>
+</ul>
+
+<h3>Limited Use</h3>
+
+<p>The use of information received from Google Workspace scopes will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google User Data Policy</a>, including the <a href="https://developers.google.com/terms/api-services-user-data-policy#additional_requirements_for_specific_api_scopes">Limited Use requirements</a>.</p>
+
 <h2>No local fallback</h2>
 
 <p>The client has no local parsing path. Every tool, including <code>xlsx_read</code>, sends the file to the API for processing. If the API is unreachable, the call fails with an error rather than reading the file on your machine.</p>

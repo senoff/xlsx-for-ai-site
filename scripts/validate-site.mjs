@@ -509,6 +509,13 @@ function selftest() {
       (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>The path on your computer is not sent. Free.</p>"), 0],
     ["retention: the true wording is clean",
       (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Free · your original isn't changed. Your file isn't changed. It was read in memory.</p>"), 0],
+    // XLS-13547: a raw " inside an attribute value ends it early; description and canonical belong in <head>.
+    ["raw quote inside a meta value reddens",
+      (h) => h.replace("</head>", '<meta name="description" content="the "x" error"></head>'), 1],
+    ["&quot; inside a meta value is clean",
+      (h) => h.replace("</head>", '<meta name="description" content="the &quot;x&quot; error"></head>'), 0],
+    ["canonical outside <head> reddens",
+      (h) => h.replace("</body>", '<link rel="canonical" href="sub/"></body>'), 1],
   ];
   let proven = 0, vacuous = 0, wrong = 0;
   try {

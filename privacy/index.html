@@ -143,7 +143,7 @@
 
 <ul>
   <li><strong>File bytes</strong> (base64-encoded) — the xlsx file your agent asked to process.</li>
-  <li><strong>Anonymous client_id</strong> — a UUID generated locally on first run. Not linked to an email address, name, or any identifying information.</li>
+  <li><strong>API key</strong> (if you have one) — it tells our server which client_id the call belongs to. A client_id is a random ID. If you signed in, it is linked to the email address you sign in with. If you didn't, it has no name or email address attached, unless you send it to us with one.</li>
   <li><strong>Platform and version</strong> — e.g., <code>darwin-arm64</code>, <code>2.0.0</code>. Used for compatibility telemetry.</li>
   <li><strong>Tool name and options</strong> — which tool you called and the parameters you passed (sheet name, format, etc.).</li>
 </ul>
@@ -173,7 +173,7 @@
 
 <p id="upload-retention">Upload pages and upload links say it the same way: <strong>This upload service keeps the uploaded copy for 60 minutes after your last request on it, and never more than 24 hours after upload; an unfinished upload is removed 30 minutes after its last part. Your original file is not touched.</strong> Only the copy you send is removed when its time runs out; nothing on your own device or storage is read, changed or deleted.</p>
 
-<p>When the account's consent level is <code>none</code> or the request carries <code>X-XFA-Privacy: strict</code>, no download copy is kept and no download link is issued, cache handles are cut to 60 seconds, and the in-memory parse cache is skipped. Use the CLI flag <code>--privacy=strict</code> to add this header to every request from a CLI session, or set the environment variable <code>XFA_PRIVACY=strict</code>.</p>
+<p>When the account's consent level is <code>none</code> or the request carries <code>X-XFA-Privacy: strict</code>, cache handles are cut to 60 seconds, the in-memory parse cache is skipped, and we keep no download copy and issue no download link. The one exception: an API call that also sends <code>X-XFA-Files: link</code> asks for a link and gets one, and that copy is kept for 60 seconds. Use the CLI flag <code>--privacy=strict</code> to add this header to every request from a CLI session, or set the environment variable <code>XFA_PRIVACY=strict</code>.</p>
 
 <p><strong>No capture.</strong> We do not save workbooks for debugging, whether a request fails or succeeds. Error reports sent to our error tracker carry the error type and our own code's stack trace, never the error message text, because that text could contain values from your file.</p>
 
@@ -243,17 +243,17 @@
 
 <p>The client has no local parsing path. Every tool, including <code>xlsx_read</code>, sends the file to the API for processing. If the API is unreachable, the call fails with an error rather than reading the file on your machine.</p>
 
-<h2>Anonymous UUID registration</h2>
+<h2>Your client_id</h2>
 
-<p>On first run, the client generates a UUID locally and sends it to <code>POST /api/v1/clients</code> with your platform and client version. The server returns an opaque API key. Both are stored in <code>~/.xlsx-for-ai/config.json</code>.</p>
+<p>When you first sign in with the npm client, our server creates a random ID, your client_id, and sends it back with an API key. Both are stored in <code>~/.xlsx-for-ai/config.json</code>.</p>
 
-<p>The UUID is anonymous by design. We do not ask for a phone number or any other identifying information beyond the email address used for sign-in. The UUID is a random identifier — it cannot be traced back to you without your cooperation.</p>
+<p>That client_id is linked to the email address you sign in with, so your call records can be linked to you. We do not ask for a phone number. If you use the tools on our website without signing in, our server creates a client_id with no name or email address attached, and your browser keeps the key for it.</p>
 
-<p><strong>To delete your registration:</strong> remove the config file.</p>
+<p><strong>To remove your key from this computer:</strong> delete the config file.</p>
 
 <pre><code>rm ~/.xlsx-for-ai/config.json</code></pre>
 
-<p>The next tool call will generate a new UUID and register a new client. Your previous usage history (audit log entries) will remain associated with the old UUID, but the old UUID cannot be linked to the new one or to you.</p>
+<p>This does not delete the records we hold. If you sign in again with the same account, you get the same client_id. To have your records deleted, see <em>Data deletion requests</em> below.</p>
 
 <h2>Website analytics</h2>
 
@@ -279,7 +279,7 @@ xlsx-for-ai --telemetry-status    # check current setting</code></pre>
 
 <h2>Consent level</h2>
 
-<p>Workbook capture is off for every account, whatever its consent level. The consent level now controls one thing. Setting it to <code>none</code> through <code>PATCH /api/v1/clients/me/consent</code> is the same as sending <code>X-XFA-Privacy: strict</code> on every request: no download copies, 60-second cache handles, and no in-memory parse cache.</p>
+<p>Workbook capture is off for every account, whatever its consent level. The consent level now controls one thing. Setting it to <code>none</code> through <code>PATCH /api/v1/clients/me/consent</code> is the same as sending <code>X-XFA-Privacy: strict</code> on every request: no download copies (except the 60-second copy when an API call asks for a link with <code>X-XFA-Files: link</code>), 60-second cache handles, and no in-memory parse cache.</p>
 
 <h2>Compliance posture</h2>
 

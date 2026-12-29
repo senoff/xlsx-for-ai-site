@@ -116,6 +116,18 @@ function isRedirectStub(html) {
   return /<meta\b[^>]*\bhttp-equiv\s*=\s*["']refresh["']/i.test(html);
 }
 
+// XLS-13547: a raw " inside a quoted value ends it early and leaves junk attributes.
+const HEAD_TAG = /<(?:meta|link)(?:\s+[a-z_:][-\w:.]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?>/iy;
+function checkHeadTags(html, errs) {
+  for (const m of html.matchAll(/<(?:meta|link)\b/gi)) {
+    HEAD_TAG.lastIndex = m.index;
+    if (!HEAD_TAG.test(html)) errs.push(`broken attribute quoting: ${html.slice(m.index, m.index + 90)}`);
+  }
+  const outside = html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, "");
+  if (/<meta\b[^>]*\bname=["']description["']|<link\b[^>]*\brel=["']canonical["']/i.test(outside))
+    errs.push("description or canonical outside <head>");
+}
+
 function checkStructure(html, errs) {
   if (!/<!doctype html>/i.test(html)) errs.push("missing <!doctype html>");
   if (countTag(html, "html") !== 1) errs.push(`expected exactly 1 <html>, found ${countTag(html, "html")}`);
@@ -129,6 +141,7 @@ function checkStructure(html, errs) {
     const h1 = countTag(html, "h1");
     if (h1 !== 1) errs.push(`expected exactly 1 <h1>, found ${h1}`);
   }
+  checkHeadTags(html, errs);
 }
 
 // ---------------------------------------------------------------------------

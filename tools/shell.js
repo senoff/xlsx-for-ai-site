@@ -409,7 +409,7 @@
           '<div class="icon">↑</div>' +
           '<div class="big">Drop your spreadsheet here</div>' +
           '<div class="small">or <span class="pick">choose a file</span> · ' + esc(extLabel()) + ' up to ' + mbOf(maxB) + ' MB on this page</div>' +
-          '<input type="file" id="xfa-file" accept="' + esc(accept) + '" />' +
+          '<input type="file" id="xfa-file" aria-label="Choose a spreadsheet" accept="' + esc(accept) + '" />' +
         '</div>' +
         '<div class="reassure">' + esc(reassure(cfg.reassure)) + '</div>' +
         aiNoteHtml() +
@@ -423,7 +423,7 @@
           '<div class="icon">↑</div>' +
           '<div class="big">Drop file</div>' +
           '<div class="small">or <span class="pick">choose a file</span> · .xlsx</div>' +
-          '<input type="file" accept="' + esc(accept) + '" />' +
+          '<input type="file" aria-label="' + esc(label) + '" accept="' + esc(accept) + '" />' +
         '</div>';
     }
 

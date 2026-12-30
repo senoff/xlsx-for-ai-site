@@ -1,0 +1,276 @@
+{
+ "chromium": "149.0.7827.55",
+ "lighthouse": "12.8.2",
+ "shots": {
+  "csv-390": {
+   "before": [
+    null
+   ],
+   "after": [
+    "Choose a spreadsheet"
+   ],
+   "identical": true
+  },
+  "csv-1440": {
+   "before": [
+    null
+   ],
+   "after": [
+    "Choose a spreadsheet"
+   ],
+   "identical": true
+  },
+  "compare-390": {
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "Original",
+    "Changed"
+   ],
+   "identical": true
+  },
+  "compare-1440": {
+   "before": [
+    null,
+    null
+   ],
+   "after": [
+    "Original",
+    "Changed"
+   ],
+   "identical": true
+  }
+ },
+ "lh": {
+  "csv-mobile": {
+   "before": {
+    "scores": [
+     {
+      "performance": 100,
+      "accessibility": 91,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 91,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 91,
+      "best-practices": 96,
+      "seo": 100
+     }
+    ],
+    "misses": [
+     "accessibility: color-contrast",
+     "accessibility: link-in-text-block",
+     "best-practices: errors-in-console"
+    ]
+   },
+   "after": {
+    "scores": [
+     {
+      "performance": 100,
+      "accessibility": 91,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 91,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 91,
+      "best-practices": 96,
+      "seo": 100
+     }
+    ],
+    "misses": [
+     "accessibility: color-contrast",
+     "accessibility: link-in-text-block",
+     "best-practices: errors-in-console"
+    ]
+   }
+  },
+  "csv-desktop": {
+   "before": {
+    "scores": [
+     {
+      "performance": 100,
+      "accessibility": 87,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 87,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 87,
+      "best-practices": 96,
+      "seo": 100
+     }
+    ],
+    "misses": [
+     "accessibility: color-contrast",
+     "accessibility: link-in-text-block",
+     "accessibility: target-size",
+     "best-practices: errors-in-console"
+    ]
+   },
+   "after": {
+    "scores": [
+     {
+      "performance": 100,
+      "accessibility": 87,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 87,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 87,
+      "best-practices": 96,
+      "seo": 100
+     }
+    ],
+    "misses": [
+     "accessibility: color-contrast",
+     "accessibility: link-in-text-block",
+     "accessibility: target-size",
+     "best-practices: errors-in-console"
+    ]
+   }
+  },
+  "compare-mobile": {
+   "before": {
+    "scores": [
+     {
+      "performance": 100,
+      "accessibility": 92,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 92,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 92,
+      "best-practices": 96,
+      "seo": 100
+     }
+    ],
+    "misses": [
+     "accessibility: color-contrast",
+     "accessibility: link-in-text-block",
+     "best-practices: errors-in-console"
+    ]
+   },
+   "after": {
+    "scores": [
+     {
+      "performance": 100,
+      "accessibility": 92,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 92,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 92,
+      "best-practices": 96,
+      "seo": 100
+     }
+    ],
+    "misses": [
+     "accessibility: color-contrast",
+     "accessibility: link-in-text-block",
+     "best-practices: errors-in-console"
+    ]
+   }
+  },
+  "compare-desktop": {
+   "before": {
+    "scores": [
+     {
+      "performance": 100,
+      "accessibility": 88,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 88,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 88,
+      "best-practices": 96,
+      "seo": 100
+     }
+    ],
+    "misses": [
+     "accessibility: color-contrast",
+     "accessibility: link-in-text-block",
+     "accessibility: target-size",
+     "best-practices: errors-in-console"
+    ]
+   },
+   "after": {
+    "scores": [
+     {
+      "performance": 100,
+      "accessibility": 88,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 88,
+      "best-practices": 96,
+      "seo": 100
+     },
+     {
+      "performance": 100,
+      "accessibility": 88,
+      "best-practices": 96,
+      "seo": 100
+     }
+    ],
+    "misses": [
+     "accessibility: color-contrast",
+     "accessibility: link-in-text-block",
+     "accessibility: target-size",
+     "best-practices: errors-in-console"
+    ]
+   }
+  }
+ }
+}

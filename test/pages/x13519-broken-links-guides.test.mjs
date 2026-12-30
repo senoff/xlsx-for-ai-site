@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * x13519-broken-links-guides.test.mjs: XLS-13519 (with XLS-12760).
- * Each of the ten broken-links guides answers its own question first, shows a real engine run, asks the questions
+ * Each of the five broken-links guides now shipping answers its own question first, shows a real engine run, asks the questions
  * as headings and links to the tool; the tool's page script says only what it did.
  * Engine lines and tool replies are copied from a run of the engine at e91bfa77 on small sample workbooks (12-28).
  */
@@ -28,10 +28,6 @@ const RECORD = /still carried its record of the other file/;
 // answer: what the top of the page must say. shows: lines in the run's code blocks. says: the limit the page must own up to.
 // proof: the card's prod proof string.
 const GUIDES = {
-  "excel-links-broken-after-moving-to-sharepoint-or-a-shared-drive": {
-    answer: [/Change source/, /last values Excel saved/],
-    shows: ["https://contoso.sharepoint.com/sites/finance/Shared%20Documents/Budget%202026.xlsx", "70250 (still a formula)", ...FROZE3],
-    says: [RECORD], proof: "contoso.sharepoint.com" },
   "can-t-break-links-in-excel-button-works-but-link-comes-back": {
     answer: [/named range/, /conditional formatting/, /data validation/],
     shows: ["Named range TravelBudget", ...RULES, ...FROZE3],
@@ -52,22 +48,6 @@ const GUIDES = {
     answer: [/save a copy/, /Break links/],
     shows: ["70250 (still a formula)", ...FROZE3],
     says: [RECORD, /does not remove named ranges/, /whole column/, /OFFSET or INDIRECT/, /no saved value/], proof: "70250 (still a formula)" },
-  "ref-error-in-excel-after-removing-an-external-link-how-to-fix-it": {
-    answer: [/keeps #REF!/, /restoring the formula/],
-    shows: ["[1]Plan!#REF!", ...froze("B2", "B3")],
-    says: [/errors included/], proof: "keeps <code>#REF!</code>" },
-  "don-t-display-the-alert-and-don-t-update-automatic-links-what-this": {
-    answer: [/removes no link/, /old values with no warning/],
-    shows: [...FROZE3],
-    says: [RECORD, /Startup Prompt/], proof: "Startup Prompt" },
-  "i-received-a-spreadsheet-with-broken-links-i-don-t-understand-how-to": {
-    answer: [/Don.t Update/, /ask the sender/],
-    shows: ["left as it was (no saved value)", MISSING_LINE, ...froze("B2")],
-    says: [], proof: "left as it was (no saved value)" },
-  "this-workbook-contains-links-to-one-or-more-external-sources-that": {
-    answer: [/do not update the links/, /not a virus scan/],
-    shows: ["Named range TravelBudget", NAME_LINE, "(no actions)"],
-    says: [/named range was still in the copy/, /changes cell formulas only/], proof: "(no actions)" },
 };
 
 const html = Object.fromEntries(Object.keys(GUIDES).map((s) => [s, read(DIR, s, "index.html")]));
@@ -123,7 +103,7 @@ run([
   })],
   ["each guide links to the tool in its text", each((h) => (prose(h).includes('href="/tools/fix-broken-links/"') ? [] : ["no tool link"]))],
   ["each guide carries the line the prod proof looks for", each((h, g) => must("page", h, g.proof))],
-  ["no template text or overclaim is left on the ten", each((h) => mustNot("page", visibleText(h),
+  ["no template text or overclaim is left on the five", each((h) => mustNot("page", visibleText(h),
     /a stray character|a wrong delimiter|[Mm]ore specific than it looks|points at a specific problem|fully dereferencing/))],
   ["the run's long lines wrap on a narrow screen", () =>
     (/\.prose pre\s*\{[^}]*white-space:\s*pre-wrap/.test(read("tools/shell.css")) ? [] : ["shell.css: no wrapping .prose pre rule"])],

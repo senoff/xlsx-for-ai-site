@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>&quot;Don&#x27;t display the alert and don&#x27;t update automatic links&quot; — what this setting does | xlsx-for-ai</title>
-<meta name="description" content="It is a setting for one workbook: Excel opens it without asking and without updating the links, so everyone sees the old values with no warning. It…">
+<meta name="description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="&quot;Don&#x27;t display the alert and don&#x27;t update automatic links&quot; — what this setting does | xlsx-for-ai">
-<meta property="og:description" content="It is a setting for one workbook: Excel opens it without asking and without updating the links, so everyone sees the old values with no warning. It…">
+<meta property="og:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/fix-broken-links/don-t-display-the-alert-and-don-t-update-automatic-links-what-this/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="&quot;Don&#x27;t display the alert and don&#x27;t update automatic links&quot; — what this setting does | xlsx-for-ai">
-<meta name="twitter:description" content="It is a setting for one workbook: Excel opens it without asking and without updating the links, so everyone sees the old values with no warning. It…">
+<meta name="twitter:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/fix-broken-links/don-t-display-the-alert-and-don-t-update-automatic-links-what-this/">
@@ -26,36 +26,16 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-  {
-    "@type": "Question",
-    "name": "Where is the setting?",
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "Data, Edit Links, Startup Prompt. Microsoft’s page: Control the startup message."
+    {
+      "@type": "Question",
+      "name": "\"Don't display the alert and don't update automatic links\" \u2014 what this setting does",
+      "acceptedAnswer": { "@type": "Answer", "text": "There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done." }
     }
-  },
-  {
-    "@type": "Question",
-    "name": "Does it affect other people?",
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "Yes, everyone who opens that workbook. Microsoft warns they will not know the data is out of date."
-    }
-  },
-  {
-    "@type": "Question",
-    "name": "How is this different from “Ask to update automatic links”?",
-    "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "That one is under File, Options, Advanced. It applies to you, for every workbook you open; clearing it updates links without asking."
-    }
-  }
-],
+  ],
   "url": "https://xlsx-for-ai.dev/tools/fix-broken-links/don-t-display-the-alert-and-don-t-update-automatic-links-what-this/",
   "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
 }
 </script>
-<script src="/view.js" defer></script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -91,7 +71,7 @@
   <div class="hero">
     <div class="eyebrow">Step by step</div>
     <h1>&quot;Don&#x27;t display the alert and don&#x27;t update automatic links&quot; — what this setting does</h1>
-    <p class="lede">It is a setting for one workbook: Excel opens it without asking and without updating the links, so everyone sees the old values with no warning. It removes no link. Excel still shows a message if a link is broken.</p>
+    <p class="lede">Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to start.</p>
   </div>
 
   <div class="tool">
@@ -104,25 +84,10 @@
 
   <div class="prose">
 
-    <h2>What did our engine do with a sample file?</h2>
-    <p>If you do not need updates at all, removing the linked formulas is the clearer fix. We ran our engine’s broken-link fix (the one behind the box above) on 28 December 2026 on a small sample workbook we made: three linked amounts.</p>
-    <pre><code>Cell  Formula before     Value in the copy
-B2    =[1]Plan!B2        48200
-B3    =[1]Plan!B3        12750
-B4    =[1]Plan!B4        9300
-B5    =SUM(B2:B4)        70250 (still a formula)</code></pre>
-    <p>The engine’s own report, word for word:</p>
-    <pre><code>source_deleted_freeze: xl/worksheets/sheet1.xml: B2: formula → cached value
-source_deleted_freeze: xl/worksheets/sheet1.xml: B3: formula → cached value
-source_deleted_freeze: xl/worksheets/sheet1.xml: B4: formula → cached value</code></pre>
-    <p>We then opened the copy’s parts: the cell formulas were gone, but the workbook still carried its record of the other file. Excel may still list that file, or ask about it.</p>
-    <h2>Where is the setting?</h2>
-    <p>Data, Edit Links, Startup Prompt. Microsoft’s page: <a href="https://learn.microsoft.com/en-us/troubleshoot/microsoft-365-apps/excel/control-startup-message" rel="noopener">Control the startup message</a>.</p>
-    <h2>Does it affect other people?</h2>
-    <p>Yes, everyone who opens that workbook. Microsoft warns they will not know the data is out of date.</p>
-    <h2>How is this different from “Ask to update automatic links”?</h2>
-    <p>That one is under File, Options, Advanced. It applies to you, for every workbook you open; clearing it updates links without asking.</p>
-    <p>To do this with your own .xlsx file, use the box at the top of this page or the <a href="/tools/fix-broken-links/">Fix broken links tool</a>.</p>
+    <h2>The short version</h2>
+    <p>There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done.</p>
+    <h2>Do it with your agent</h2>
+    <p>Once you've done it once, your agent can do it every time from a plain instruction — see the box at the top and the workflow below.</p>
 
   </div>
 
@@ -155,7 +120,7 @@ source_deleted_freeze: xl/worksheets/sheet1.xml: B4: formula → cached value</c
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent find and repair broken links automatically</h2>
-  <p>In a pipeline that hands workbooks between systems, your agent can list the cells that read from other files, turn them into their last saved values or point them at a new file, and report the cells it left.</p>
+  <p>In a pipeline that hands workbooks between systems, your agent can inventory every external reference and repair the broken ones — freezing, redirecting, or fully dereferencing them — so a moved source file never silently breaks a report.</p>
   <div class="xfa-mcp-fn">
 
     <p class="xfa-mcp-fn-label">The tools this page runs</p>

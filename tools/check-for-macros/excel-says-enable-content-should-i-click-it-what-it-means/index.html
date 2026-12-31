@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Excel says &quot;Enable Content&quot; — should I click it? (what it means) | xlsx-for-ai</title>
-<meta name="description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta name="description" content="Enable Content lets the file&#x27;s macros or other active content run, and Excel remembers it. Do not click it unless you know what is inside.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Excel says &quot;Enable Content&quot; — should I click it? (what it means) | xlsx-for-ai">
-<meta property="og:description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta property="og:description" content="Enable Content lets the file&#x27;s macros or other active content run, and Excel remembers it. Do not click it unless you know what is inside.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/check-for-macros/excel-says-enable-content-should-i-click-it-what-it-means/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Excel says &quot;Enable Content&quot; — should I click it? (what it means) | xlsx-for-ai">
-<meta name="twitter:description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta name="twitter:description" content="Enable Content lets the file&#x27;s macros or other active content run, and Excel remembers it. Do not click it unless you know what is inside.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/check-for-macros/excel-says-enable-content-should-i-click-it-what-it-means/">
@@ -28,12 +28,43 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Excel says \"Enable Content\" \u2014 should I click it? (what it means)",
-      "acceptedAnswer": { "@type": "Answer", "text": "If you're here you've probably seen \u201cSECURITY WARNING Macros have been disabled\u201d. It points at a specific problem in the file itself, not at your store or your account \u2014 which is good news, because a file problem is something you can fix and re-upload." }
+      "name": "What does the warning mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A \"SECURITY WARNING\" bar means Excel has switched off active content, most often macros. The warning is about what the file can do, not a fault in your data."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What happens if you click Enable Content?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The macros are allowed to run and the file is remembered as a trusted document, so Excel does not ask again. Microsoft's advice is never to enable macros unless you are sure you know what they do."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is there a red bar with no Enable Content button?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Microsoft 365 for Windows blocks macros in files from the internet and shows a Security Risk bar. To allow one you trust, you must unblock it in the file's Properties. Do that only for a file you have checked with its sender."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where can you check your own file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use the box above or the macro check before you click anything. It takes .xlsx and .xlsm files and runs none of their code."
+      }
     }
   ],
   "url": "https://xlsx-for-ai.dev/tools/check-for-macros/excel-says-enable-content-should-i-click-it-what-it-means/",
-  "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "xlsx-for-ai",
+    "url": "https://xlsx-for-ai.dev/"
+  }
 }
 </script>
 <script src="/analytics.js" async></script>
@@ -71,7 +102,7 @@
   <div class="hero">
     <div class="eyebrow">The exact error, explained</div>
     <h1>Excel says &quot;Enable Content&quot; — should I click it? (what it means)</h1>
-    <p class="lede">Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading required.</p>
+    <p class="lede">Do not click it unless you know what will run and you trust the sender. Enable Content turns on what Excel switched off, such as macros or data connections, and Excel then remembers the file as trusted. You can read and check the file without it.</p>
   </div>
 
   <div class="tool">
@@ -83,15 +114,29 @@
   </div>
 
   <div class="prose">
+<h2>What does the warning mean?</h2>
+<p>A "SECURITY WARNING" bar means Excel has switched off active content, most often macros. The warning is about what the file can do, not a fault in your data.</p>
+<h2>What did the check find on a sample file?</h2>
+<p>We ran our engine's macro check, the same one the box above calls, on a small sample workbook that has a VBA project. This is its reply, unedited.</p>
+<pre>## VBA macros
 
-    <h2>What this message means</h2>
-    <p>If you're here you've probably seen <strong>“SECURITY WARNING Macros have been disabled”</strong>. It points at a specific problem in the file itself, not at your store or your account — which is good news, because a file problem is something you can fix and re-upload.</p>
-    <h2>Why it happens</h2>
-    <p>Most often this comes from how the spreadsheet was saved or edited — a stray character, a wrong delimiter, a column that got renamed or dropped, or a value in the wrong format.</p>
-    <h2>How to fix it</h2>
-    <p>You can hunt for it by hand, but the fastest path is to let the tool at the top of this page read the file and point straight at the offending rows or cells — then hand it to your agent to correct in one pass.</p>
+- **Has macros:** yes
+- **vbaProject.bin size:** 5,632 bytes (5.5 KB)
+- **Likely modules** (heuristic, may have false positives):
+  - `Module1`
+  - `ThisWorkbook`
 
-  </div>
+&gt; This workbook contains VBA macros. Excel will prompt before enabling them. Treat the file like any other untrusted executable — review the source before enabling, and prefer running it on a sandboxed machine if you don't recognize the publisher.
+
+_Note: this tool does not extract or execute macro source code by design. To inspect the actual VBA, open the file in Excel (Alt+F11) on a trusted machine._</pre>
+<p>This tells you macros are there, not what they do. It is not a virus scan.</p>
+<h2>What happens if you click Enable Content?</h2>
+<p>The macros are allowed to run and the file is remembered as a trusted document, so Excel does not ask again. Microsoft's advice is never to enable macros unless you are sure you know what they do.</p>
+<h2>Why is there a red bar with no Enable Content button?</h2>
+<p>Microsoft 365 for Windows blocks macros in files from the internet and shows a Security Risk bar. To allow one you trust, you must unblock it in the file's Properties. Do that only for a file you have checked with its sender.</p>
+<h2>Where can you check your own file?</h2>
+<p>Use the box above or the <a href="/tools/check-for-macros/">macro check</a> before you click anything. It takes .xlsx and .xlsm files and runs none of their code.</p>
+</div>
 
 <!-- XLS-1616:related:start -->
 <h2>More Does this Excel file have macros? Is it safe? Free check. guides</h2>
@@ -122,7 +167,7 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent screen files for macros automatically</h2>
-  <p>If files arrive through an inbox, a shared drive, or an upload form, your agent can screen every one for macros and embedded links before a human ever opens it — flagging the risky ones and passing the clean ones through, no manual check required.</p>
+  <p>If files arrive through an inbox, a shared drive, or an upload form, your agent can screen every one for macros and embedded links before a human ever opens it — sorting files that carry macros or links from files that do not.</p>
   <div class="xfa-mcp-fn">
 
     <p class="xfa-mcp-fn-label">The tools this page runs</p>

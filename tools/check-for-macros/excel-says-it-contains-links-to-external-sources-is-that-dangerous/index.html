@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Excel says it contains links to external sources — is that dangerous? | xlsx-for-ai</title>
-<meta name="description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta name="description" content="The file points at other files or data outside it. That is usually old copy and paste, but do not update links in a file you do not trust.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Excel says it contains links to external sources — is that dangerous? | xlsx-for-ai">
-<meta property="og:description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta property="og:description" content="The file points at other files or data outside it. That is usually old copy and paste, but do not update links in a file you do not trust.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/check-for-macros/excel-says-it-contains-links-to-external-sources-is-that-dangerous/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Excel says it contains links to external sources — is that dangerous? | xlsx-for-ai">
-<meta name="twitter:description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta name="twitter:description" content="The file points at other files or data outside it. That is usually old copy and paste, but do not update links in a file you do not trust.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/check-for-macros/excel-says-it-contains-links-to-external-sources-is-that-dangerous/">
@@ -28,12 +28,43 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Excel says it contains links to external sources \u2014 is that dangerous?",
-      "acceptedAnswer": { "@type": "Answer", "text": "If you're here you've probably seen \u201cThis workbook contains links to one or more external sources that could be unsafe.\u201d. It points at a specific problem in the file itself, not at your store or your account \u2014 which is good news, because a file problem is something you can fix and re-upload." }
+      "name": "What does the warning mean?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The workbook refers to data outside itself, such as a cell in another workbook. Excel asks before it fetches new values."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should you click Update or Don't Update?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Update refreshes every link in the workbook. If you do not know the sources, choose Don't Update; you keep the values already saved in the file."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you find or remove the links?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In desktop Excel, open Data, Queries and Connections, Workbook Links. Break Link turns those formulas into their current values and cannot be undone there, so save a copy first."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where can you check your own file?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use the box above or the macro check, which also lists links to other workbooks. It takes .xlsx and .xlsm files and does not list data connections."
+      }
     }
   ],
   "url": "https://xlsx-for-ai.dev/tools/check-for-macros/excel-says-it-contains-links-to-external-sources-is-that-dangerous/",
-  "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "xlsx-for-ai",
+    "url": "https://xlsx-for-ai.dev/"
+  }
 }
 </script>
 <script src="/analytics.js" async></script>
@@ -71,7 +102,7 @@
   <div class="hero">
     <div class="eyebrow">The exact error, explained</div>
     <h1>Excel says it contains links to external sources — is that dangerous?</h1>
-    <p class="lede">Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading required.</p>
+    <p class="lede">Usually it is not dangerous: the workbook takes values from another file, often left over from copy and paste. But if you do not trust the file, choose Don't Update and find out where the links point first.</p>
   </div>
 
   <div class="tool">
@@ -83,15 +114,27 @@
   </div>
 
   <div class="prose">
+<h2>What does the warning mean?</h2>
+<p>The workbook refers to data outside itself, such as a cell in another workbook. Excel asks before it fetches new values.</p>
+<h2>What did the check find on a sample file?</h2>
+<p>We ran our engine's link check, the same one the box above calls, on a sample workbook with one link. This is its reply, unedited.</p>
+<pre>## External links
 
-    <h2>What this message means</h2>
-    <p>If you're here you've probably seen <strong>“This workbook contains links to one or more external sources that could be unsafe.”</strong>. It points at a specific problem in the file itself, not at your store or your account — which is good news, because a file problem is something you can fix and re-upload.</p>
-    <h2>Why it happens</h2>
-    <p>Most often this comes from how the spreadsheet was saved or edited — a stray character, a wrong delimiter, a column that got renamed or dropped, or a value in the wrong format.</p>
-    <h2>How to fix it</h2>
-    <p>You can hunt for it by hand, but the fastest path is to let the tool at the top of this page read the file and point straight at the offending rows or cells — then hand it to your agent to correct in one pass.</p>
+1 external workbook reference
 
-  </div>
+| # | Target | Kind | Sheets pulled | Cached cells | Named ranges | Used in |
+|---|---|---|---|---|---|---|
+| 1 | `file:///Volumes/NoSuchVolume/missing-source-book.xlsx` | absolute | Sheet1 | 1 | — | 0 cells |
+
+⚠️  **This workbook references external files via absolute paths or network shares.** Sending it elsewhere will break those references.</pre>
+<p>It shows where the link points without following it. Here no cell uses the link, yet the file still carries it. This is not a virus scan.</p>
+<h2>Should you click Update or Don't Update?</h2>
+<p>Update refreshes every link in the workbook. If you do not know the sources, choose Don't Update; you keep the values already saved in the file.</p>
+<h2>How do you find or remove the links?</h2>
+<p>In desktop Excel, open Data, Queries and Connections, Workbook Links. Break Link turns those formulas into their current values and cannot be undone there, so save a copy first.</p>
+<h2>Where can you check your own file?</h2>
+<p>Use the box above or the <a href="/tools/check-for-macros/">macro check</a>, which also lists links to other workbooks. It takes .xlsx and .xlsm files and does not list data connections.</p>
+</div>
 
 <!-- XLS-1616:related:start -->
 <h2>More Does this Excel file have macros? Is it safe? Free check. guides</h2>
@@ -122,7 +165,7 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent screen files for macros automatically</h2>
-  <p>If files arrive through an inbox, a shared drive, or an upload form, your agent can screen every one for macros and embedded links before a human ever opens it — flagging the risky ones and passing the clean ones through, no manual check required.</p>
+  <p>If files arrive through an inbox, a shared drive, or an upload form, your agent can screen every one for macros and embedded links before a human ever opens it — sorting files that carry macros or links from files that do not.</p>
   <div class="xfa-mcp-fn">
 
     <p class="xfa-mcp-fn-label">The tools this page runs</p>

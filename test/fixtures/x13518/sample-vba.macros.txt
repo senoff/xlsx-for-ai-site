@@ -1,0 +1,11 @@
+## VBA macros
+
+- **Has macros:** yes
+- **vbaProject.bin size:** 5,632 bytes (5.5 KB)
+- **Likely modules** (heuristic, may have false positives):
+  - `Module1`
+  - `ThisWorkbook`
+
+> This workbook contains VBA macros. Excel will prompt before enabling them. Treat the file like any other untrusted executable — review the source before enabling, and prefer running it on a sandboxed machine if you don't recognize the publisher.
+
+_Note: this tool does not extract or execute macro source code by design. To inspect the actual VBA, open the file in Excel (Alt+F11) on a trusted machine._

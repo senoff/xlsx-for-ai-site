@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Can an Excel file give you a virus? | xlsx-for-ai</title>
-<meta name="description" content="Excel files can carry malware — but only through macros you enable. Here's how it works, what protects you, and how to check a file before you open it.">
+<meta name="description" content="Yes, mostly through macros you allow to run, and also through links and tricks. See a real macro check of a sample file and check yours.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Can an Excel file give you a virus? | xlsx-for-ai">
-<meta property="og:description" content="Yes, Excel files can carry malware — but only through macros, and only if you enable them. Here's how it actually works, what protects you, and how to check any file before opening it.">
+<meta property="og:description" content="Yes, mostly through macros you allow to run, and also through links and tricks. See a real macro check of a sample file and check yours.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/check-for-macros/can-an-excel-file-give-you-a-virus/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Can an Excel file give you a virus? | xlsx-for-ai">
-<meta name="twitter:description" content="Yes, Excel files can carry malware — but only through macros, and only if you enable them. Here's how it actually works, what protects you, and how to check any file before opening it.">
+<meta name="twitter:description" content="Yes, mostly through macros you allow to run, and also through links and tricks. See a real macro check of a sample file and check yours.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/check-for-macros/can-an-excel-file-give-you-a-virus/">
@@ -28,26 +28,34 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Can an Excel file give you a virus?",
+      "name": "Can you get infected just by opening the file?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, but only through macros. A spreadsheet that contains only data and formulas cannot infect your computer by being opened. The risk comes from VBA macros — small programs embedded in the file — which can download and run malicious software if you click 'Enable Content' when prompted."
+        "text": "Usually not. Files from the internet open read-only in Protected View, and Microsoft 365 for Windows blocks their macros by default. A flaw in an unpatched copy of Excel is the exception, so keep Excel updated."
       }
     },
     {
       "@type": "Question",
-      "name": "Can I get infected just by opening an Excel file?",
+      "name": "What can a macro do?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "In most cases, no. Modern Excel opens files from untrusted sources in Protected View, which blocks macros from running automatically. You have to actively choose to enable content before any macro code can execute. The exception is very rare exploits that target unpatched versions of Excel itself."
+        "text": "A macro is a program written in VBA that runs inside Excel. It can change the workbook, and it can also create files, download things and start other programs. Microsoft calls VBA macros a common way for attackers to deploy malware and ransomware."
       }
     },
     {
       "@type": "Question",
-      "name": "How do I know if an Excel file has macros before I open it?",
+      "name": "What if the file has no macros?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Upload the file to our free check tool. It reads the file's internal structure without opening Excel and without running any code — and tells you whether macros are present, what type they are, and what else is embedded."
+        "text": "Then there is no VBA code to run. That is not proof the file is safe: it can still hold links to other files or web pages, or simply try to talk you into paying or signing in somewhere."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you check a file without opening it?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Drop it in the box above, or use the macro check. It reads the file's parts and runs none of its code. It takes .xlsx and .xlsm files. For a virus verdict, use an antivirus program."
       }
     }
   ],
@@ -94,7 +102,7 @@
   <div class="hero">
     <div class="eyebrow">The real answer — no scaremongering</div>
     <h1>Can an Excel file give you a virus?</h1>
-    <p class="lede">Short answer: yes — but not the way most people assume. The data in a spreadsheet can't hurt you. If you have a specific file you're worried about right now, drop it in below — no reading required.</p>
+    <p class="lede">Yes. The usual way is a macro you allow to run. Numbers and ordinary formulas are not programs, but links, data connections, attachments dressed up as invoices and unpatched software can also hurt you. Before you click anything, find out whether your file carries macros.</p>
   </div>
 
   <div class="tool">
@@ -106,34 +114,29 @@
   </div>
 
   <div class="prose">
+<h2>What did the check find on a sample file?</h2>
+<p>We ran our engine's macro check, the same one the box above calls, on a small sample workbook that has a VBA project. This is its reply, unedited.</p>
+<pre>## VBA macros
 
-    <h2>The short answer</h2>
-    <p>Yes — but only through macros, and only if you enable them. A spreadsheet that contains only data and formulas cannot infect your computer by being opened; the data in a file doesn't run. The risk comes entirely from VBA (Visual Basic for Applications) macros — small programs embedded in the file — and even then, modern Excel blocks them until you take a deliberate action to allow them. So if you're worried about a specific file, the useful move is to find out whether it contains macros at all before you do anything else.</p>
+- **Has macros:** yes
+- **vbaProject.bin size:** 5,632 bytes (5.5 KB)
+- **Likely modules** (heuristic, may have false positives):
+  - `Module1`
+  - `ThisWorkbook`
 
-    <h2>Check the file before you decide</h2>
-    <p>Drop your file in the box at the top of this page. It reads the file's internal structure — the same way you can list files inside a ZIP without running them — and tells you whether macros are present and what kind. Nothing in the file executes during the check. If no macros are found, the file is a standard spreadsheet and there's nothing there that can run.</p>
+&gt; This workbook contains VBA macros. Excel will prompt before enabling them. Treat the file like any other untrusted executable — review the source before enabling, and prefer running it on a sandboxed machine if you don't recognize the publisher.
 
-    <h2>Spreadsheet data is not the threat</h2>
-    <p>Numbers, text, even complex formulas — none of that can do anything to your computer just by being opened. A spreadsheet of prices or a roster of employee names is completely inert. The file is data; it doesn't run.</p>
-    <p>This is different from executable files (.exe, .bat, .ps1) where opening the file IS running a program. A standard .xlsx spreadsheet isn't a program.</p>
-
-    <h2>Where the actual risk comes from: macros</h2>
-    <p>Excel has a built-in programming language called VBA (Visual Basic for Applications) that lets people write code — called macros — directly into a spreadsheet. These macros run inside Excel and can automate almost anything: calculating, formatting, generating reports. They can also interact with the rest of your computer: create files, download data from the internet, run programs.</p>
-    <p>That last capability is what makes macro-enabled spreadsheets a delivery mechanism for malware. A malicious macro, once allowed to run, can silently download and install software, steal files, or make changes to your system. For about a decade, macro-based attacks were one of the most common ways attackers delivered ransomware and credential stealers through email.</p>
-
-    <h2>What stops a macro from running automatically</h2>
-    <p>Excel doesn't just let macros run on their own from an unknown file. There are two layers of protection:</p>
-    <ul>
-      <li><strong>Protected View</strong> — files that came from the internet or email open in a sandboxed mode where macros can't execute and you can't edit anything. You'll see a yellow bar saying "Be careful — files from the Internet can contain viruses."</li>
-      <li><strong>Macro block (newer Excel)</strong> — since 2022, files from the internet show a red bar: "Microsoft has blocked macros from running because the source of this file is untrusted." There is no Enable Content button. You have to take a deliberate extra step to unblock the file.</li>
-    </ul>
-    <p>Both protections exist specifically because macros are the vector. Getting around them takes a conscious action from you — which is why phishing emails go out of their way to create urgency ("you must enable macros to see your invoice").</p>
-
-    <h2>Can you get infected just by opening the file?</h2>
-    <p>In the normal case, no. Protected View keeps you safe as long as you don't click past the warnings. There have been extremely rare exploits that compromised older, unpatched versions of Excel without user interaction, but those are patched quickly and require running an outdated version of the software. For a fully updated, modern version of Excel, you have to actively approve macro execution for anything to run.</p>
-    <p>The attack vector that actually works is social engineering: the attacker convinces you the file needs macros enabled to display correctly, or that the warning is a bug, or that this is a trusted document from your bank.</p>
-
-  </div>
+_Note: this tool does not extract or execute macro source code by design. To inspect the actual VBA, open the file in Excel (Alt+F11) on a trusted machine._</pre>
+<p>The check reports that macros are there. It does not read what they do, and it is not a virus scan.</p>
+<h2>Can you get infected just by opening the file?</h2>
+<p>Usually not. Files from the internet open read-only in Protected View, and Microsoft 365 for Windows blocks their macros by default. A flaw in an unpatched copy of Excel is the exception, so keep Excel updated.</p>
+<h2>What can a macro do?</h2>
+<p>A macro is a program written in VBA that runs inside Excel. It can change the workbook, and it can also create files, download things and start other programs. Microsoft calls VBA macros a common way for attackers to deploy malware and ransomware.</p>
+<h2>What if the file has no macros?</h2>
+<p>Then there is no VBA code to run. That is not proof the file is safe: it can still hold links to other files or web pages, or simply try to talk you into paying or signing in somewhere.</p>
+<h2>How do you check a file without opening it?</h2>
+<p>Drop it in the box above, or use the <a href="/tools/check-for-macros/">macro check</a>. It reads the file's parts and runs none of its code. It takes .xlsx and .xlsm files. For a virus verdict, use an antivirus program.</p>
+</div>
 
 <!-- XLS-1616:related:start -->
 <h2>More Does this Excel file have macros? Is it safe? Free check. guides</h2>
@@ -164,7 +167,7 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent screen files for macros automatically</h2>
-  <p>If files arrive through an inbox, a shared drive, or an upload form, your agent can screen every one for macros and embedded links before a human ever opens it — flagging the risky ones and passing the clean ones through, no manual check required.</p>
+  <p>If files arrive through an inbox, a shared drive, or an upload form, your agent can screen every one for macros and embedded links before a human ever opens it — sorting files that carry macros or links from files that do not.</p>
   <div class="xfa-mcp-fn">
     <p class="xfa-mcp-fn-label">The tools this page runs</p>
     <p>Your agent calls <code>xlsx_macros</code> — it reports whether a VBA macro project is present, its size, and the likely module names, and by policy never extracts or runs the macro code. Pair it with <code>xlsx_external_links</code> to list any embedded links to other workbooks.</p>

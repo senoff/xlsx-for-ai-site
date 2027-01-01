@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recalculate Excel formulas without Excel — xlsx-for-ai</title>
+<meta name="description" content="A script-saved .xlsx keeps old or empty formula results. Send it to our engine and get every formula recalculated, with no Excel and no key.">
+<meta name="author" content="xlsx-for-ai">
+<meta property="og:title" content="Recalculate Excel formulas without Excel — xlsx-for-ai">
+<meta property="og:description" content="A script-saved .xlsx keeps old or empty formula results. Send it to our engine and get every formula recalculated, with no Excel and no key.">
+<meta property="og:url" content="https://xlsx-for-ai.dev/recalculate-excel-formulas-without-excel/">
+<meta property="og:type" content="article">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Recalculate Excel formulas without Excel — xlsx-for-ai">
+<meta name="twitter:description" content="A script-saved .xlsx keeps old or empty formula results. Send it to our engine and get every formula recalculated, with no Excel and no key.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
+<link rel="canonical" href="https://xlsx-for-ai.dev/recalculate-excel-formulas-without-excel/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23107c41'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='28' fill='white'%3Ex%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --fg: #1a1a1a;
+    --muted: #5a5a5a;
+    --bg: #ffffff;
+    --accent: #107c41;
+    --border: #e6e6e6;
+    --code-bg: #f5f5f5;
+    --flag: #c2610c;
+    --flag-soft: #fdf1e5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    font-size: 0.92em;
+  }
+  pre {
+    background: var(--code-bg);
+    padding: 14px 16px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 16px 0;
+    white-space: pre-wrap;
+  }
+  code { background: var(--code-bg); padding: 2px 5px; border-radius: 3px; }
+  pre code { background: none; padding: 0; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+  }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; }
+  header .logo { font-weight: 700; font-size: 18px; color: var(--fg); }
+  header .logo .x { color: var(--accent); }
+  header nav a { color: var(--muted); margin-left: 22px; font-size: 14px; }
+  header nav a:hover { color: var(--fg); text-decoration: none; }
+
+  main { padding: 48px 0 96px; }
+  main h1 {
+    font-size: 34px;
+    line-height: 1.2;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+  }
+  main .lede { font-size: 19px; color: var(--muted); margin: 0 0 12px; }
+  .eyebrow {
+    text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px;
+    font-weight: 600; color: var(--accent); margin: 0 0 10px;
+  }
+  main h2 {
+    font-size: 22px;
+    margin: 36px 0 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 28px;
+    letter-spacing: -0.01em;
+  }
+  main h2:first-of-type { border-top: 0; padding-top: 0; }
+  main h3 { font-size: 17px; margin: 24px 0 8px; }
+  main ul, main ol { padding-left: 22px; }
+  main li { margin: 8px 0; }
+  main strong { font-weight: 600; }
+  main em { color: var(--muted); }
+
+  .note {
+    background: var(--flag-soft);
+    border: 1px solid #f2d9bf;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 20px 0;
+    font-size: 15px;
+  }
+  .note strong { color: var(--flag); }
+
+  .card-list { list-style: none; padding-left: 0; }
+  .card-list li { margin: 14px 0; }
+  .card-list .q { font-weight: 600; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer a { color: var(--muted); margin-left: 0; }
+  footer .links a { margin-left: 16px; }
+  footer a:hover { color: var(--fg); }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "TechArticle",
+ "headline": "Recalculate Excel formulas without Excel",
+ "description": "A script-saved .xlsx keeps old or empty formula results. Send it to our engine and get every formula recalculated, with no Excel and no key.",
+ "url": "https://xlsx-for-ai.dev/recalculate-excel-formulas-without-excel/",
+ "isPartOf": {
+  "@type": "WebSite",
+  "name": "xlsx-for-ai",
+  "url": "https://xlsx-for-ai.dev/"
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "xlsx-for-ai",
+  "url": "https://xlsx-for-ai.dev/"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Why does my script read None or an old number from a formula cell?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "An .xlsx file stores each formula next to the result from the last time the file was calculated, and a script reads that stored result. A file written by a library such as openpyxl has the formula but no result, so the script reads None. A file whose inputs changed without a recalculation still holds the old result. We checked with openpyxl 3.1.5 on the sample invoice.xlsx: every line total read as None."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I recalculate a workbook without Excel installed?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Send the file to xlsx_read with \"evaluate\": true. The engine recalculates every formula in every sheet and returns the new values, and _meta.recalculated is true. Pass a public link as file_url, or ask xlsx_upload_link for an upload link to send a file from your computer. No key and no sign-in are needed."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can I calculate a formula without a file?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. Send the formulas to xlsx_eval and each one comes back with its result and type. This call needs no key either."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How do I find saved values that are out of date?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Send the file to xlsx_check. It recalculates every formula and lists each cell whose saved value does not match, with the saved number, the recalculated number and the fix. On invoice-stale.xlsx it found all four out-of-date totals."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What can it not recalculate?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The engine covers over 350 Excel functions. A function that fetches live data, such as WEBSERVICE or CUBEVALUE, is not run: the reply names it and says the result was not recalculated. A function it cannot calculate yet shows #UNSUPPORTED! instead of a guessed number. A workbook that uses the 1904 date system cannot be recalculated yet; read it without evaluate to get its saved values."
+   }
+  }
+ ]
+}
+</script>
+<script src="/analytics.js" async></script>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo"><span class="x">x</span>lsx-for-ai</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/developers/">Developers</a>
+      <a href="https://github.com/senoff/xlsx-for-ai" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+<div class="eyebrow">Developers</div>
+<h1>Recalculate Excel formulas without Excel</h1>
+<p class="lede">Send the file to our engine&rsquo;s <code>xlsx_read</code> with <code>&quot;evaluate&quot;: true</code>. Every formula comes back recalculated by Excel&rsquo;s rules, from any language, with no Excel installed and no key. It runs on our servers, so there is nothing to install.</p>
+<h2>What did our engine do with a sample file?</h2>
+<p>The sample <a href="invoice-stale.xlsx"><code>invoice-stale.xlsx</code></a> is an invoice whose toner quantity was changed from 2 to 5 after the last calculation. Its saved totals are still the old ones. Read as saved, line 3 says 96 and the total says 168.21:</p>
+<pre><code>| Row | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| 1 | Item | Qty | Unit price | Line total |
+| 2 | Paper, box | 4 | 12.5 | 50 |
+| 3 | Toner | 5 | 48 | 96 |
+| 4 | Stapler | 1 | 9.75 | 9.75 |
+| 5 |  |  | Subtotal | 155.75 |
+| 6 |  |  | Tax 8% | 12.46 |
+| 7 |  |  | Total | 168.21 |</code></pre>
+<p>The same file read with <code>&quot;evaluate&quot;: true</code>:</p>
+<pre><code>curl -s https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_read \
+  -H 'Content-Type: application/json' \
+  -d '{"file_url":"https://xlsx-for-ai.dev/recalculate-excel-formulas-without-excel/invoice-stale.xlsx","evaluate":true}' | jq -r '.content[0].text'</code></pre>
+<p>The reply, recorded on 1 January 2027 (engine 2.0.0):</p>
+<pre><code>| Row | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| 1 | Item | Qty | Unit price | Line total |
+| 2 | Paper, box | 4 | 12.5 | 50 |
+| 3 | Toner | 5 | 48 | 240 |
+| 4 | Stapler | 1 | 9.75 | 9.75 |
+| 5 |  |  | Subtotal | 299.75 |
+| 6 |  |  | Tax 8% | 23.98 |
+| 7 |  |  | Total | 323.73 |</code></pre>
+<p>Line 3 is now 5 &times; 48 = 240, and the subtotal, tax and total follow it. The reply&rsquo;s <code>_meta.recalculated</code> is true and its <code>_meta.recomputed_cells</code> is 6. The engine changed nothing in the file; it returned the values. Download the samples: <a href="invoice-stale.xlsx">invoice-stale.xlsx</a> (old saved totals) and <a href="invoice.xlsx">invoice.xlsx</a> (formulas with no saved results, as a script writes them).</p>
+<h2>Why does my script read None or an old number from a formula cell?</h2>
+<p>An .xlsx file stores each formula next to the result from the last time the file was calculated, and a script reads that stored result. A file written by a library such as openpyxl has the formula but no result, so the script reads None. A file whose inputs changed without a recalculation still holds the old result. We checked with openpyxl 3.1.5 on the sample <a href="invoice.xlsx"><code>invoice.xlsx</code></a>: every line total read as None.</p>
+<h2>How do I recalculate a workbook without Excel installed?</h2>
+<p>Send the file to <code>xlsx_read</code> with <code>"evaluate": true</code>. The engine recalculates every formula in every sheet and returns the new values, and <code>_meta.recalculated</code> is true. Pass a public link as <code>file_url</code>, or ask <code>xlsx_upload_link</code> for an upload link to send a file from your computer. No key and no sign-in are needed.</p>
+<p>The same call for a file on your computer is in <a href="/developers/#no-key-samples">Try it with no key</a>.</p>
+<h2>Can I calculate a formula without a file?</h2>
+<p>Yes. Send the formulas to <code>xlsx_eval</code> and each one comes back with its result and type. This call needs no key either.</p>
+<pre><code>curl -s https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_eval \
+  -H 'Content-Type: application/json' \
+  -d '{"formulas":["=ROUND(299.75*0.08,2)","=XLOOKUP(\"b\",{\"a\";\"b\"},{10;20})","=TEXT(DATE(2027,1,1),\"dddd\")"]}' | jq -r '.content[0].text'</code></pre><p>The reply, recorded on 1 January 2027:</p><pre><code>3 formulas recomputed. No file was given, so there are no saved values to compare.
+
+## Eval — formula evaluation
+
+No formula returned an error.
+Recomputed 3 formulas; unsupported functions hit: none.
+
+3 expressions evaluated
+
+| Input | Result | Type |
+|---|---|---|
+| `=ROUND(299.75*0.08,2)` | 23.98 | number |
+| `=XLOOKUP("b",{"a";"b"},{10;20})` | 20 | number |
+| `=TEXT(DATE(2027,1,1),"dddd")` | Friday | string |</code></pre>
+<h2>How do I find saved values that are out of date?</h2>
+<p>Send the file to <code>xlsx_check</code>. It recalculates every formula and lists each cell whose saved value does not match, with the saved number, the recalculated number and the fix. On <a href="invoice-stale.xlsx"><code>invoice-stale.xlsx</code></a> it found all four out-of-date totals.</p>
+<pre><code>curl -s https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_check \
+  -H 'Content-Type: application/json' \
+  -d '{"file_url":"https://xlsx-for-ai.dev/recalculate-excel-formulas-without-excel/invoice-stale.xlsx"}' | jq -r '.content[0].text'</code></pre><p>The first lines of the reply, recorded on 1 January 2027:</p><pre><code>4 cells stale: Invoice!D3 cached 96, computes 240; Invoice!D5 cached 155.75, computes 299.75; Invoice!D6 cached 12.46, computes 23.98, ...and 1 more.
+
+- [WARN] Invoice!D3 (stale_cached_value): The value stored in the file (96) does not match the engine's recompute of the formula (240). Cause: the file was saved before an input changed (or the value was typed over), so any read of saved values returns the old 96. → Recalculate the workbook so the stored value matches the formula (it should show 240). Keep the formula; do not overwrite it with a typed number.</code></pre>
+<h2>What can it not recalculate?</h2>
+<p>The engine covers over 350 Excel functions. A function that fetches live data, such as <code>WEBSERVICE</code> or <code>CUBEVALUE</code>, is not run: the reply names it and says the result was not recalculated. A function it cannot calculate yet shows <code>#UNSUPPORTED!</code> instead of a guessed number. A workbook that uses the 1904 date system cannot be recalculated yet; read it without evaluate to get its saved values.</p>
+<h2>Where to go next</h2>
+<p>Every tool, the OpenAPI contract and the no-key rules are on the <a href="/developers/">developers page</a>. In Claude, Cursor or another MCP client, connect <code>https://api.xlsx-for-ai.dev/mcp</code> and ask it to recalculate your workbook.</p>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>&copy; 2026 xlsx-for-ai. All rights reserved.<br>xlsx-for-ai is a product of Fremen Works LLC.</div>
+    <div class="links">
+      <a href="/">Home</a>
+      <a href="/google-sheets/">Google Sheets</a>
+      <a href="/tools/">Tools</a>
+      <a href="/developers/">Developers</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="https://github.com/senoff/xlsx-for-ai" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

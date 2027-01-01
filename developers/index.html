@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Using the raw HTTP API — xlsx-for-ai</title>
-<meta name="description" content="Call every xlsx-for-ai tool over plain HTTP from any language — no SDK. Google sign-in, plans counted in files (Xlsx Pro Free is 500 files a month; Xlsx Pro is $25 a year for 10,000 files a month), the same size limits for everyone. Browse the reference and OpenAPI contract without a key.">
+<title>Spreadsheet API for AI agents — xlsx-for-ai</title>
+<meta name="description" content="A hosted spreadsheet engine any AI agent or app can call over HTTP or MCP: read, check, recalculate and write Excel files. Answers need no key.">
 <meta name="author" content="xlsx-for-ai">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/developers/">
@@ -117,6 +117,7 @@
   footer .links a { margin-left: 16px; }
   footer a:hover { color: var(--fg); }
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I call it from an AI agent?", "acceptedAnswer": {"@type": "Answer", "text": "Add https://api.xlsx-for-ai.dev/mcp to your agent as a remote MCP server, or send POST https://api.xlsx-for-ai.dev/api/v1/tools/<tool> with a JSON body. Give it the file: a link as file_url, a file from your computer through xlsx_upload_link, or a small csv as file_text. Name your agent with the X-XFA-Agent header. Answers need no key. Read the answer in the reply’s content[0].text. A file the tool makes comes back in _meta.file_b64, or as a download link when you send X-XFA-Files: link."}}, {"@type": "Question", "name": "Is there an MCP server for Excel?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add https://api.xlsx-for-ai.dev/mcp as a remote server in any MCP client; there is nothing to install. It is in the Claude connector directory, and Claude Code adds it with one command."}}, {"@type": "Question", "name": "Do I need an API key?", "acceptedAnswer": {"@type": "Answer", "text": "Not for answers. The answer and file-back tools work with no key and no sign-in, on the HTTP API and the MCP address; keyless calls have per-IP limits. Signing in with Google keeps your files, history and plans, and is needed for stored files and outbound sends."}}, {"@type": "Question", "name": "How big a file can it take?", "acceptedAnswer": {"@type": "Answer", "text": "An .xlsx file up to 100 MB and a .csv file up to 200 MB, the same limits for everyone. Big files run on our servers: send one through an upload link, which can resume after a dropped connection."}}]}</script>
 <script src="/analytics.js" async></script>
 </head>
 <body>
@@ -136,9 +137,34 @@
 <main>
 <div class="wrap">
 
-<h1>Using the raw HTTP API.</h1>
-<p class="lede">Every xlsx-for-ai tool is a plain HTTP endpoint you can call from any language &mdash; no SDK, no upload UI.</p>
-<p class="lede">The MCP client is the easy path for Claude, Cursor, and other agents. But if you're integrating directly, the same 56 tools are a versioned HTTP API. You can browse the reference without a key. The answer and file-back tools need no key and no sign-in, on the API and on the connectors; the section below shows how to get a key when you want one.</p>
+<h1>Spreadsheet API for AI agents.</h1>
+<p class="lede">xlsx-for-ai is a hosted spreadsheet engine that any AI agent or app can call over HTTP or MCP, from any language, with nothing to install. It reads, checks, recalculates and writes Excel files on our servers, big files included, and answers need no key.</p>
+<p class="lede">The MCP address is the easy path for Claude, Cursor and other agents. The same 56 tools are a versioned HTTP API, and you can browse its reference without a key.</p>
+<h2 id="call-from-an-agent">How do I call it from an AI agent?</h2>
+<ol>
+<li>Add <code>https://api.xlsx-for-ai.dev/mcp</code> to your agent as a remote MCP server, or send <code>POST https://api.xlsx-for-ai.dev/api/v1/tools/&lt;tool&gt;</code> with a JSON body.</li>
+<li>Give it the file: a link as <code>file_url</code>, a file from your computer through <code>xlsx_upload_link</code>, or a small csv as <code>file_text</code>.</li>
+<li>Name your agent with the <code>X-XFA-Agent</code> header. Answers need no key.</li>
+<li>Read the answer in the reply&rsquo;s <code>content[0].text</code>. A file the tool makes comes back in <code>_meta.file_b64</code>, or as a download link when you send <code>X-XFA-Files: link</code>.</li>
+</ol>
+<h2 id="sample-call">What did our engine answer on a sample file?</h2>
+<p>One keyless call on a public sample workbook, then the engine&rsquo;s reply, unedited. It needs <code>jq</code>.</p>
+<pre><code>curl -fsS --max-time 120 -XPOST https://api.xlsx-for-ai.dev/api/v1/tools/xlsx_list_sheets \
+  -H 'Content-Type: application/json' -H 'X-XFA-Agent: my-agent' \
+  -d '{"file_url":"https://xlsx-for-ai.dev/importable/bulk-upload-shopify-metafields/metafields-apparel-basics.xlsx"}' | jq -r '.content[0].text'</code></pre>
+<pre><code>## Sheets in workbook
+
+| # | Name | Used range | Non-empty cells | Rows | Columns | Visibility |
+|---|---|---|---|---|---|---|
+| 1 | Products | A1:I11 | 99 | 11 | 9 | visible |</code></pre>
+<p>The reply is Markdown an agent can read as it is: one sheet, Products, 11 rows by 9 columns.</p>
+<h2 id="mcp-server">Is there an MCP server for Excel?</h2>
+<p>Yes. Add <code>https://api.xlsx-for-ai.dev/mcp</code> as a remote server in any MCP client; there is nothing to install. It is in the Claude connector directory, and Claude Code adds it with <a href="#claude-code-plugin">one command</a>.</p>
+<h2 id="need-a-key">Do I need an API key?</h2>
+<p>Not for answers. The answer and file-back tools work with <a href="#no-key">no key</a> and no sign-in, on the HTTP API and the MCP address; keyless calls have per-IP limits. Signing in with Google keeps your files, history and plans, and is needed for stored files and outbound sends.</p>
+<h2 id="file-size">How big a file can it take?</h2>
+<p>An .xlsx file up to 100 MB and a .csv file up to 200 MB, the same limits for everyone. Big files run on our servers: send one through an <a href="#resumable-uploads">upload link</a>, which can resume after a dropped connection.</p>
+
 <h2 id="no-key">No key needed</h2>
 <p><strong>Answers are free. Sign in to take the file with you.</strong> Agents can call the API with no key; a key keeps your files, history and plans.</p>
 <p>Any agent can call <code>POST /api/v1/tools/&lt;tool&gt;</code> and the MCP addresses (<code>/mcp</code>, <code>/mcp/claude</code>) with no key and no sign-in, for the answer and file-back tools. Name your agent with the <code>X-XFA-Agent</code> header (up to 64 characters of letters, digits, space, <code>.</code>, <code>_</code> and <code>-</code>; never a secret). With no header the first <code>User-Agent</code> token names it, else it is <code>anonymous</code>. The API returns a produced file inline as <code>_meta.file_b64</code>. To get a download link instead, send the header <code>X-XFA-Files: link</code> to <code>/api/v1/tools/&lt;tool&gt;</code>: <code>_meta</code> then has <code>download_url</code>, <code>download_expires_at</code>, <code>file_handle</code>, <code>file_name</code>, <code>size_bytes</code> and <code>sha256</code>, and <code>file_b64</code> is left out. The handle works in your next call. With <code>X-XFA-Privacy: strict</code> the file is kept for 60 seconds.</p>

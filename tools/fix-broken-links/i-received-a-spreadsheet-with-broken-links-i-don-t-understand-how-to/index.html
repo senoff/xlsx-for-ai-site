@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>I received a spreadsheet with broken links I don&#x27;t understand — how to clean it up | xlsx-for-ai</title>
-<meta name="description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="description" content="The sender’s file reads numbers from a file you do not have. Choose Don’t Update when Excel asks, then either ask the sender for that file or turn the…">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="I received a spreadsheet with broken links I don&#x27;t understand — how to clean it up | xlsx-for-ai">
-<meta property="og:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta property="og:description" content="The sender’s file reads numbers from a file you do not have. Choose Don’t Update when Excel asks, then either ask the sender for that file or turn the…">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/fix-broken-links/i-received-a-spreadsheet-with-broken-links-i-don-t-understand-how-to/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="I received a spreadsheet with broken links I don&#x27;t understand — how to clean it up | xlsx-for-ai">
-<meta name="twitter:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="twitter:description" content="The sender’s file reads numbers from a file you do not have. Choose Don’t Update when Excel asks, then either ask the sender for that file or turn the…">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/fix-broken-links/i-received-a-spreadsheet-with-broken-links-i-don-t-understand-how-to/">
@@ -26,12 +26,31 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "I received a spreadsheet with broken links I don't understand \u2014 how to clean it up",
-      "acceptedAnswer": { "@type": "Answer", "text": "There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done." }
+  {
+    "@type": "Question",
+    "name": "Are the numbers I see correct?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "They are what the sender’s Excel last saved. They may be out of date, and only the source file can tell you."
     }
-  ],
+  },
+  {
+    "@type": "Question",
+    "name": "What should I ask the sender for?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The file the report names, or a copy of their workbook with the links already turned into values."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Can I send it on as it is?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "You can, but the next person gets the same prompt. Turn the links into values first, then check names and formatting rules."
+    }
+  }
+],
   "url": "https://xlsx-for-ai.dev/tools/fix-broken-links/i-received-a-spreadsheet-with-broken-links-i-don-t-understand-how-to/",
   "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
 }
@@ -71,7 +90,7 @@
   <div class="hero">
     <div class="eyebrow">Step by step</div>
     <h1>I received a spreadsheet with broken links I don&#x27;t understand — how to clean it up</h1>
-    <p class="lede">Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to start.</p>
+    <p class="lede">The sender’s file reads numbers from a file you do not have. Choose Don’t Update when Excel asks, then either ask the sender for that file or turn the linked cells into the values they last saved.</p>
   </div>
 
   <div class="tool">
@@ -84,10 +103,21 @@
 
   <div class="prose">
 
-    <h2>The short version</h2>
-    <p>There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done.</p>
-    <h2>Do it with your agent</h2>
-    <p>Once you've done it once, your agent can do it every time from a plain instruction — see the box at the top and the workflow below.</p>
+    <h2>What did our engine do with a sample file?</h2>
+    <p>We ran our engine’s broken-link fix (the one behind the box above) on 28 December 2026 on a small sample workbook we made: two linked cells, one of them saved with no value.</p>
+    <pre><code>Cell  Formula before     In the copy
+B2    =[1]Plan!B2        48200
+B3    =[1]Plan!B3        left as it was (no saved value)</code></pre>
+    <p>The engine’s own report, word for word:</p>
+    <pre><code>linked cells turned into saved values: 1. Left as they were, because a saved value is missing: 1 (Main!B3). They get their numbers from Budget 2026.xlsx, which should be in the same folder as this workbook. Put that file back there, or in Excel choose Data &gt; Workbook Links &gt; More Commands (...) &gt; Change source to point to where it is now. Then check that these cells show the right values, save, and send it again.
+source_deleted_freeze: xl/worksheets/sheet1.xml: B2: formula → cached value</code></pre>
+    <h2>Are the numbers I see correct?</h2>
+    <p>They are what the sender’s Excel last saved. They may be out of date, and only the source file can tell you.</p>
+    <h2>What should I ask the sender for?</h2>
+    <p>The file the report names, or a copy of their workbook with the links already turned into values.</p>
+    <h2>Can I send it on as it is?</h2>
+    <p>You can, but the next person gets the same prompt. Turn the links into values first, then check names and formatting rules.</p>
+    <p>To do this with your own .xlsx file, use the box at the top of this page or the <a href="/tools/fix-broken-links/">Fix broken links tool</a>.</p>
 
   </div>
 
@@ -120,7 +150,7 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent find and repair broken links automatically</h2>
-  <p>In a pipeline that hands workbooks between systems, your agent can inventory every external reference and repair the broken ones — freezing, redirecting, or fully dereferencing them — so a moved source file never silently breaks a report.</p>
+  <p>In a pipeline that hands workbooks between systems, your agent can list the cells that read from other files, turn them into their last saved values or point them at a new file, and report the cells it left.</p>
   <div class="xfa-mcp-fn">
 
     <p class="xfa-mcp-fn-label">The tools this page runs</p>

@@ -31,7 +31,8 @@
   function basename(p) {
     var s = String(p || "").replace(/^file:\/\//, "").replace(/[?#].*$/, "");
     var parts = s.split(/[\\/]/);
-    return parts[parts.length - 1] || s || "another workbook";
+    var name = parts[parts.length - 1] || s || "another workbook";
+    try { return decodeURIComponent(name); } catch (_) { return name; }
   }
 
   // A reference is broken (worth freezing) when the diagnose scan could not
@@ -42,7 +43,7 @@
 
   var MAX_SHOWN = 60;
 
-  function findingFor(ref) {
+  function findingFor(ref, allFrozen) {
     var src = basename(ref.source_path);
     var consumers = Array.isArray(ref.consumer_locations) ? ref.consumer_locations : [];
     var cells = consumers.filter(function (c) { return c && c.cell_ref; }).map(function (c) {
@@ -51,6 +52,15 @@
     var shownCells = cells.slice(0, 6).join(", ") + (cells.length > 6 ? ", …" : "");
     var cached = ref.cached_value != null && ref.cached_value !== ""
       ? String(ref.cached_value) : null;
+
+    if (!cells.length) {
+      return { cell: src, token: "broken link", attn: true,
+        why: ["This workbook carries a link to ", { code: src }, ". No cell formula uses it, so no cell was changed."] };
+    }
+    if (!allFrozen) {
+      return { cell: src, token: "broken link", attn: true,
+        why: ["These cells take values from ", { code: src }, ": ", { code: shownCells }, ". What was turned into a value and what was left is listed below."] };
+    }
 
     var why = ["This workbook pulled values from ", { code: src },
       ", which can’t be found — so those cells were stuck on the last value Excel saved"];
@@ -77,6 +87,18 @@
     return actions.filter(function (a) {
       return /formula\s*(?:→|->)\s*cached value/.test(String(a)) && /:\s*[A-Za-z]+\d+:/.test(String(a));
     }).length;
+  }
+
+  // The server’s own lines about cells it did not change (XLS-12738 wording), without the operation prefix.
+  function leftNotes(actions) {
+    return (Array.isArray(actions) ? actions : []).map(String).filter(function (a) {
+      return !/formula\s*(?:→|->)\s*cached value/.test(a);
+    }).map(function (a) {
+      a = a.replace(/^[a-z_]+: /, "");
+      return /^complex ref /.test(a)
+        ? "One link covers a large range or a formula we do not turn into a value, so its cells were left as they were."
+        : a;
+    });
   }
 
   function process(fileB64, api) {
@@ -132,7 +154,8 @@
         var repaired = typeof cm.file_b64 === "string" ? cm.file_b64 : null;
         var notFrozen = brokenConsumers - frozen;
 
-        var findings = broken.slice(0, MAX_SHOWN).map(findingFor);
+        var notes = leftNotes(cm.cure_actions_taken);
+        var findings = broken.slice(0, MAX_SHOWN).map(function (r) { return findingFor(r, notFrozen <= 0); });
         if (broken.length > MAX_SHOWN) {
           findings.push({
             cell: "…and more", token: "+" + (broken.length - MAX_SHOWN), silent: true, attn: false,
@@ -149,27 +172,24 @@
         }
 
         var did = [
-          ["Found ", { b: String(broken.length) + (broken.length === 1 ? " broken link" : " broken links") },
-           " to other workbooks and froze the affected cells to the ", { b: "last value Excel saved" },
-           " — the numbers stay put instead of showing a broken link."],
+          ["Found ", { b: String(broken.length) + (broken.length === 1 ? " broken link" : " broken links") }, " to other workbooks."],
         ];
-        if (notFrozen > 0) {
-          did.push(["Left " + notFrozen + (notFrozen === 1 ? " cell" : " cells") +
-            " untouched because the reference was too complex to freeze safely (a large range or a dynamic formula) — better to leave it than to guess."]);
+        if (frozen > 0) {
+          did.push(["Turned " + frozen + (frozen === 1 ? " cell" : " cells") + " into the ", { b: "last value Excel saved" }, "."]);
         }
+        notes.forEach(function (n) { did.push([n]); });
 
         var vm = {
           summary: summary,
           heading: frozen > 0
             ? "Froze the broken links to their last saved values"
-            : "Found broken links, but they were too complex to freeze safely",
+            : "We left your cells as they were",
           findings: findings,
           ledger: {
             did: did,
             kept: [
               "Didn’t change your original file — the fix is a separate copy you download below.",
-              "Froze each broken link to its last saved value; those cells will no longer try to auto-update from the missing file.",
-            ],
+            ].concat(frozen > 0 ? ["Cells turned into saved values will no longer auto-update from the missing file."] : []),
           },
         };
         if (frozen > 0 && repaired) {
@@ -177,7 +197,7 @@
           vm.download = { file_b64: repaired, filename: base + ".repaired.xlsx",
             mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
         } else {
-          vm.empty = "The broken links here point at large ranges or dynamic formulas that can’t be frozen to a single value without risking wrong results, so we left the file unchanged rather than guess.";
+          vm.empty = notes.join(" ") || "No cell formula uses the link, so there was nothing to change. Excel may still list it.";
         }
         return vm;
       });

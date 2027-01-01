@@ -26,6 +26,12 @@ const IDLE = "60 min after last request, 24 h max";
 
 // XLS-12920: [page, old wording (gone from EVERY page), new wording (present on that page)].
 const TABLE = [
+  // XLS-13353: claims that were not true.
+  ["privacy/index.html", "encrypted storage at rest", "encrypted database backups"],
+  ["privacy/index.html", "we do not collect personally identifiable information",
+    "we do hold some personal data. When you sign in we keep your email address"],
+  ["privacy/index.html", "The client_id UUID is not linked to any natural person",
+    "A client_id created without signing in is a random identifier with no name or email address attached"],
   ["privacy/index.html",
     "A file is held until its upload handle or download link expires (60 minutes; an edit session up to 4 hours).", SENTENCE],
   ["privacy/index.html",

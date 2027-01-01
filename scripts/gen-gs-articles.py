@@ -158,7 +158,7 @@ FOOTER = """<footer>
   </div>
 </footer>"""
 
-# CSP identical to developers/ (script-src 'self' for /copy.js; no frames/connect beyond self)
+# CSP identical to developers/ (script-src 'self' for /copy.js)
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; "
        "frame-ancestors 'none'; object-src 'none'")

@@ -25,12 +25,20 @@
  *      only sentences about the visitor's file count. Applies to the page HTML
  *      and to every local script it loads.
  *
+ *   5. Page information (XLS-13931) — an indexable page (not a redirect stub,
+ *      not noindex) has exactly one non-blank meta description; no page's <head>
+ *      ends early, has two canonicals or holds JSON-LD that does not parse.
+ *   6. Duplicate descriptions (XLS-13931) — no two indexable pages share one,
+ *      except those listed in known-duplicate-descriptions.json. An entry that
+ *      is no longer true is an error, so the list only shrinks.
+ *
  * Sitemap freshness is asserted by the workflow (regenerate + `git diff
  * --exit-code sitemap.xml`), not here, because gen-sitemap.mjs already owns that
  * logic and re-implementing it would be a second answer that can drift.
  *
  * Usage:  node scripts/validate-site.mjs            # validate the whole tree
  *         node scripts/validate-site.mjs --selftest # prove every check reddens
+ *         node scripts/validate-site.mjs --prune-known # drop stale known duplicates (never adds)
  *
  * Exit 0 = clean · 1 = validation error(s) found · 2 = the runner itself failed
  * (bad args, no pages found — never a silent green).
@@ -55,6 +63,7 @@ const ROOT = resolve(join(dirname(fileURLToPath(import.meta.url)), ".."));
 // index.html the sitemap lists, so they are NOT skipped here. (.git/.github are
 // already excluded by the leading-dot rule in findHtml; test/ holds no pages.)
 const SKIP_DIRS = new Set(["node_modules", "scripts", "test"]);
+const KNOWN = join(ROOT, "scripts", "known-duplicate-descriptions.json");
 
 // ---------------------------------------------------------------------------
 // Tree walk — every index.html plus any top-level *.html (index, privacy, etc.)
@@ -293,6 +302,119 @@ function checkRetentionWording(rawHtml, pageFile, errs, root = ROOT) {
 }
 
 // ---------------------------------------------------------------------------
+// CHECK 5 — page information (XLS-13931)
+// ---------------------------------------------------------------------------
+const HEAD_ELEMENTS = new Set(["title", "meta", "link", "script", "style", "base", "noscript", "template"]);
+// A whole tag, quoted values included, so a "<" or ">" inside a value is not markup.
+const ANY_TAG = /<\/?([a-z][\w-]*)(?:"[^"]*"|'[^']*'|[^"'<>])*>/gi;
+
+// Each value is read to its own closing quote, so an apostrophe does not cut it short.
+function tagAttrs(tag) {
+  const attrs = {};
+  for (const m of tag.replace(/^<[\w-]+/, "").matchAll(/([^\s"'<>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g))
+    attrs[m[1].toLowerCase()] ??= m[2] ?? m[3] ?? m[4] ?? "";
+  return attrs;
+}
+
+function tagsNamed(html, name) {
+  return [...html.matchAll(ANY_TAG)]
+    .filter((m) => m[0][1] !== "/" && m[1].toLowerCase() === name)
+    .map((m) => tagAttrs(m[0]));
+}
+
+const NAMED_ENTITIES = { amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", nbsp: " " };
+function decodeText(text) {
+  return text
+    .replace(/&(#x[0-9a-f]+|#\d+|amp|quot|apos|lt|gt|nbsp);/gi, (whole, e) => {
+      if (e[0] !== "#") return NAMED_ENTITIES[e.toLowerCase()];
+      const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+      return n <= 0x10ffff ? String.fromCodePoint(n) : whole;
+    })
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// Returns the page's description when it is indexable and has exactly one, else null.
+function checkPageInfo(rawHtml, errs) {
+  const clean = stripNoise(rawHtml);
+  // The bodies of these may hold anything without ending the head.
+  const head = headSection(clean).replace(/(<(title|noscript|template)\b[^>]*>)[\s\S]*?(<\/\2>)/gi, "$1$3");
+
+  const stray = [...head.matchAll(ANY_TAG)].find((m) => m[0][1] !== "/" && !HEAD_ELEMENTS.has(m[1].toLowerCase()));
+  const text = head.replace(ANY_TAG, "").trim();
+  if (stray) errs.push(`<head> ends early at ${stray[0].slice(0, 60)}`);
+  else if (text) errs.push(`<head> ends early at the text "${text.slice(0, 60)}"`);
+
+  const canonicals = tagsNamed(head, "link").filter((a) => (a.rel || "").toLowerCase() === "canonical").length;
+  if (canonicals > 1) errs.push(`expected at most 1 canonical link, found ${canonicals}`);
+
+  // From the raw page: stripNoise drops script bodies.
+  for (const m of rawHtml.replace(/<!--[\s\S]*?-->/g, "").matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    if ((tagAttrs(m[1]).type || "").toLowerCase() !== "application/ld+json") continue;
+    try { JSON.parse(m[2].trim()); } catch (e) { errs.push(`JSON-LD does not parse: ${e.message}`); }
+  }
+
+  if (isRedirectStub(clean)) return null;
+  if (tagsNamed(clean, "meta").some((a) => (a.name || "").toLowerCase() === "robots" && /noindex/i.test(a.content || ""))) return null;
+  const descriptions = tagsNamed(head, "meta").filter((a) => (a.name || "").toLowerCase() === "description");
+  if (descriptions.length === 0) { errs.push("no meta description in <head>"); return null; }
+  if (descriptions.length > 1) { errs.push(`expected 1 meta description, found ${descriptions.length} meta descriptions`); return null; }
+  const description = decodeText(descriptions[0].content || "");
+  if (!description) { errs.push("blank meta description"); return null; }
+  return description;
+}
+
+// ---------------------------------------------------------------------------
+// CHECK 6 — duplicate descriptions (XLS-13931)
+// ---------------------------------------------------------------------------
+// byText: description -> URLs of the indexable pages that have it. known: the same
+// shape, the duplicates that existed when the check landed.
+function checkDuplicates(byText, known) {
+  const pageErrors = new Map();
+  for (const [text, urls] of byText) {
+    if (urls.length < 2) continue;
+    const listed = new Set(Object.hasOwn(known, text) ? known[text] : []);
+    const unlisted = urls.filter((u) => !listed.has(u));
+    if (!unlisted.length) continue;
+    const some = (list) => list.slice(0, 3).join(", ") + (list.length > 3 ? ` and ${list.length - 3} more` : "");
+    for (const url of urls)
+      pageErrors.set(url, `duplicate description, also on ${some(urls.filter((u) => u !== url))} (not listed as known: ${some(unlisted)})`);
+  }
+  const stale = [];
+  for (const [text, urls] of Object.entries(known)) {
+    const now = byText.get(text) || [];
+    for (const url of urls) if (now.length < 2 || !now.includes(url)) stale.push({ text, url });
+  }
+  return { pageErrors, stale };
+}
+
+// A missing list is an empty one; a list that cannot be read is never a green.
+function readKnown(file) {
+  if (!existsSync(file)) return {};
+  try {
+    const known = JSON.parse(readFileSync(file, "utf8"));
+    if (!known || Array.isArray(known) || typeof known !== "object" || !Object.values(known).every(Array.isArray))
+      throw new Error('expected {"description": ["/url/", ...]}');
+    return known;
+  } catch (e) {
+    console.error(`validate-site: cannot read ${relative(ROOT, file)}: ${e.message}`);
+    process.exit(2);
+  }
+}
+
+function writeKnown(file, known, stale) {
+  const gone = new Set(stale.map(({ text, url }) => JSON.stringify([text, url])));
+  const kept = Object.keys(known).sort()
+    .map((text) => [text, [...new Set(known[text])].filter((url) => !gone.has(JSON.stringify([text, url]))).sort()])
+    .filter(([, urls]) => urls.length);
+  writeFileSync(file, JSON.stringify(Object.fromEntries(kept), null, 2) + "\n");
+}
+
+function pageUrl(file) {
+  return "/" + relative(ROOT, file).split(sep).join("/").replace(/(^|\/)index\.html$/, "$1");
+}
+
+// ---------------------------------------------------------------------------
 // Driver
 // ---------------------------------------------------------------------------
 function validateFile(file) {
@@ -306,26 +428,45 @@ function validateFile(file) {
   checkStructure(clean, errs);
   checkLinks(clean, file, errs);
   checkRetentionWording(html, file, errs);
-  return errs;
+  const description = checkPageInfo(html, errs);
+  return { errs, description };
 }
 
-function runAll() {
+function runAll({ prune = false } = {}) {
   const files = findHtml(ROOT);
   if (files.length === 0) {
     console.error("validate-site: no .html pages found — refusing to report a green.");
     process.exit(2);
   }
+  const pages = files.map((file) => ({ file, url: pageUrl(file), ...validateFile(file) }));
+  const byText = new Map();
+  for (const { url, description } of pages) {
+    if (description === null) continue;
+    if (!byText.has(description)) byText.set(description, []);
+    byText.get(description).push(url);
+  }
+  let known = readKnown(KNOWN);
+  if (prune) {
+    writeKnown(KNOWN, known, checkDuplicates(byText, known).stale);
+    known = readKnown(KNOWN);
+  }
+  const { pageErrors, stale } = checkDuplicates(byText, known);
   let bad = 0;
-  for (const f of files) {
-    const errs = validateFile(f);
+  for (const { file, url, errs } of pages) {
+    if (pageErrors.has(url)) errs.push(pageErrors.get(url));
     if (errs.length) {
       bad++;
-      console.error(`\n✗ ${relative(ROOT, f)}`);
+      console.error(`\n✗ ${relative(ROOT, file)}`);
       for (const e of errs) console.error(`    - ${e}`);
     }
   }
+  if (stale.length) {
+    console.error(`\n✗ ${relative(ROOT, KNOWN)}`);
+    for (const { text, url } of stale) console.error(`    - stale entry ${url} for "${text.slice(0, 60)}"`);
+    console.error("    run `node scripts/validate-site.mjs --prune-known` and commit the list");
+  }
   console.log(`\nvalidate-site: ${files.length} page(s) scanned, ${bad} with errors.`);
-  process.exit(bad ? 1 : 0);
+  process.exit(bad || stale.length ? 1 : 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -530,10 +671,38 @@ function selftest() {
     ["canonical outside <head> reddens",
       (h) => h.replace("</body>", '<link rel="canonical" href="sub/"></body>'), 1],
   ];
+  // XLS-13931: these run on a page with a description of their own; `good` has none.
+  const described = good.replace("</head>", '<meta name="description" content="A page."></head>');
+  const inHead = (tag) => () => described.replace("</head>", `${tag}</head>`);
+  const info = (fn) => () => { const errs = []; checkPageInfo(fn(), errs); return errs; };
+  const ld = (body) => inHead(`<script type="application/ld+json">${body}</script>`);
+  const canonical = '<link rel="canonical" href="sub/">';
+  const listedText = (urls, known) => () => {
+    const { pageErrors, stale } = checkDuplicates(new Map([["Same.", urls]]), known);
+    return [...pageErrors.values(), ...stale];
+  };
+  const both = { "Same.": ["/a/", "/b/"] };
+  const infoCases = [
+    ["page info: one description is clean", info(() => described), 0],
+    ["page info: no description reddens", info(() => good), 1],
+    ["page info: blank description reddens", info(() => described.replace('content="A page."', 'content=" "')), 1],
+    ["page info: a <div> in <head> reddens", info(inHead("<div></div>")), 1],
+    ["page info: a <noscript> image in <head> is clean", info(inHead('<noscript><img src="x"></noscript>')), 0],
+    ["page info: one canonical is clean", info(inHead(canonical)), 0],
+    ["page info: two canonicals redden", info(inHead(canonical + canonical)), 1],
+    ["page info: JSON-LD that parses is clean", info(ld('{"a":1}')), 0],
+    ["page info: JSON-LD that does not parse reddens", info(ld('{"a":1,}')), 1],
+    ["duplicates: an unlisted pair reddens", listedText(["/a/", "/b/"], {}), 1],
+    ["duplicates: a listed pair is clean", listedText(["/a/", "/b/"], both), 0],
+    ["duplicates: a third page with a listed text reddens", listedText(["/a/", "/b/", "/c/"], both), 1],
+    ["duplicates: a stale URL reddens", listedText(["/a/", "/b/"], { "Same.": ["/a/", "/b/", "/gone/"] }), 1],
+    ["duplicates: a group down to one page reddens", listedText(["/a/"], both), 1],
+  ];
   let proven = 0, vacuous = 0, wrong = 0;
   try {
-    for (const [name, fn, wantAtLeast] of cases) {
-      const n = mutate(fn).length;
+    const runs = [...cases.map(([name, fn, want]) => [name, () => mutate(fn), want]), ...infoCases];
+    for (const [name, errors, wantAtLeast] of runs) {
+      const n = errors().length;
       if (wantAtLeast === 0) {
         if (n === 0) { proven++; console.log(`  ✓ ${name}: clean as expected`); }
         else { wrong++; console.error(`  ✗ ${name}: expected clean, got ${n} error(s)`); }
@@ -551,5 +720,6 @@ function selftest() {
 
 const arg = process.argv[2];
 if (arg === "--selftest") selftest();
+else if (arg === "--prune-known") runAll({ prune: true });
 else if (arg && arg !== "") { console.error(`validate-site: unknown arg "${arg}"`); process.exit(2); }
 else runAll();

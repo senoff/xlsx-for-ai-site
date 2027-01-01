@@ -392,6 +392,7 @@ claude mcp add xfa -- xlsx-for-ai-mcp</code></pre>
 <p>Collections. In <code>shopify_store_ops</code>, collections_write_step turns a planned collection into the Shopify call you send yourself.</p>
 <p>Pages publish rules. For <code>pages</code>, a row with <code>Published</code> <code>true</code> and a <code>Published At</code> that is not an ISO-8601 time with <code>Z</code> or an offset cannot be imported, and <code>publishNotes</code> lists that row and each row whose <code>Published At</code> is ignored.</p>
 <p>Store writes. In <code>shopify_store_ops</code>, inventory_write_step turns planned stock levels into Shopify calls you send yourself. In <code>shopify_store_ops</code>, url_redirects_write_step turns a planned redirect into the Shopify call you send yourself. In <code>shopify_store_ops</code>, pages_write_step turns a planned page into the Shopify call you send yourself.</p>
+<p>products_write_result answers halt-all for a 401 or 403, whatever the body.</p>
 
 <h3>REST API</h3>
 <p>Send <code>POST /api/v1/tools/&lt;name&gt;</code> with the file as <code>file_url</code> (a link), <code>file_handle</code> (from <code>xlsx_upload_link</code>), or <code>file_text</code> with <code>file_name</code> (a small csv, tsv or json file). Produced bytes come back as <code>_meta.file_b64</code>, and there is a download link when the call has a key. With the header <code>X-XFA-Files: link</code>, with or without a key, the reply has the download link and no <code>file_b64</code>.</p>

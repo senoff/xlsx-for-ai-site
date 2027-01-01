@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>&quot;This workbook contains links to other data sources&quot; — how to find where the link is | xlsx-for-ai</title>
-<meta name="description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta name="description" content="Press Ctrl+F, search the whole workbook for .xl in formulas, and then check Name Manager, conditional formatting, data validation and charts. A link hides…">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="&quot;This workbook contains links to other data sources&quot; — how to find where the link is | xlsx-for-ai">
-<meta property="og:description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta property="og:description" content="Press Ctrl+F, search the whole workbook for .xl in formulas, and then check Name Manager, conditional formatting, data validation and charts. A link hides…">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/fix-broken-links/this-workbook-contains-links-to-other-data-sources-how-to-find-where/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="&quot;This workbook contains links to other data sources&quot; — how to find where the link is | xlsx-for-ai">
-<meta name="twitter:description" content="Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading">
+<meta name="twitter:description" content="Press Ctrl+F, search the whole workbook for .xl in formulas, and then check Name Manager, conditional formatting, data validation and charts. A link hides…">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/fix-broken-links/this-workbook-contains-links-to-other-data-sources-how-to-find-where/">
@@ -26,12 +26,31 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "\"This workbook contains links to other data sources\" \u2014 how to find where the link is",
-      "acceptedAnswer": { "@type": "Answer", "text": "This error points at a specific problem in the file, not at your account \u2014 which means it's something you can fix and re-upload." }
+  {
+    "@type": "Question",
+    "name": "How do I search every sheet at once?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Ctrl+F, Options, set Within to Workbook and Look in to Formulas, type .xl, then Find All."
     }
-  ],
+  },
+  {
+    "@type": "Question",
+    "name": "Where do links hide besides cells?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Named ranges, objects, charts, conditional formatting and validation rules. Microsoft gives separate steps for several of these: Manage workbook links."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Which tool lists the linked cells for me?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The Fix broken links tool names each linked file and the cells that use it. The box on the page does not show named ranges, rules or charts, so check those by hand."
+    }
+  }
+],
   "url": "https://xlsx-for-ai.dev/tools/fix-broken-links/this-workbook-contains-links-to-other-data-sources-how-to-find-where/",
   "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
 }
@@ -71,7 +90,7 @@
   <div class="hero">
     <div class="eyebrow">The exact error, explained</div>
     <h1>&quot;This workbook contains links to other data sources&quot; — how to find where the link is</h1>
-    <p class="lede">Seeing this message? It&#x27;s more specific than it looks — and usually a quick fix. Drop your file in below and it&#x27;ll be checked for you, no reading required.</p>
+    <p class="lede">Press Ctrl+F, search the whole workbook for <code>.xl</code> in formulas, and then check Name Manager, conditional formatting, data validation and charts. A link hides in any of those.</p>
   </div>
 
   <div class="tool">
@@ -84,12 +103,25 @@
 
   <div class="prose">
 
-    <h2>What this message means</h2>
-    <p>This error points at a specific problem in the file, not at your account — which means it's something you can fix and re-upload.</p>
-    <h2>Why it happens</h2>
-    <p>Most often this comes from how the spreadsheet was saved or edited — a stray character, a wrong delimiter, a column that got renamed or dropped, or a value in the wrong format.</p>
-    <h2>How to fix it</h2>
-    <p>You can hunt for it by hand, but the fastest path is to let the tool at the top of this page read the file and point straight at the offending rows or cells — then hand it to your agent to correct in one pass.</p>
+    <h2>What did our engine do with a sample file?</h2>
+    <p>We ran our engine’s broken-link fix (the one behind the box above) on 28 December 2026 on a small sample workbook we made: one source file used in three cells, a named range, a formatting rule and a validation list.</p>
+    <p>The check listed the link and its three cells:</p>
+    <pre><code>Budget 2026.xlsx
+  Main!B2  [1]Plan!B2
+  Main!B3  [1]Plan!B3
+  Main!B4  [1]Plan!B4</code></pre>
+    <p>It also listed the named range, in a separate list of names:</p>
+    <pre><code>{"name":"TravelBudget","scope":"wb","formula":"[1]Plan!$B$4","current_status":"broken_unknown"}</code></pre>
+    <p>It did not list the formatting rule or the validation list. We found those by opening the file’s parts:</p>
+    <pre><code>Conditional formatting:     B2&gt;[1]Plan!$B$2
+Data validation list:       [1]Plan!$A$2:$A$4</code></pre>
+    <h2>How do I search every sheet at once?</h2>
+    <p>Ctrl+F, Options, set Within to Workbook and Look in to Formulas, type <code>.xl</code>, then Find All.</p>
+    <h2>Where do links hide besides cells?</h2>
+    <p>Named ranges, objects, charts, conditional formatting and validation rules. Microsoft gives separate steps for several of these: <a href="https://support.microsoft.com/en-us/office/manage-workbook-links-fcbf4576-3aab-4029-ba25-54313a532ff1" rel="noopener">Manage workbook links</a>.</p>
+    <h2>Which tool lists the linked cells for me?</h2>
+    <p>The <a href="/tools/fix-broken-links/">Fix broken links tool</a> names each linked file and the cells that use it. The box on the page does not show named ranges, rules or charts, so check those by hand.</p>
+    <p>To do this with your own .xlsx file, use the box at the top of this page or the <a href="/tools/fix-broken-links/">Fix broken links tool</a>.</p>
 
   </div>
 
@@ -122,7 +154,7 @@
 
 <div class="xfa-mcp-copy" hidden>
   <h2>Let your agent find and repair broken links automatically</h2>
-  <p>In a pipeline that hands workbooks between systems, your agent can inventory every external reference and repair the broken ones — freezing, redirecting, or fully dereferencing them — so a moved source file never silently breaks a report.</p>
+  <p>In a pipeline that hands workbooks between systems, your agent can list the cells that read from other files, turn them into their last saved values or point them at a new file, and report the cells it left.</p>
   <div class="xfa-mcp-fn">
 
     <p class="xfa-mcp-fn-label">The tools this page runs</p>

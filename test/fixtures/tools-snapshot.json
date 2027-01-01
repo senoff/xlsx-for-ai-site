@@ -1,5 +1,5 @@
 {
- "_made_by": "curl -s https://api.xlsx-for-ai.dev/api/v1/openapi.json (public-stable contract) and https://api.xlsx-for-ai.dev/openapi.json (complete set); tool = last path segment of each /api/v1/tools/<name> path. Snapshot 2026-12-12. Refresh by rerunning and replacing both lists.",
+ "_made_by": "curl -s https://api.xlsx-for-ai.dev/api/v1/openapi.json (public-stable contract) and https://api.xlsx-for-ai.dev/openapi.json (complete set); tool = last path segment of each /api/v1/tools/<name> path. Snapshot 2026-12-31. Refresh by rerunning and replacing both lists.",
  "public": [
   "csv_check",
   "xlsx_aggregate",
@@ -153,6 +153,13 @@
   "xlsx_verify_receipt",
   "xlsx_verify_stamp",
   "xlsx_workbook_views",
-  "xlsx_write"
+  "xlsx_write",
+  "shopify_dropbox_connect",
+  "shopify_google_connect",
+  "shopify_identity_keys",
+  "shopify_import_receipt",
+  "shopify_read_source_store",
+  "shopify_store_ops",
+  "xlsx_write_rows"
  ]
 }

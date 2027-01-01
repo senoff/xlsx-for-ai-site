@@ -1,0 +1,8 @@
+# Pages merged into a hub. GitHub Pages cannot send a 301: each old address holds an
+# instant meta refresh page, which Google reads as a permanent redirect.
+# 2026-12-28 XLS-13520, merge batch 1 (summarize). Keep until at least 2028-01-31.
+/tools/summarize/add-up-a-column-in-excel-how-to-get-the-total-without-a-formula/ /tools/summarize/
+/tools/summarize/count-blank-empty-cells-in-a-column-find-missing-data/ /tools/summarize/
+/tools/summarize/count-unique-values-in-a-column-how-many-different-things-are-there/ /tools/summarize/
+/tools/summarize/find-the-highest-and-lowest-value-in-a-column-max-and-min/ /tools/summarize/
+/tools/summarize/count-how-many-rows-entries-are-in-a-spreadsheet/ /tools/summarize/

@@ -1,0 +1,14 @@
+3 formulas recomputed. No file was given, so there are no saved values to compare.
+
+## Eval — formula evaluation
+
+No formula returned an error.
+Recomputed 3 formulas; unsupported functions hit: none.
+
+3 expressions evaluated
+
+| Input | Result | Type |
+|---|---|---|
+| `=ROUND(299.75*0.08,2)` | 23.98 | number |
+| `=XLOOKUP("b",{"a";"b"},{10;20})` | 20 | number |
+| `=TEXT(DATE(2027,1,1),"dddd")` | Friday | string |

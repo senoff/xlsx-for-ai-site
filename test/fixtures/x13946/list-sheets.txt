@@ -1,0 +1,5 @@
+## Sheets in workbook
+
+| # | Name | Used range | Non-empty cells | Rows | Columns | Visibility |
+|---|---|---|---|---|---|---|
+| 1 | Products | A1:I11 | 99 | 11 | 9 | visible |

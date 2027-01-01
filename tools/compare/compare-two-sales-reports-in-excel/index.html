@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Compare two sales reports in Excel | xlsx-for-ai</title>
-<meta name="description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="description" content="If both reports have the same layout, compare them cell by cell: each number that changed comes back with its old and new value, and nothing else.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Compare two sales reports in Excel | xlsx-for-ai">
-<meta property="og:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta property="og:description" content="If both reports have the same layout, compare them cell by cell: each number that changed comes back with its old and new value, and nothing else.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/compare/compare-two-sales-reports-in-excel/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Compare two sales reports in Excel | xlsx-for-ai">
-<meta name="twitter:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="twitter:description" content="If both reports have the same layout, compare them cell by cell: each number that changed comes back with its old and new value, and nothing else.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/compare/compare-two-sales-reports-in-excel/">
@@ -26,12 +26,23 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Compare two sales reports in Excel",
-      "acceptedAnswer": { "@type": "Answer", "text": "There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done." }
+  {
+    "@type": "Question",
+    "name": "What if the two reports list regions in a different order?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A cell compare matches by address, so a re-sorted report shows nearly every cell as changed. Sort both the same way first, or pull the old figure in by name: =B2-XLOOKUP(A2,Old!A:A,Old!B:B) gives the change for each region."
     }
-  ],
+  },
+  {
+    "@type": "Question",
+    "name": "What does the compare not do?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "It does not add up totals or explain a trend; it lists the cells that differ. It reads .xlsx files only."
+    }
+  }
+],
   "url": "https://xlsx-for-ai.dev/tools/compare/compare-two-sales-reports-in-excel/",
   "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
 }
@@ -71,7 +82,7 @@
   <div class="hero">
     <div class="eyebrow">Step by step</div>
     <h1>Compare two sales reports in Excel</h1>
-    <p class="lede">Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to start.</p>
+    <p class="lede">If both reports have the same layout, compare them cell by cell: each number that changed comes back with its old and new value, and nothing else. If the rows are in a different order, line them up by region or product first.</p>
   </div>
 
   <div class="tool">
@@ -84,10 +95,27 @@
 
   <div class="prose">
 
-    <h2>The short version</h2>
-    <p>There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done.</p>
-    <h2>Do it with your agent</h2>
-    <p>Once you've done it once, your agent can do it every time from a plain instruction — see the box at the top and the workflow below.</p>
+    <h2>What did our engine do with a sample file?</h2>
+    <p>We ran our engine’s compare (the one behind the box above) on 1 January 2027 on two versions of a small quarterly sales report we made, with two figures revised.</p>
+    <pre><code>## Diff summary
+Sheets compared: 1 · Changed: 1 · Added: 0 · Removed: 0
+
+## Sheet diffs
+
+### Sales
+
+**Changed cells:**
+| Address | Before | After |
+|---|---|---|
+| D2 | 15800 | 16250 |
+| C3 | 10250 | 10520 |</code></pre>
+    <p>Two numbers changed: North’s December went from 15800 to 16250 and South’s November from 10250 to 10520. Unchanged cells are left out. In the summary line, “Changed: 1” counts sheets with changes, not cells.</p>
+    <p>Download the two files to try it yourself: <a href="/tools/compare/compare-two-sales-reports-in-excel/sales-a.xlsx" download>sales-a.xlsx</a> and <a href="/tools/compare/compare-two-sales-reports-in-excel/sales-b.xlsx" download>sales-b.xlsx</a>.</p>
+    <h2>What if the two reports list regions in a different order?</h2>
+    <p>A cell compare matches by address, so a re-sorted report shows nearly every cell as changed. Sort both the same way first, or pull the old figure in by name: <code>=B2-XLOOKUP(A2,Old!A:A,Old!B:B)</code> gives the change for each region.</p>
+    <h2>What does the compare not do?</h2>
+    <p>It does not add up totals or explain a trend; it lists the cells that differ. It reads .xlsx files only.</p>
+    <p>To compare your own two .xlsx files, use the box at the top of this page or the <a href="/tools/compare/">compare tool</a>. It changes neither file.</p>
 
   </div>
 

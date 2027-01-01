@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Find duplicate entries across two Excel files | xlsx-for-ai</title>
-<meta name="description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="description" content="Copy the second list into a sheet named Other, then next to the first list type =ISNUMBER(MATCH(A2,Other!A:A,0)): TRUE marks an entry in both files.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Find duplicate entries across two Excel files | xlsx-for-ai">
-<meta property="og:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta property="og:description" content="Copy the second list into a sheet named Other, then next to the first list type =ISNUMBER(MATCH(A2,Other!A:A,0)): TRUE marks an entry in both files.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/compare/find-duplicate-entries-across-two-excel-files/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Find duplicate entries across two Excel files | xlsx-for-ai">
-<meta name="twitter:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="twitter:description" content="Copy the second list into a sheet named Other, then next to the first list type =ISNUMBER(MATCH(A2,Other!A:A,0)): TRUE marks an entry in both files.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/compare/find-duplicate-entries-across-two-excel-files/">
@@ -26,12 +26,31 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Find duplicate entries across two Excel files",
-      "acceptedAnswer": { "@type": "Answer", "text": "There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done." }
+  {
+    "@type": "Question",
+    "name": "How do I mark the entries that are in both files?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Copy the second file’s list into a sheet named Other, in column A. Next to the first list, type =ISNUMBER(MATCH(A2,Other!A:A,0)) and fill it down. TRUE means the entry is in both files. Filter that column for TRUE to see them together."
     }
-  ],
+  },
+  {
+    "@type": "Question",
+    "name": "What if a duplicate means the whole row, not one value?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Join the columns first, for example =A2&\"|\"&B2 in a helper column on both sheets, and match on that helper column. Then the order number and the customer must both agree."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "What about duplicates inside one file?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "That is a different job. Use the remove duplicates tool, which works on one file."
+    }
+  }
+],
   "url": "https://xlsx-for-ai.dev/tools/compare/find-duplicate-entries-across-two-excel-files/",
   "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
 }
@@ -71,7 +90,7 @@
   <div class="hero">
     <div class="eyebrow">Step by step</div>
     <h1>Find duplicate entries across two Excel files</h1>
-    <p class="lede">Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to start.</p>
+    <p class="lede">Copy the second list into a sheet named Other, then next to the first list type =ISNUMBER(MATCH(A2,Other!A:A,0)): TRUE marks an entry in both files. Filter for TRUE. The compare box above shows the opposite: what differs.</p>
   </div>
 
   <div class="tool">
@@ -84,10 +103,31 @@
 
   <div class="prose">
 
-    <h2>The short version</h2>
-    <p>There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done.</p>
-    <h2>Do it with your agent</h2>
-    <p>Once you've done it once, your agent can do it every time from a plain instruction — see the box at the top and the workflow below.</p>
+    <h2>What did our engine do with a sample file?</h2>
+    <p>We ran our engine’s compare (the one behind the box above) on 1 January 2027 on two short order lists we made. Both have A-1001 and A-1003 in the same rows; the other two orders differ.</p>
+    <pre><code>## Diff summary
+Sheets compared: 1 · Changed: 1 · Added: 0 · Removed: 0
+
+## Sheet diffs
+
+### Orders
+
+**Changed cells:**
+| Address | Before | After |
+|---|---|---|
+| A3 | A-1002 | A-1005 |
+| B3 | Lake Books | Bay Florist |
+| A5 | A-1004 | A-1006 |
+| B5 | Hill Bakery | Oak Garage |</code></pre>
+    <p>Rows 2 and 4 are not in the reply: A-1001 North Cafe and A-1003 Pine Dental are the same in both files, in the same place. The compare only sees an entry as shared when it sits at the same address; an order that moved to another row shows as a change.</p>
+    <p>Download the two files to try it yourself: <a href="/tools/compare/find-duplicate-entries-across-two-excel-files/orders-a.xlsx" download>orders-a.xlsx</a> and <a href="/tools/compare/find-duplicate-entries-across-two-excel-files/orders-b.xlsx" download>orders-b.xlsx</a>.</p>
+    <h2>How do I mark the entries that are in both files?</h2>
+    <p>Copy the second file’s list into a sheet named Other, in column A. Next to the first list, type <code>=ISNUMBER(MATCH(A2,Other!A:A,0))</code> and fill it down. TRUE means the entry is in both files. Filter that column for TRUE to see them together.</p>
+    <h2>What if a duplicate means the whole row, not one value?</h2>
+    <p>Join the columns first, for example <code>=A2&amp;"|"&amp;B2</code> in a helper column on both sheets, and match on that helper column. Then the order number and the customer must both agree.</p>
+    <h2>What about duplicates inside one file?</h2>
+    <p>That is a different job. Use the <a href="/tools/remove-duplicates/">remove duplicates tool</a>, which works on one file.</p>
+    <p>To compare your own two .xlsx files, use the box at the top of this page or the <a href="/tools/compare/">compare tool</a>. It changes neither file.</p>
 
   </div>
 

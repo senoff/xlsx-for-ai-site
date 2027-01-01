@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Find names that are in one list but not the other (Excel) | xlsx-for-ai</title>
-<meta name="description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="description" content="Put =ISNA(MATCH(A2,List2!A:A,0)) next to the first list: TRUE marks a name the other list does not have. Then do the same the other way round.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Find names that are in one list but not the other (Excel) | xlsx-for-ai">
-<meta property="og:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta property="og:description" content="Put =ISNA(MATCH(A2,List2!A:A,0)) next to the first list: TRUE marks a name the other list does not have. Then do the same the other way round.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/compare/find-names-that-are-in-one-list-but-not-the-other-excel/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Find names that are in one list but not the other (Excel) | xlsx-for-ai">
-<meta name="twitter:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="twitter:description" content="Put =ISNA(MATCH(A2,List2!A:A,0)) next to the first list: TRUE marks a name the other list does not have. Then do the same the other way round.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/compare/find-names-that-are-in-one-list-but-not-the-other-excel/">
@@ -26,12 +26,39 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Find names that are in one list but not the other (Excel)",
-      "acceptedAnswer": { "@type": "Answer", "text": "There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done." }
+  {
+    "@type": "Question",
+    "name": "How do I find the names in list A that are not in list B?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Copy list B into a sheet named List2 in the same workbook, in column A. In the first empty column next to list A, type =ISNA(MATCH(A2,List2!A:A,0)) and fill it down. TRUE means the name is not in list B. Filter that column for TRUE."
     }
-  ],
+  },
+  {
+    "@type": "Question",
+    "name": "How do I find the names in list B that are not in list A?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Do the same the other way round: put the formula next to list B and let it look in list A. Run both, or you only see half of the differences."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Why does a name I can see come up as missing?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "MATCH needs the same text. A trailing space, a double space or “Silva, Ana” against “Ana Silva” counts as a different name. Clean the spaces with TRIM first and write both lists in the same name order."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "When is the compare box the right tool?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "When both files keep the same rows in the same order, such as two saves of one sheet. Then it lists each cell that changed, with the value before and after."
+    }
+  }
+],
   "url": "https://xlsx-for-ai.dev/tools/compare/find-names-that-are-in-one-list-but-not-the-other-excel/",
   "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
 }
@@ -71,7 +98,7 @@
   <div class="hero">
     <div class="eyebrow">Step by step</div>
     <h1>Find names that are in one list but not the other (Excel)</h1>
-    <p class="lede">Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to start.</p>
+    <p class="lede">Put =ISNA(MATCH(A2,List2!A:A,0)) next to the first list: TRUE marks a name the other list does not have. Then do the same the other way round. A cell-by-cell compare is the wrong tool for this, because one missing name moves every name below it.</p>
   </div>
 
   <div class="tool">
@@ -84,10 +111,33 @@
 
   <div class="prose">
 
-    <h2>The short version</h2>
-    <p>There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done.</p>
-    <h2>Do it with your agent</h2>
-    <p>Once you've done it once, your agent can do it every time from a plain instruction — see the box at the top and the workflow below.</p>
+    <h2>What did our engine do with a sample file?</h2>
+    <p>We ran our engine’s compare (the one behind the box above) on 1 January 2027 on two short name lists we made. The second list drops Ben Okafor and adds Farah Aziz.</p>
+    <pre><code>## Diff summary
+Sheets compared: 1 · Changed: 1 · Added: 0 · Removed: 0
+
+## Sheet diffs
+
+### Names
+
+**Changed cells:**
+| Address | Before | After |
+|---|---|---|
+| A3 | Ben Okafor | Chen Wei |
+| A4 | Chen Wei | Dara Novak |
+| A5 | Dara Novak | Eli Brooks |
+| A6 | Eli Brooks | Farah Aziz |</code></pre>
+    <p>The compare matches cells by their address, not by name. Ben’s gap moved three names up one row and Farah took the last row, so it reports four changed cells instead of one missing name and one new one.</p>
+    <p>Download the two files to try it yourself: <a href="/tools/compare/find-names-that-are-in-one-list-but-not-the-other-excel/names-a.xlsx" download>names-a.xlsx</a> and <a href="/tools/compare/find-names-that-are-in-one-list-but-not-the-other-excel/names-b.xlsx" download>names-b.xlsx</a>.</p>
+    <h2>How do I find the names in list A that are not in list B?</h2>
+    <p>Copy list B into a sheet named List2 in the same workbook, in column A. In the first empty column next to list A, type <code>=ISNA(MATCH(A2,List2!A:A,0))</code> and fill it down. TRUE means the name is not in list B. Filter that column for TRUE.</p>
+    <h2>How do I find the names in list B that are not in list A?</h2>
+    <p>Do the same the other way round: put the formula next to list B and let it look in list A. Run both, or you only see half of the differences.</p>
+    <h2>Why does a name I can see come up as missing?</h2>
+    <p>MATCH needs the same text. A trailing space, a double space or “Silva, Ana” against “Ana Silva” counts as a different name. Clean the spaces with TRIM first and write both lists in the same name order.</p>
+    <h2>When is the compare box the right tool?</h2>
+    <p>When both files keep the same rows in the same order, such as two saves of one sheet. Then it lists each cell that changed, with the value before and after.</p>
+    <p>To compare your own two .xlsx files, use the box at the top of this page or the <a href="/tools/compare/">compare tool</a>. It changes neither file.</p>
 
   </div>
 

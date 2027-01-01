@@ -374,6 +374,7 @@ a.btn { display: inline-block; }
 .prose h2 { font-size: 22px; margin: 36px 0 12px; border-top: 1px solid var(--line); padding-top: 28px; letter-spacing: -.01em; }
 .prose h2:first-child { border-top: 0; padding-top: 0; }
 .prose p { color: #333; }
+.prose pre { background: var(--code-bg); padding: 14px 16px; border-radius: 6px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .prose ul { padding-left: 22px; }
 .prose li { margin: 6px 0; }
 .prose .muted { color: var(--muted); font-size: 14px; }

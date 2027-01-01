@@ -111,6 +111,9 @@ async function check(browser, base, pg) {
       // One file input (#xfa-file), or two for the compare page's two drop zones.
       await page.locator(BOX).first().waitFor({ state: "attached", timeout: 1500 }).catch(() => {});
       if ((await page.locator(BOX).count()) === 0) problems.push("no upload box (a file input in #xfa-panel) on the page");
+      // XLS-13737: each file input has its own name (axe skips a hidden input, so the attribute is read).
+      const unnamed = await page.locator(BOX).evaluateAll((els) => els.filter((e) => !(e.getAttribute("aria-label") || "").trim()).length);
+      if (unnamed) problems.push(`${unnamed} file input(s) with no aria-label`);
     }
   } catch (e) {
     problems.push("could not open: " + e.message.split("\n")[0]);

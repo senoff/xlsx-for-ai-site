@@ -116,6 +116,18 @@ function isRedirectStub(html) {
   return /<meta\b[^>]*\bhttp-equiv\s*=\s*["']refresh["']/i.test(html);
 }
 
+// XLS-13547: a raw " inside a quoted value ends it early and leaves junk attributes.
+const HEAD_TAG = /<(?:meta|link)(?:\s+[a-z_:][-\w:.]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?>/iy;
+function checkHeadTags(html, errs) {
+  for (const m of html.matchAll(/<(?:meta|link)\b/gi)) {
+    HEAD_TAG.lastIndex = m.index;
+    if (!HEAD_TAG.test(html)) errs.push(`broken attribute quoting: ${html.slice(m.index, m.index + 90)}`);
+  }
+  const outside = html.replace(/<head\b[^>]*>[\s\S]*?<\/head>/i, "");
+  if (/<meta\b[^>]*\bname=["']description["']|<link\b[^>]*\brel=["']canonical["']/i.test(outside))
+    errs.push("description or canonical outside <head>");
+}
+
 function checkStructure(html, errs) {
   if (!/<!doctype html>/i.test(html)) errs.push("missing <!doctype html>");
   if (countTag(html, "html") !== 1) errs.push(`expected exactly 1 <html>, found ${countTag(html, "html")}`);
@@ -129,6 +141,7 @@ function checkStructure(html, errs) {
     const h1 = countTag(html, "h1");
     if (h1 !== 1) errs.push(`expected exactly 1 <h1>, found ${h1}`);
   }
+  checkHeadTags(html, errs);
 }
 
 // ---------------------------------------------------------------------------
@@ -509,6 +522,13 @@ function selftest() {
       (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>The path on your computer is not sent. Free.</p>"), 0],
     ["retention: the true wording is clean",
       (h) => h.replace("<h1>ok</h1>", "<h1>ok</h1><p>Free · your original isn't changed. Your file isn't changed. It was read in memory.</p>"), 0],
+    // XLS-13547: a raw " inside an attribute value ends it early; description and canonical belong in <head>.
+    ["raw quote inside a meta value reddens",
+      (h) => h.replace("</head>", '<meta name="description" content="the "x" error"></head>'), 1],
+    ["&quot; inside a meta value is clean",
+      (h) => h.replace("</head>", '<meta name="description" content="the &quot;x&quot; error"></head>'), 0],
+    ["canonical outside <head> reddens",
+      (h) => h.replace("</body>", '<link rel="canonical" href="sub/"></body>'), 1],
   ];
   let proven = 0, vacuous = 0, wrong = 0;
   try {

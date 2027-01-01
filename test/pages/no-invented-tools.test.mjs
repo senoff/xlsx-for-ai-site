@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* XLS-11765 item 5. No page and no llms.txt names a tool the engine does not serve (e.g. xlsx_recalc,
  * xlsx_with_formulas). Names are checked against the snapshot's "all" list. Recalculation must point
- * to xlsx_eval and to xlsx_read with evaluate (checked on llms.txt and the developers page). */
+ * to xlsx_eval and to xlsx_read with evaluate (checked on llms.txt and the developers page).
+ * A new tool name fails here until test/fixtures/tools-snapshot.json is refreshed (command in its _made_by). */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, snapshot, surfaces, visibleText, run } from "./site-text.mjs";

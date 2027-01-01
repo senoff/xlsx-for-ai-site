@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Fix broken links in Excel — free online repair | xlsx-for-ai">
 <meta name="twitter:description" content="Fix broken links to other workbooks in an Excel file — freeze each broken reference to its last saved value. Free. Your original file is never changed.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.xlsx-for-ai.dev; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/fix-broken-links/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23107c41'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='28' fill='white'%3Ex%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/tools/shell.css">
@@ -43,6 +43,7 @@
   }
 }
 </script>
+<script src="/analytics.js" async></script>
 </head>
 <body>
 
@@ -83,7 +84,7 @@
       <code>='[1]Budget.xlsx'!B4</code> reaches into a second file for its value. The moment that other file
       is moved, renamed, or deleted, Excel can’t follow the link — the cell keeps showing the last value it
       cached and quietly never updates again. We find those references and freeze each one to that last saved
-      value, so the number stays put and the file no longer depends on a file you don’t have.</p>
+      value, so the number stays put in that cell. Named ranges and formatting or validation rules that use the other file are not changed, and Excel may still list it.</p>
 
     <h2>Your original file is never changed</h2>
     <p>The fix is always a <strong>separate copy</strong>. We read your upload in memory, build a repaired

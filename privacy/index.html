@@ -6,7 +6,7 @@
 <title>Privacy — xlsx-for-ai</title>
 <meta name="description" content="How xlsx-for-ai handles your data. Plain-English privacy policy for developers and FP&A reviewers.">
 <meta name="author" content="xlsx-for-ai">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23107c41'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-weight='700' font-size='28' fill='white'%3Ex%3C/text%3E%3C/svg%3E">
 <style>
   :root {
@@ -107,6 +107,7 @@
   footer a { color: var(--muted); }
   footer a:hover { color: var(--fg); }
 </style>
+<script src="/analytics.js" async></script>
 </head>
 <body>
 
@@ -124,7 +125,7 @@
 <div class="wrap">
 
 <h1>Privacy</h1>
-<p class="last-updated"><strong>Last updated:</strong> 2026-12-27</p>
+<p class="last-updated"><strong>Last updated:</strong> 2026-12-29</p>
 
 <p id="data-handling"><strong>Your file is kept for 60 minutes after your last request on it, and never more than 24 hours after upload. An edit session is kept for 60 minutes after your last request on it, and never more than 24 hours after upload. No debugging copy is kept; logs and error reports carry no file contents; no training use.</strong></p>
 
@@ -142,7 +143,7 @@
 
 <ul>
   <li><strong>File bytes</strong> (base64-encoded) — the xlsx file your agent asked to process.</li>
-  <li><strong>Anonymous client_id</strong> — a UUID generated locally on first run. Not linked to an email address, name, or any identifying information.</li>
+  <li><strong>API key</strong> (if you have one) — it tells our server which client_id the call belongs to. A client_id is a random ID. If you signed in, it is linked to the email address you sign in with. If you didn't, it has no name or email address attached, unless you send it to us with one.</li>
   <li><strong>Platform and version</strong> — e.g., <code>darwin-arm64</code>, <code>2.0.0</code>. Used for compatibility telemetry.</li>
   <li><strong>Tool name and options</strong> — which tool you called and the parameters you passed (sheet name, format, etc.).</li>
 </ul>
@@ -172,7 +173,7 @@
 
 <p id="upload-retention">Upload pages and upload links say it the same way: <strong>This upload service keeps the uploaded copy for 60 minutes after your last request on it, and never more than 24 hours after upload; an unfinished upload is removed 30 minutes after its last part. Your original file is not touched.</strong> Only the copy you send is removed when its time runs out; nothing on your own device or storage is read, changed or deleted.</p>
 
-<p>When the account's consent level is <code>none</code> or the request carries <code>X-XFA-Privacy: strict</code>, no download copy is kept and no download link is issued, cache handles are cut to 60 seconds, and the in-memory parse cache is skipped. Use the CLI flag <code>--privacy=strict</code> to add this header to every request from a CLI session, or set the environment variable <code>XFA_PRIVACY=strict</code>.</p>
+<p>When the account's consent level is <code>none</code> or the request carries <code>X-XFA-Privacy: strict</code>, cache handles are cut to 60 seconds, the in-memory parse cache is skipped, and we keep no download copy and issue no download link. The one exception: an API call that also sends <code>X-XFA-Files: link</code> asks for a link and gets one, and that copy is kept for 60 seconds. Use the CLI flag <code>--privacy=strict</code> to add this header to every request from a CLI session, or set the environment variable <code>XFA_PRIVACY=strict</code>.</p>
 
 <p><strong>No capture.</strong> We do not save workbooks for debugging, whether a request fails or succeeds. Error reports sent to our error tracker carry the error type and our own code's stack trace, never the error message text, because that text could contain values from your file.</p>
 
@@ -189,21 +190,74 @@
 
 <p><strong>Audit log:</strong> we log the following per request: timestamp, client_id, endpoint, file size (bytes), sheet count, structural fingerprints (formula count, sheet dimensions, built-in function names, feature flags like "uses_LAMBDA"), error class and error literal type (if any, for example <code>#DIV/0!</code>), latency, and which hardening checks ran. We do not log cell values, formula text, row data, file names, or any representation of workbook content.</p>
 
+<h2 id="google-data">Google user data</h2>
+
+<p>Connecting a Google account is optional. You start it, and Google's consent screen shows what is asked before you allow it.</p>
+
+<h3>What we get</h3>
+
+<ul>
+  <li>Your Google account's email address and account ID, to identify the account you connect. The connection keeps a one-way fingerprint of the ID, not the email address.</li>
+  <li><strong>The files you pick.</strong> A connection from your agent that opens Google's file picker asks for Google's per-file permission (<code>drive.file</code>): we can open the spreadsheets you pick there, not the rest of your Drive. The Shopify store app's Drive connection asks for the same permission, for the files or folder you pick and the files we write there.</li>
+  <li>Some early-access connections, and the Shopify store app's Sheets connection, ask for the Google Sheets permission instead, which covers your spreadsheets. With it, too, we open only the spreadsheet named in a request.</li>
+  <li>If you send your own Google access token with a request, we use it for that request and do not store it.</li>
+</ul>
+
+<h3>What we do with it</h3>
+
+<p>We use your Google data only to do what you or your agent asks: read a spreadsheet, convert it, import its rows, preview a change, write it, and undo it.</p>
+
+<h3>What we keep</h3>
+
+<ul>
+  <li>The key Google gives us for the connection (a refresh token), encrypted with AES-256-GCM, until you disconnect. The short-lived access token made from it is held in memory for up to 50 minutes.</li>
+  <li>We keep no standing copy of your spreadsheet. A preview of a change holds the cells it touches for 10 minutes, and the undo record holds their earlier contents for 30 minutes.</li>
+  <li>A file that a tool makes from your spreadsheet, such as an .xlsx, is a temporary copy and expires as described under <em>What happens to the file bytes</em>.</li>
+</ul>
+
+<h3>Who else gets it</h3>
+
+<p>We do not sell it, use it for advertising or credit decisions, or use it to train AI models. It goes to someone else only in these cases:</p>
+
+<ul>
+  <li>You run a tool that asks an AI model for help, listed under <em>When text from a file goes to an AI model</em>: that text goes to Anthropic's Claude API.</li>
+  <li>You point a tool at a destination, such as a Slack or Teams post.</li>
+  <li>The law requires it, or it is needed to investigate abuse or a security problem.</li>
+</ul>
+
+<p>No person on our side reads your Google data unless you ask us to for support, it is needed for security, or the law requires it.</p>
+
+<h3>How to revoke access</h3>
+
+<ul>
+  <li>Ask your agent to disconnect Google, or disconnect in the Shopify store app. We delete the stored key and cancel it at Google. If another of your store connections still uses the same Google account, we delete the key without cancelling it.</li>
+  <li>Or remove xlsx-for-ai at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. Google then stops accepting our key.</li>
+  <li>Or email <code>hello@xlsx-for-ai.dev</code>.</li>
+</ul>
+
+<h3>Limited Use</h3>
+
+<p>The use of information received from Google Workspace scopes will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google User Data Policy</a>, including the <a href="https://developers.google.com/terms/api-services-user-data-policy#additional_requirements_for_specific_api_scopes">Limited Use requirements</a>.</p>
+
 <h2>No local fallback</h2>
 
 <p>The client has no local parsing path. Every tool, including <code>xlsx_read</code>, sends the file to the API for processing. If the API is unreachable, the call fails with an error rather than reading the file on your machine.</p>
 
-<h2>Anonymous UUID registration</h2>
+<h2>Your client_id</h2>
 
-<p>On first run, the client generates a UUID locally and sends it to <code>POST /api/v1/clients</code> with your platform and client version. The server returns an opaque API key. Both are stored in <code>~/.xlsx-for-ai/config.json</code>.</p>
+<p>When you first sign in with the npm client, our server creates a random ID, your client_id, and sends it back with an API key. Both are stored in <code>~/.xlsx-for-ai/config.json</code>.</p>
 
-<p>The UUID is anonymous by design. We do not ask for a phone number or any other identifying information beyond the email address used for sign-in. The UUID is a random identifier — it cannot be traced back to you without your cooperation.</p>
+<p>That client_id is linked to the email address you sign in with, so your call records can be linked to you. We do not ask for a phone number. If you use the tools on our website without signing in, our server creates a client_id with no name or email address attached, and your browser keeps the key for it.</p>
 
-<p><strong>To delete your registration:</strong> remove the config file.</p>
+<p><strong>To remove your key from this computer:</strong> delete the config file.</p>
 
 <pre><code>rm ~/.xlsx-for-ai/config.json</code></pre>
 
-<p>The next tool call will generate a new UUID and register a new client. Your previous usage history (audit log entries) will remain associated with the old UUID, but the old UUID cannot be linked to the new one or to you.</p>
+<p>This does not delete the records we hold. If you sign in again with the same account, you get the same client_id. To have your records deleted, see <em>Data deletion requests</em> below.</p>
+
+<h2>Website analytics</h2>
+
+<p>This website uses Google Analytics. We count page views (the address path, plus campaign tags), clicks to other sites, file downloads, scrolling, site searches and use of forms, along with which site sent you, your rough location, and your device and browser. A click or download record includes the link's address, and a search record includes the words searched. We also count when a web tool is used and when an install command is copied. We never send your file, its name or anything in it. Ad signals are off. In the EU, the UK and Switzerland it runs without cookies. If your browser sends a Do Not Track or Global Privacy Control signal, we don't load it at all. The API, the npm package and the connectors don't use Google Analytics.</p>
 
 <h2>Telemetry</h2>
 
@@ -225,7 +279,7 @@ xlsx-for-ai --telemetry-status    # check current setting</code></pre>
 
 <h2>Consent level</h2>
 
-<p>Workbook capture is off for every account, whatever its consent level. The consent level now controls one thing. Setting it to <code>none</code> through <code>PATCH /api/v1/clients/me/consent</code> is the same as sending <code>X-XFA-Privacy: strict</code> on every request: no download copies, 60-second cache handles, and no in-memory parse cache.</p>
+<p>Workbook capture is off for every account, whatever its consent level. The consent level now controls one thing. Setting it to <code>none</code> through <code>PATCH /api/v1/clients/me/consent</code> is the same as sending <code>X-XFA-Privacy: strict</code> on every request: no download copies (except the 60-second copy when an API call asks for a link with <code>X-XFA-Files: link</code>), 60-second cache handles, and no in-memory parse cache.</p>
 
 <h2>Compliance posture</h2>
 

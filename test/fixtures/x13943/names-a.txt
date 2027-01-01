@@ -1,0 +1,14 @@
+## Diff summary
+Sheets compared: 1 · Changed: 1 · Added: 0 · Removed: 0
+
+## Sheet diffs
+
+### Names
+
+**Changed cells:**
+| Address | Before | After |
+|---|---|---|
+| A3 | Ben Okafor | Chen Wei |
+| A4 | Chen Wei | Dara Novak |
+| A5 | Dara Novak | Eli Brooks |
+| A6 | Eli Brooks | Farah Aziz |

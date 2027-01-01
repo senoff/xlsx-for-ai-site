@@ -1,0 +1,16 @@
+## Diff summary
+Sheets compared: 1 · Changed: 1 · Added: 0 · Removed: 0
+
+## Sheet diffs
+
+### Stock
+
+**Added cells:**
+| Address | Value |
+|---|---|
+| A6 | SKU-05 |
+| B6 | Teapot |
+| C6 | 8 |
+| A7 | SKU-06 |
+| B7 | Tray |
+| C7 | 15 |

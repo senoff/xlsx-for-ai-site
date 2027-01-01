@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Find what changed between two versions of a spreadsheet | xlsx-for-ai</title>
-<meta name="description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="description" content="Compare the two saved versions cell by cell: you get every changed value with its before and after, every added or removed cell, and any new sheet.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Find what changed between two versions of a spreadsheet | xlsx-for-ai">
-<meta property="og:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta property="og:description" content="Compare the two saved versions cell by cell: you get every changed value with its before and after, every added or removed cell, and any new sheet.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/compare/find-what-changed-between-two-versions-of-a-spreadsheet/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Find what changed between two versions of a spreadsheet | xlsx-for-ai">
-<meta name="twitter:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="twitter:description" content="Compare the two saved versions cell by cell: you get every changed value with its before and after, every added or removed cell, and any new sheet.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/compare/find-what-changed-between-two-versions-of-a-spreadsheet/">
@@ -26,12 +26,31 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Find what changed between two versions of a spreadsheet",
-      "acceptedAnswer": { "@type": "Answer", "text": "There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done." }
+  {
+    "@type": "Question",
+    "name": "Which file goes first?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The older one, as Original. Then Before is the old value and After the new one. Swap them and the new cells show as removed. The new Notes sheet then shows as “Sheet removed”."
     }
-  ],
+  },
+  {
+    "@type": "Question",
+    "name": "What if rows were inserted in the middle?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The compare works by cell address, so every row below the new one shows as changed. To match rows by an ID instead, see find rows that were added or deleted."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Does it show who made each change?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. It reads the cells of the two files, not an edit history."
+    }
+  }
+],
   "url": "https://xlsx-for-ai.dev/tools/compare/find-what-changed-between-two-versions-of-a-spreadsheet/",
   "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
 }
@@ -71,7 +90,7 @@
   <div class="hero">
     <div class="eyebrow">Step by step</div>
     <h1>Find what changed between two versions of a spreadsheet</h1>
-    <p class="lede">Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to start.</p>
+    <p class="lede">Compare the two saved versions cell by cell: you get every changed value with its before and after, every added or removed cell, and any new sheet. Put the older file in the Original box above and the newer one in Changed.</p>
   </div>
 
   <div class="tool">
@@ -84,10 +103,42 @@
 
   <div class="prose">
 
-    <h2>The short version</h2>
-    <p>There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done.</p>
-    <h2>Do it with your agent</h2>
-    <p>Once you've done it once, your agent can do it every time from a plain instruction — see the box at the top and the workflow below.</p>
+    <h2>What did our engine do with a sample file?</h2>
+    <p>We ran our engine’s compare (the one behind the box above) on 1 January 2027 on two versions of a small budget we made. The second raises Software, adds a Training line and adds a Notes sheet.</p>
+    <pre><code>## Diff summary
+Sheets compared: 2 · Changed: 1 · Added: 1 · Removed: 0
+
+## Sheet diffs
+
+### Budget
+
+**Changed cells:**
+| Address | Before | After |
+|---|---|---|
+| B3 | 380 | 420 |
+
+**Added cells:**
+| Address | Value |
+|---|---|
+| A5 | Training |
+| B5 | 250 |
+
+### Notes
+_Sheet added._
+
+**Cells added:**
+| Address | Value |
+|---|---|
+| A1 | Software up after the new seat. |</code></pre>
+    <p>Each kind of change has its own table: the changed amount in B3, the new row 5, and the new Notes sheet with its one cell.</p>
+    <p>Download the two files to try it yourself: <a href="/tools/compare/find-what-changed-between-two-versions-of-a-spreadsheet/budget-v1.xlsx" download>budget-v1.xlsx</a> and <a href="/tools/compare/find-what-changed-between-two-versions-of-a-spreadsheet/budget-v2.xlsx" download>budget-v2.xlsx</a>.</p>
+    <h2>Which file goes first?</h2>
+    <p>The older one, as Original. Then Before is the old value and After the new one. Swap them and the new cells show as removed. The new Notes sheet then shows as “Sheet removed”.</p>
+    <h2>What if rows were inserted in the middle?</h2>
+    <p>The compare works by cell address, so every row below the new one shows as changed. To match rows by an ID instead, see <a href="/tools/compare/find-rows-that-were-added-or-deleted-between-two-excel-files/">find rows that were added or deleted</a>.</p>
+    <h2>Does it show who made each change?</h2>
+    <p>No. It reads the cells of the two files, not an edit history.</p>
+    <p>To compare your own two .xlsx files, use the box at the top of this page or the <a href="/tools/compare/">compare tool</a>. It changes neither file.</p>
 
   </div>
 

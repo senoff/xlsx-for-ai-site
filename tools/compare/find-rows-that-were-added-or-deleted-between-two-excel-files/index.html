@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Find rows that were added or deleted between two Excel files | xlsx-for-ai</title>
-<meta name="description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="description" content="Match each row on an ID column: =ISNA(MATCH(A2,Old!A:A,0)) in the new file marks added rows; run it the other way round to find deleted rows.">
 <meta name="author" content="xlsx-for-ai">
 <meta property="og:title" content="Find rows that were added or deleted between two Excel files | xlsx-for-ai">
-<meta property="og:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta property="og:description" content="Match each row on an ID column: =ISNA(MATCH(A2,Old!A:A,0)) in the new file marks added rows; run it the other way round to find deleted rows.">
 <meta property="og:url" content="https://xlsx-for-ai.dev/tools/compare/find-rows-that-were-added-or-deleted-between-two-excel-files/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://xlsx-for-ai.dev/og.png">
@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="xlsx-for-ai — free tools for your Excel files">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Find rows that were added or deleted between two Excel files | xlsx-for-ai">
-<meta name="twitter:description" content="Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to">
+<meta name="twitter:description" content="Match each row on an ID column: =ISNA(MATCH(A2,Old!A:A,0)) in the new file marks added rows; run it the other way round to find deleted rows.">
 <meta name="twitter:image" content="https://xlsx-for-ai.dev/og.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://api.xlsx-for-ai.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'">
 <link rel="canonical" href="https://xlsx-for-ai.dev/tools/compare/find-rows-that-were-added-or-deleted-between-two-excel-files/">
@@ -26,12 +26,31 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "Find rows that were added or deleted between two Excel files",
-      "acceptedAnswer": { "@type": "Answer", "text": "There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done." }
+  {
+    "@type": "Question",
+    "name": "What if a row was deleted in the middle?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The compare works by cell address, so every row below the gap moves up one and shows as changed. Use the ID match from the top of this page instead; it does not care about row order."
     }
-  ],
+  },
+  {
+    "@type": "Question",
+    "name": "Which column should I match on?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "One that is unique and never changes, such as an SKU, an order number or an employee ID. Names and descriptions get edited, so a renamed row looks like one row deleted and one added."
+    }
+  },
+  {
+    "@type": "Question",
+    "name": "Can I see changed values as well?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, when the rows line up: the compare lists every changed cell with its value before and after. For rows that moved, pull the old value in by ID, for example =XLOOKUP(A2,Old!A:A,Old!C:C) next to the new quantity."
+    }
+  }
+],
   "url": "https://xlsx-for-ai.dev/tools/compare/find-rows-that-were-added-or-deleted-between-two-excel-files/",
   "isPartOf": { "@type": "WebSite", "name": "xlsx-for-ai", "url": "https://xlsx-for-ai.dev/" }
 }
@@ -71,7 +90,7 @@
   <div class="hero">
     <div class="eyebrow">Step by step</div>
     <h1>Find rows that were added or deleted between two Excel files</h1>
-    <p class="lede">Here&#x27;s the straightforward way to do this — and how to hand it off so you never have to do it by hand again. Drop your file in below to start.</p>
+    <p class="lede">Match each row on an ID column: =ISNA(MATCH(A2,Old!A:A,0)) in the new file marks added rows; run it the other way round to find deleted rows. If rows were only added or removed at the end, the compare box above lists them as added or removed cells.</p>
   </div>
 
   <div class="tool">
@@ -84,10 +103,33 @@
 
   <div class="prose">
 
-    <h2>The short version</h2>
-    <p>There's a reliable way to do this without fighting the spreadsheet or learning a formula. Below is the clean way to get it done.</p>
-    <h2>Do it with your agent</h2>
-    <p>Once you've done it once, your agent can do it every time from a plain instruction — see the box at the top and the workflow below.</p>
+    <h2>What did our engine do with a sample file?</h2>
+    <p>We ran our engine’s compare (the one behind the box above) on 1 January 2027 on two stock lists we made. The newer one has two more rows at the end.</p>
+    <pre><code>## Diff summary
+Sheets compared: 1 · Changed: 1 · Added: 0 · Removed: 0
+
+## Sheet diffs
+
+### Stock
+
+**Added cells:**
+| Address | Value |
+|---|---|
+| A6 | SKU-05 |
+| B6 | Teapot |
+| C6 | 8 |
+| A7 | SKU-06 |
+| B7 | Tray |
+| C7 | 15 |</code></pre>
+    <p>The two new rows come back as added cells, row by row. Nothing else changed, so nothing else is listed.</p>
+    <p>Download the two files to try it yourself: <a href="/tools/compare/find-rows-that-were-added-or-deleted-between-two-excel-files/stock-a.xlsx" download>stock-a.xlsx</a> and <a href="/tools/compare/find-rows-that-were-added-or-deleted-between-two-excel-files/stock-b.xlsx" download>stock-b.xlsx</a>.</p>
+    <h2>What if a row was deleted in the middle?</h2>
+    <p>The compare works by cell address, so every row below the gap moves up one and shows as changed. Use the ID match from the top of this page instead; it does not care about row order.</p>
+    <h2>Which column should I match on?</h2>
+    <p>One that is unique and never changes, such as an SKU, an order number or an employee ID. Names and descriptions get edited, so a renamed row looks like one row deleted and one added.</p>
+    <h2>Can I see changed values as well?</h2>
+    <p>Yes, when the rows line up: the compare lists every changed cell with its value before and after. For rows that moved, pull the old value in by ID, for example <code>=XLOOKUP(A2,Old!A:A,Old!C:C)</code> next to the new quantity.</p>
+    <p>To compare your own two .xlsx files, use the box at the top of this page or the <a href="/tools/compare/">compare tool</a>. It changes neither file.</p>
 
   </div>
 

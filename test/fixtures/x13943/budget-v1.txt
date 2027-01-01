@@ -1,0 +1,25 @@
+## Diff summary
+Sheets compared: 2 · Changed: 1 · Added: 1 · Removed: 0
+
+## Sheet diffs
+
+### Budget
+
+**Changed cells:**
+| Address | Before | After |
+|---|---|---|
+| B3 | 380 | 420 |
+
+**Added cells:**
+| Address | Value |
+|---|---|
+| A5 | Training |
+| B5 | 250 |
+
+### Notes
+_Sheet added._
+
+**Cells added:**
+| Address | Value |
+|---|---|
+| A1 | Software up after the new seat. |

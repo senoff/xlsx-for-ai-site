@@ -1,0 +1,12 @@
+## Diff summary
+Sheets compared: 1 · Changed: 1 · Added: 0 · Removed: 0
+
+## Sheet diffs
+
+### Sales
+
+**Changed cells:**
+| Address | Before | After |
+|---|---|---|
+| D2 | 15800 | 16250 |
+| C3 | 10250 | 10520 |

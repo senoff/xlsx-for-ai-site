@@ -1,0 +1,9 @@
+| Row | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| 1 | Item | Qty | Unit price | Line total |
+| 2 | Paper, box | 4 | 12.5 | 50 |
+| 3 | Toner | 5 | 48 | 240 |
+| 4 | Stapler | 1 | 9.75 | 9.75 |
+| 5 |  |  | Subtotal | 299.75 |
+| 6 |  |  | Tax 8% | 23.98 |
+| 7 |  |  | Total | 323.73 |

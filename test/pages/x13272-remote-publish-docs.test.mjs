@@ -10,6 +10,9 @@ const states = (phrases) => () => phrases.filter((s) => !section.includes(s)).ma
 run([
   ["the store-import section states xlsx_remote_files", states(
     ["xlsx_remote_files (beta, needs a key)", "FTP, FTPS or SFTP server", "file handle", "overwriting"])],
+  ["the store-import section states the date patterns, date, time_zone and literal braces", states(
+    ["fill date patterns such as {date} (YYYY-MM-DD)", "send date (an ISO-8601 instant with Z or an offset) and time_zone (an IANA zone name)",
+     "today in UTC", "write {{ or }} for a literal brace"])],
   ["the store-import section states the pages publish rules", states(
     ["publishNotes", "not an ISO-8601 time with Z or an offset", "cannot be imported", "ignored"])],
 ]);

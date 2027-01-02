@@ -62,12 +62,8 @@
  ],
  "all": [
   "csv_check",
-  "importable_connect",
   "importable_convert",
   "importable_entities",
-  "importable_export",
-  "importable_import",
-  "importable_job_status",
   "printful_catalog_import",
   "printful_catalog_pull",
   "printify_catalog_import",

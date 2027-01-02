@@ -34,10 +34,6 @@ jobs:
         with:
           node-version: '20'
 
-      # The validator uses only Node built-ins — no `npm ci`, no browser download.
-      - name: Prove the validator can still fail (self-test)
-        run: node scripts/validate-site.mjs --selftest
-
       # The deploy-verify's LIVE sweep is a post-deploy capstone (deploy-verify-sitemap.yml),
       # not a merge gate — it must not couple the PR's green to live-prod health. But its
       # hermetic RED-arm proof IS graded here: it proves the completeness + 200-sweep arms
@@ -46,7 +42,7 @@ jobs:
       - name: Prove the deploy-verify can still fail (self-test)
         run: node scripts/dod-deploy-verify-sitemap.mjs --selftest
 
-      # Falsifiability, same posture as the two self-tests above: a stale-URL
+      # Falsifiability, same posture as the self-test above: a stale-URL
       # detector that cannot redden is not a detector.
       - name: Prove the stale-sitemap-URL check can still fail (self-test)
         run: node scripts/dod-sitemap-no-stale-urls.mjs --selftest
@@ -64,8 +60,17 @@ jobs:
       - name: Publish-gate — every spoke page maps to a serving tool (no blind spot)
         run: node scripts/dod-xls1213-publish-gate.mjs --map-only
 
-      - name: Validate HTML structure + internal links + referenced assets
-        run: node scripts/validate-site.mjs
+      - name: Install dev dependencies and headless chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # XLS-13976: every test in package.json "test" runs here, on every PR and on main:
+      # the validator self-test and walk, the tool-page end-to-end test (XLS-4524),
+      # the analytics test (XLS-12683) and every page test. Runs before the generator
+      # steps below, which rewrite sitemap.xml in the work tree.
+      - name: Site tests (npm test)
+        run: npm test
 
       # gen-internal-links.mjs owns breadcrumb/children/related-siblings
       # injection for /tools/ + /importable/ (XLS-1616). It is idempotent
@@ -116,25 +121,6 @@ jobs:
       # direction (it only proves disk ⊆ sitemap, not sitemap ⊆ disk).
       - name: Sitemap has no stale (disk-orphaned) URLs
         run: node scripts/dod-sitemap-no-stale-urls.mjs
-
-      # XLS-4524 (audit C3-1, C3-16): the tool-page end-to-end test (XLS-3006).
-      # Hermetic — local static server, headless chromium, stand-in API answers;
-      # any request to the production API fails the run. Its first case is "the
-      # shared script starts a session and runs one tool", so a change that breaks
-      # every tool page now reddens this required check instead of passing it.
-      - name: Install dev dependencies and headless chromium
-        run: |
-          npm ci
-          npx playwright install --with-deps chromium
-
-      - name: Tool pages work end to end (front-door.test.mjs)
-        run: node test/pages/front-door.test.mjs
-
-      # XLS-12683: Google Analytics on the site. Hermetic (Google's hosts are intercepted,
-      # the ID is made up). Proves every searchable page carries the tag and a CSP that
-      # lets it run, and that GPC / Do Not Track / localhost / automation send nothing.
-      - name: Analytics tag and privacy rules (analytics.test.mjs)
-        run: node test/pages/analytics.test.mjs
 
       - name: Analytics tag is on every page (add-analytics-tag.mjs --check)
         run: node scripts/add-analytics-tag.mjs --check
